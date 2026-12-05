@@ -1,4 +1,4 @@
-"""Snapshot test: raw extraction of the 90 s clips in testdata/clips/ must match
+"""Snapshot test: raw extraction of the 90 s clips in tests/data/clips/ must match
 expected_cues.json exactly. Any change in extraction shows up here; when a
 change is intended, review the diff and run tests/update_golden.py."""
 import json
@@ -13,7 +13,7 @@ from extract_cues import extract  # noqa: E402
 from formats import BY_NAME  # noqa: E402
 from ocr import make_ocr  # noqa: E402
 
-CLIPS = sorted(p for p in (ROOT / "testdata" / "clips").iterdir() if p.is_dir())
+CLIPS = sorted(p for p in (ROOT / "tests" / "data" / "clips").iterdir() if p.is_dir())
 
 
 @pytest.fixture(scope="module")

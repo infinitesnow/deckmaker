@@ -1,4 +1,4 @@
-"""Past problems, each a short portion of a real video (testdata/cases.json).
+"""Past problems, each a short portion of a real video (tests/data/cases.json).
 
 Each clip is extracted with the bottom_band format and classified; 'kept' cues
 are the ones classify does not skip. Expectations describe the correct result,
@@ -17,7 +17,7 @@ from extract_cues import extract  # noqa: E402
 from formats import BY_NAME  # noqa: E402
 from ocr import make_ocr  # noqa: E402
 
-TESTDATA = ROOT / "testdata"
+TESTDATA = ROOT / "tests" / "data"
 CASES = json.loads((TESTDATA / "cases.json").read_text())
 
 

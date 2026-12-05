@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate testdata/clips/*/expected_cues.json and print what changed.
+"""Regenerate tests/data/clips/*/expected_cues.json and print what changed.
 Run after an intended change in extraction, then review the diff."""
 import json
 import sys
@@ -12,7 +12,7 @@ from formats import BY_NAME  # noqa: E402
 from ocr import make_ocr  # noqa: E402
 
 ocr = make_ocr(8)
-for clip in sorted(p for p in (ROOT / "testdata" / "clips").iterdir() if p.is_dir()):
+for clip in sorted(p for p in (ROOT / "tests" / "data" / "clips").iterdir() if p.is_dir()):
     path = clip / "expected_cues.json"
     old = json.loads(path.read_text()) if path.exists() else []
     new = extract(clip / "video.mkv", BY_NAME["bottom_band"], ocr)

@@ -3,6 +3,16 @@
 Turns the burned-in subtitles of Mandarin Corner (@MandarinCorner2) videos into
 Anki decks, by OCR.
 
+## Layout
+
+    run.py           entry point: process videos, build the decks
+    pipeline/        one module per step (see Pipeline below)
+    resources/       static inputs: video lists, HSK lists, CC-CEDICT, models, API key
+    tests/           tests; tests/data/ holds their fixtures (frames, clips, cases)
+    docs/design.md   the original design
+    videos/<id>/     per-video results (not in git)
+    out/             decks and reports (not in git)
+
 ## Run
 
     .venv/bin/python run.py            # process resources/videos.txt, build the deck
@@ -109,7 +119,7 @@ videos hold all three in one track. Differences from Mandarin Corner:
    `videos/<id>/sample.jpg` shows the layout.
 2. Subclass `formats.base.Format` in `pipeline/formats/<name>.py`, add it to
    `FORMATS`.
-3. Add detection fixtures (`testdata/detect/<name>/<id>/*.jpg`) and a clip with
+3. Add detection fixtures (`tests/data/detect/<name>/<id>/*.jpg`) and a clip with
    expected output; check other layouts are still rejected.
 4. Delete those videos' `status.json` and re-run.
 
@@ -118,7 +128,7 @@ videos hold all three in one track. Differences from Mandarin Corner:
     .venv/bin/python -m pytest -n 4 tests
 
 - `test_cases.py`: short portions of real videos around every past problem
-  (`testdata/cases.json`); one known failure is marked.
+  (`tests/data/cases.json`); one known failure is marked.
 - `test_golden.py`: exact extraction of six 90 s clips; after an intended
   change, run `tests/update_golden.py` and review the diff.
 - `test_detection.py`: format selection on saved frames, including layouts

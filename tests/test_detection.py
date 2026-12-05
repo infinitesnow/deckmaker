@@ -1,4 +1,4 @@
-"""Format selection on frames saved from real videos (testdata/detect/<format>/<id>/).
+"""Format selection on frames saved from real videos (tests/data/detect/<format>/<id>/).
 Frames under 'none' come from layouts no format supports yet."""
 import sys
 from pathlib import Path
@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / "pipeline"))
 from formats import select_format, spread_order  # noqa: E402
 from ocr import make_ocr  # noqa: E402
 
-DETECT = ROOT / "testdata" / "detect"
+DETECT = ROOT / "tests" / "data" / "detect"
 VIDEOS = sorted(p for p in DETECT.glob("*/*") if p.is_dir())
 
 
