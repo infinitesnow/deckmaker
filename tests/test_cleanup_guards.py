@@ -106,3 +106,17 @@ def test_homophone_classify_names(cl):
     assert bj["is_name"] and bj["level"] > 0 and not out["has_name"]
     out = cl.classify_cue({"start": 0, "end": 1, "hanzi": "天呐，好多点儿。", "pinyin_ocr": ""})
     assert out["level"] < 99
+
+
+def test_spoken_variants_and_entry_rematch(dic):
+    # 这个 read zhèige (caption spelling) is not a mismatch
+    assert C.reading_mismatches("zhèige", [dic.word("这个", 0, [0])]) == []
+    # 要 with the yāo entry, card reads yào: finalize switches to the yào entry
+    import finalize
+    fin = finalize.Finalizer.__new__(finalize.Finalizer)
+    fin.dic = dic
+    cands = dic.candidates("要")
+    yao1 = next(i for i, (p, _) in enumerate(cands) if p == "yāo")
+    card = {"notes": []}
+    words = fin.match_entries("wǒ yào", [dic.word("我", 0, [0]), dic.word("要", yao1, [0])], card)
+    assert words[1]["pinyin"] == "yào" and card["notes"]
