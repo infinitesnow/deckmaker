@@ -22,7 +22,7 @@ Format, plain text, terse:
 - One line per construction in focus: "X = explanation." One or two short sentences on what it does here; an English parallel or a common misreading (是 that is emphatic rather than "to be", 去 before a verb that isn't physical going) only when it helps.
 - 1-3 lines in all. No restated translation, no headings, no pinyin, no general lessons.
 - Never mention "the breakdown", "the glosses", or "the card".
-- Name a grammar term (e.g. result complement, degree complement) only when sure of it; otherwise just explain how it works.
+- Name a grammar term (e.g. result complement, degree complement) only when sure of it; otherwise just explain how it works. Only call 是 emphatic when it truly stresses a verb/adjective rather than acting as the ordinary copula "to be".
 - If the previous card already explains a construction, don't repeat it—cover only what is new here (or return "" if nothing new remains).
 
 Example

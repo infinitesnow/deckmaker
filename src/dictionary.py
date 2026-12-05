@@ -47,6 +47,17 @@ def load_hsk():
     return info
 
 
+_CEDICT_XREF = re.compile(r"[^\s\[|(,;]+?\|([^\s\[|]+)\[[^\]]+\]")
+_CEDICT_PY = re.compile(r"\s*\[[A-Za-z0-9:, ]+\]")
+_VARIANT_REF = re.compile(r"^(?:erhua variant of|see) (?:[^|\[\s]+\|)?([^\[\s]+)")
+
+
+def _clean_gloss(g):
+    g = _CEDICT_XREF.sub(r"\1", g)
+    g = _CEDICT_PY.sub("", g)
+    return re.sub(r"\s{2,}", " ", g).strip()
+
+
 def load_cedict():
     entries = {}
     for line in (RESOURCES / "dict" / "cedict.txt").read_text(encoding="utf-8").splitlines():
@@ -56,10 +67,44 @@ def load_cedict():
         if not m:
             continue
         simp, pron, gloss = m.groups()
-        glosses = [g for g in gloss.split("/") if g and not g.startswith("variant of")]
+        raw = [g for g in gloss.split("/") if g and not g.startswith("variant of")]
+        non_cl = [g for g in raw if not g.startswith("CL:")]
+        glosses = non_cl or raw
         if glosses:
             entries.setdefault(simp, []).append((pron, glosses, pron[:1].isupper()))
-    return entries
+
+    def follow(word, depth=2):
+        cands = entries.get(word)
+        if not cands:
+            return []
+        base = next((x for x in cands if not x[2]), cands[0])
+        out = []
+        for g in base[1]:
+            vm = _VARIANT_REF.match(g) if depth else None
+            if vm and vm.group(1) in entries and vm.group(1) != word:
+                out.extend(follow(vm.group(1), depth - 1))
+            else:
+                out.append(_clean_gloss(g))
+        return out
+
+    # Resolve "erhua variant of X" / "see X" to real glosses and strip raw [pinyin]/trad|simp markup.
+    resolved = {}
+    for simp, cands in entries.items():
+        out = []
+        for pron, glosses, proper in cands:
+            cleaned = []
+            for g in glosses:
+                vm = _VARIANT_REF.match(g)
+                if vm and vm.group(1) in entries and vm.group(1) != simp:
+                    cleaned.extend(follow(vm.group(1)))
+                else:
+                    cleaned.append(_clean_gloss(g))
+            cleaned = [x for x in dict.fromkeys(cleaned) if x]
+            if cleaned:
+                out.append((pron, cleaned, proper))
+        if out:
+            resolved[simp] = out
+    return resolved
 
 
 def load_names(path):

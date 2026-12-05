@@ -38,6 +38,9 @@ def test_tone_marks():
     assert P.numeric_to_marks("liu4") == "liù"
     assert P.numeric_to_marks("gui4") == "guì"
     assert P.numeric_to_marks("guo4 lai5") == "guòlai"
+    assert P.fullwidth("wǒ shì xuésheng.") == "wǒ shì xuésheng。"
+    assert P.fullwidth("mandarincorner.org.") == "mandarincorner.org。"
+    assert P.fullwidth("hǎo ba...") == "hǎo ba..."
 
 
 @pytest.mark.parametrize("hanzi,pinyin,ok", [
@@ -97,6 +100,11 @@ def test_dictionary_entries_blank_and_name(dic):
     # NAME works even on a CC-CEDICT word (油管 -> YouTube)
     brand = dic.word("油管", "NAME", [])
     assert brand["is_name"] and brand["level"] == 0 and brand["gloss"] == "(name)"
+    # Erhua cross-references resolve to English glosses and raw [pinyin]/CL: markup is stripped
+    kd = dic.candidates("快点儿")[0][1]
+    assert kd and not any("erhua variant" in g for g in kd)
+    apple = dic.candidates("苹果")[0][1]
+    assert apple and not any(g.startswith("CL:") or "[" in g for g in apple)
 
 
 def test_filter_cue_names_and_erhua(dic):

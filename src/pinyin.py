@@ -45,9 +45,9 @@ def generated_pinyin(text):
 
 
 def fullwidth(pinyin):
-    """ASCII sentence punctuation -> full-width ('...' kept)."""
+    """ASCII sentence punctuation -> full-width ('...', URLs, and decimals kept)."""
     pinyin = pinyin.translate(str.maketrans(",?!:;", "，？！：；"))
-    return re.sub(r"(?<!\.)\.(?!\.)", "。", pinyin)
+    return re.sub(r"(?<!\.)\.(?![A-Za-z0-9.])", "。", pinyin)
 
 
 def _letters(s):
