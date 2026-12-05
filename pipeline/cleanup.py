@@ -239,12 +239,13 @@ def main():
     dic = Dictionary(Classifier(load_names(args.names) if args.names else None))
     system = SYSTEM.format(source=SOURCE_TEXT["captions" if args.captions else "mc"])
     videos = {v.name: Video(v) for v in args.video_dirs}
-    reqs, wins = [], {}
+    reqs = []
+    # every window, not just pending ones: a resumed batch may hold results
+    # for windows sent by an earlier run
+    wins = {f"{name}|{key(w[0])}": w for name, v in videos.items() for w in v.windows}
     for name, v in videos.items():
         for w in v.pending(args.redo):
-            rid = f"{name}|{key(w[0])}"
-            wins[rid] = w
-            reqs.append(llm.Request(rid, system, prompt(v, w, dic), SCHEMA))
+            reqs.append(llm.Request(f"{name}|{key(w[0])}", system, prompt(v, w, dic), SCHEMA))
     n_windows = sum(len(v.windows) for v in videos.values())
     print(f"{len(reqs)} of {n_windows} windows to send", file=sys.stderr)
     if args.sample:
@@ -261,6 +262,9 @@ def main():
         touched = set()
         for rid, res in results.items():
             name, wid = rid.split("|")
+            if rid not in wins:  # a video not given this time, or its windows changed
+                print(f"  skipped result for {rid}: no such window now", flush=True)
+                continue
             v = videos[name]
             w = wins[rid]
             specs, notes = check_window(w, res, dic, v.by_key)
@@ -273,7 +277,7 @@ def main():
                 touched.add(name)
         for name in touched:
             v = videos[name]
-            v.path.write_text(json.dumps(v.saved, ensure_ascii=False, indent=1, sort_keys=True))
+            llm.write_json(v.path, v.saved, ensure_ascii=False, indent=1, sort_keys=True)
         if args.out:
             args.out.write_text(json.dumps(sample_out, ensure_ascii=False, indent=1, sort_keys=True))
 

@@ -112,24 +112,38 @@ def claude_call(cl, model, req, effort="low"):
         "completion_tokens": u.output_tokens, "prompt_tokens_details": {"cached_tokens": cached}}
 
 
+def write_json(path, data, **kw):
+    """Write through a temporary file, so an interrupted run never leaves a
+    truncated file behind."""
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, **kw))
+    tmp.replace(path)
+
+
 def run_claude_batch(reqs, model, save, effort, usage, state):
+    """Submit what isn't in a submitted batch yet, then collect every batch.
+    The state file lists submitted batches with their request ids; it is
+    written after each submission and after each batch is collected, so an
+    interrupted run resumes without sending anything twice."""
     from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
     from anthropic.types.messages.batch_create_params import Request as BReq
     cl = _claude_client()
     state.parent.mkdir(parents=True, exist_ok=True)
     batches = json.loads(state.read_text()) if state.exists() else []
+    submitted = {rid for b in batches for rid in b["ids"].values()}
     if batches:
         print(f"resuming {len(batches)} submitted batches ({state.name})", flush=True)
-    else:
-        for start in range(0, len(reqs), BATCH_SIZE):
-            ids, breqs = {}, []
-            for i, r in enumerate(reqs[start:start + BATCH_SIZE], start):
-                ids[f"r{i}"] = r.id  # custom_id allows only [a-zA-Z0-9_-]
-                breqs.append(BReq(custom_id=f"r{i}",
-                                  params=MessageCreateParamsNonStreaming(**claude_params(model, r, effort))))
-            batches.append({"id": cl.messages.batches.create(requests=breqs).id, "ids": ids})
-            state.write_text(json.dumps(batches))
-            print(f"submitted batch {batches[-1]['id']}: {len(breqs)} requests", flush=True)
+    todo = [r for r in reqs if r.id not in submitted]
+    n0 = sum(len(b["ids"]) for b in batches)
+    for start in range(0, len(todo), BATCH_SIZE):
+        ids, breqs = {}, []
+        for i, r in enumerate(todo[start:start + BATCH_SIZE], n0 + start):
+            ids[f"r{i}"] = r.id  # custom_id allows only [a-zA-Z0-9_-]
+            breqs.append(BReq(custom_id=f"r{i}",
+                              params=MessageCreateParamsNonStreaming(**claude_params(model, r, effort))))
+        batches.append({"id": cl.messages.batches.create(requests=breqs).id, "ids": ids})
+        write_json(state, batches)
+        print(f"submitted batch {batches[-1]['id']}: {len(breqs)} requests", flush=True)
     failed = 0
     while batches:
         b = cl.messages.batches.retrieve(batches[0]["id"])
@@ -152,7 +166,7 @@ def run_claude_batch(reqs, model, save, effort, usage, state):
         save(got)
         batches.pop(0)
         if batches:
-            state.write_text(json.dumps(batches))
+            write_json(state, batches)
         else:
             state.unlink()
         print(f"  {b.id}: saved {len(got)}", flush=True)
@@ -262,7 +276,7 @@ def run(reqs, backend, save, *, effort="low", jobs=8, state=None, verbose=False)
     """Send `reqs` with `backend` ('provider:model'); save({id: json}) per result."""
     provider, _, model = backend.partition(":")
     usage = Usage()
-    if not reqs:
+    if not reqs and not (provider == "claude-batch" and state and state.exists()):
         print("nothing to send")
         return usage
     if provider == "claude":

@@ -87,7 +87,7 @@ def main():
         for vdir, vs in by_video.items():
             path = vdir / "grammar.json"
             old = json.loads(path.read_text()) if path.exists() else {}
-            path.write_text(json.dumps(old | vs, ensure_ascii=False, indent=1, sort_keys=True))
+            llm.write_json(path, old | vs, ensure_ascii=False, indent=1, sort_keys=True)
 
     llm.run(reqs, backend, save, effort=args.effort, jobs=args.jobs, verbose=bool(args.sample),
             state=ROOT / "out" / "grammar_batch.json")
