@@ -17,14 +17,16 @@ character count and the card is flagged.
 Flags (the cards audio_check.py listens to), in card["flags"]:
   model     the text pass's reason
   reading   a character's card pinyin differs from its chosen dictionary reading
-  heard     the transcript covers under COVERAGE_MIN of the card (digits read
-            digit by digit, so 1949 matches 一九四九)
   cut       a cut time was estimated
+(no flag from the transcript: the text pass sees it and flags the card itself)
+
+A card that doesn't check out at the end gets card["fail"] (Finalizer.problems)
+and is left out of the deck: no fallback is kept.
 The first review's 'partial'/'unclear' clip verdicts are kept in card["clip"]
 as context for the audio pass, not as a flag: on their own they were mostly
 neighbouring words at the clip edges.
 
-usage: finalize.py VIDEO_DIR... [--names FILE]
+usage: finalize.py VIDEO_DIR...   (each deck's names list: paths.DECK)
 """
 import argparse
 import json
@@ -35,15 +37,11 @@ import jieba
 
 from cards import (CJK_RE, Dictionary, cjk, generated_pinyin,
                    piece_text, reading_mismatches, significant, split_pinyin, windows)
-from classify import UNKNOWN, Classifier, fullwidth, load_names, only_homophone_swaps
-from qa import pinyin_agreement, pinyin_fits
-from review import coverage
+from classify import UNKNOWN, Classifier, fullwidth, load_names
+from qa import pinyin_fits
 from paths import pass_path
 
 ROOT = Path(__file__).resolve().parent.parent
-COVERAGE_MIN = 0.5     # below this share of the card in the transcript: 'heard' flag
-COVERAGE_MIN_CHARS = 4  # shorter lines: the recognizer garbles them too often to tell
-DIGITS = str.maketrans("0123456789", "零一二三四五六七八九")
 
 
 def key(c):
@@ -202,9 +200,6 @@ class Finalizer:
         if mism:
             flags["reading"] = "; ".join(f"{ch}: card {p}, entry {e}" for ch, p, e in mism)
         heard = "".join(asr.get(k, "") for k, _, _ in pieces) if whole else ""
-        if (whole and heard and len(cjk(hanzi)) >= COVERAGE_MIN_CHARS
-                and (coverage(hanzi, heard.translate(DIGITS)) or 0) < COVERAGE_MIN):
-            flags["heard"] = f"transcript: {heard}"
         clip = sorted(set(audios) & {"partial", "unclear"})
         if clip:
             card["clip"] = "/".join(clip)
@@ -216,10 +211,10 @@ class Finalizer:
 
         fix = audio.get(cid)
         if fix:
-            hanzi, pinyin, english, words = self.apply_audio(card, fix, hanzi, pinyin, english, words,
-                                                             "".join(ocr_pinyin) if whole else "")
+            hanzi, pinyin, english, words = self.apply_audio(card, fix, hanzi, pinyin, english, words)
             card.update(hanzi=hanzi, pinyin=pinyin, english=english)
         card["words"] = words
+        card["fail"] = "; ".join(self.problems(card, spec, fix)) or None
         card["level"], card["has_name"], learnable = self.level(words)
         if not learnable:
             card["skip"] = "nothing to learn"
@@ -228,53 +223,96 @@ class Finalizer:
             card["grammar"] = note
         return card
 
-    def apply_audio(self, card, fix, hanzi, pinyin, english, words, ocr_pinyin):
-        """Corrections from the audio pass, with the first review's guards."""
+    def problems(self, card, spec, fix):
+        """Why the card can't go in the deck; [] if it checks out. Every card
+        must be vouched for by a model (the text pass; the audio pass for the
+        ones it flagged) and be consistent: pinyin fits the hanzi, the words
+        spell it, each word's chosen entry reads as the pinyin (or is blank),
+        English isn't empty."""
+        out = []
+        if spec.get("raw"):
+            out.append("not cleaned up yet")
+        if spec.get("failed"):
+            out.append(spec["failed"])
+        if fix and fix.get("fumbled"):
+            out.append(f"the audio pass gave up: {fix.get('reason', '')}")
+        if card["flags"] and not fix:
+            out.append("flagged, not checked against the audio yet (" + ", ".join(card["flags"]) + ")")
+        if card.get("needs_recheck"):
+            out.append("English and words not redone after the audio pass")
+        if not pinyin_fits(card["hanzi"], card["pinyin"]):
+            out.append("pinyin doesn't fit the hanzi")
+        if "".join(w["word"] for w in card["words"]) != cjk(card["hanzi"]):
+            out.append("words don't spell the hanzi")
+        elif mism := reading_mismatches(card["pinyin"], card["words"]):
+            out.append("readings differ from the pinyin: " + ", ".join(f"{ch} {p}/{e}" for ch, p, e in mism))
+        if not card["english"].strip():
+            out.append("no English")
+        return out
+
+    def apply_audio(self, card, fix, hanzi, pinyin, english, words):
+        """Corrections from the audio pass. The model decides what the clip
+        says; code only checks the answer is well formed (its pinyin fits its
+        hanzi). English and words then come from the text model's recheck of
+        the card ("text"), when the hanzi or pinyin changed or a word's chosen
+        reading still differs from the pinyin."""
         card["audio_check"] = {k: fix.get(k) for k in ("audio", "reason")}
         applied = []
         new = fix.get("hanzi", "").strip()
+        new_py = fullwidth(fix.get("pinyin", "").strip())  # the card's punctuation, not ASCII
         if new and new != hanzi:
-            if only_homophone_swaps(hanzi, new):
-                card["notes"].append("audio: homophone-only fix rejected")
-            elif ocr_pinyin and (pinyin_agreement(new, ocr_pinyin) or 0) < (pinyin_agreement(hanzi, ocr_pinyin) or 0):
-                card["notes"].append("audio: fix agrees less with the on-screen pinyin: rejected")
-            else:
+            if pinyin_fits(new, new_py or pinyin):
                 card.setdefault("hanzi_ocr", hanzi)
                 hanzi = new
                 applied.append("hanzi")
-        new_py = fullwidth(fix.get("pinyin", "").strip())  # the card's punctuation, not ASCII
+            else:
+                card["notes"].append("audio: its pinyin doesn't fit its hanzi: not applied")
         if new_py and new_py != pinyin and pinyin_fits(hanzi, new_py):
             pinyin = new_py
             applied.append("pinyin")
         elif "hanzi" in applied and not pinyin_fits(hanzi, pinyin):
             pinyin = generated_pinyin(hanzi)
-        if fix.get("english", "").strip() and fix["english"].strip() != english:
-            english = fix["english"].strip()
-            applied.append("english")
-        fw = fix.get("words")
-        if fw is not None:
-            ws = [[w, e, g] for w, e, g in fw if CJK_RE.search(w)]
+        text = fix.get("text")
+        if text and text["hanzi"] == hanzi and text["pinyin"] == pinyin:
+            ws = [[w, e, g] for w, e, g in text["words"] if CJK_RE.search(w)]
             if "".join(w for w, _, _ in ws) == cjk(hanzi):
-                new_words = self.words(ws)
-                if [(w["word"], w.get("entry"), w.get("glosses")) for w in new_words] != \
-                        [(w["word"], w.get("entry"), w.get("glosses")) for w in words]:
-                    applied.append("words")
-                words = new_words
+                words = self.words(ws)
             elif "hanzi" in applied:
                 words = self.default_words(hanzi)
+            english = text["english"] or english
+            card["text_rechecked"] = True
+            if text.get("problems") or text.get("flag"):
+                card["notes"].append("after audio: " + "; ".join(text.get("problems") or [text["flag"]]))
+        elif applied or reading_mismatches(pinyin, words) or "words" in card.get("flag_fields", ()):
+            if "hanzi" in applied:
+                words = self.default_words(hanzi)
+            card["needs_recheck"] = True
+            card["notes"].append("after audio: English and words not rechecked yet")
         if fix.get("audio") == "mismatch":
             card["review"] = {"audio": "mismatch"}
         card["audio_fixed"] = applied
         return hanzi, pinyin, english, words
 
 
+_FINALIZERS = {}
+
+
+def finalizer_for(vdir):
+    """The Finalizer for the video's deck (its names list), one per deck."""
+    from paths import DECK, deck_of
+    d = deck_of(vdir)
+    if d not in _FINALIZERS:
+        names = DECK[d]["names"]
+        _FINALIZERS[d] = Finalizer(load_names(names) if names else None)
+    return _FINALIZERS[d]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("video_dirs", type=Path, nargs="+")
-    ap.add_argument("--names", type=Path)
     args = ap.parse_args()
-    fin = Finalizer(load_names(args.names) if args.names else None)
     for vdir in args.video_dirs:
+        fin = finalizer_for(vdir)
         cards = fin.video(vdir)
         (vdir / "cards.json").write_text(json.dumps(cards, ensure_ascii=False, indent=1))
         n = len(cards)

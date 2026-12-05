@@ -22,6 +22,16 @@ REPORTS = OUT / "reports"
 LOGS = OUT / "logs"
 STATE = OUT / "state"
 SOURCES = ("mc", "peppa")
+# what differs per deck, found from a video's folder (videos/<source>/<id>):
+# captions = typed captions (Peppa), not OCR'd burned-in subtitles; names = name<TAB>gloss file
+DECK = {"mc": {"captions": False, "names": None},
+        "peppa": {"captions": True, "names": RESOURCES / "peppa_names.tsv"}}
+
+
+def deck_of(vdir):
+    """"mc" | "peppa", from the video's folder (mc for one elsewhere)."""
+    name = Path(vdir).resolve().parent.name
+    return name if name in DECK else "mc"
 
 
 def video_dir(vid, source=None):

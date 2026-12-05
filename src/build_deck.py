@@ -167,7 +167,7 @@ def main():
         vid = vdir.name
         final = vdir / "cards.json"
         for c in json.loads((final if final.exists() else vdir / "classified.json").read_text()):
-            if c["skip"]:
+            if c["skip"] or c.get("fail"):  # fail: didn't check out at the end (finalize.py)
                 continue
             key = "".join(re.findall(r"[一-鿿]", c["hanzi"]))
             targets = [d for d in decks_for(c, args.single_level, args.names_in_listening, args.merge_34)

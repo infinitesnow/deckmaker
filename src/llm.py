@@ -284,10 +284,12 @@ def gemini_call(model, req, thinking="low"):
     cand = (data.get("candidates") or [{}])[0]
     text = "".join(p.get("text", "") for p in cand.get("content", {}).get("parts", [])
                    if not p.get("thought"))
+    if cand.get("finishReason") != "STOP":  # e.g. MAX_TOKENS, SAFETY: billed, so say so
+        raise RuntimeError(f"finishReason {cand.get('finishReason')}; usage {data.get('usageMetadata')}")
     try:
-        v = json.loads(text) if cand.get("finishReason") == "STOP" else None
+        v = json.loads(text)
     except json.JSONDecodeError:
-        v = None
+        raise RuntimeError(f"not JSON: {text[:200]!r}")
     m = data.get("usageMetadata", {})
     return v, {"prompt_tokens": m.get("promptTokenCount", 0),
                "completion_tokens": m.get("candidatesTokenCount", 0) + m.get("thoughtsTokenCount", 0),

@@ -22,10 +22,11 @@ CJK_RE = re.compile(r"[一-鿿]")
 MAX_GLOSSES = 60     # glosses shown per entry: all of them in practice
 MAX_GLOSS_LEN = 60
 MAX_ENTRIES = 6
-MIN_SPLIT_CJK = 4
+MIN_SPLIT_CJK = 4  # both parts of a split card need this many characters
 # entries are lettered and glosses numbered from 1 in the prompt: with both
 # numbered from 0 the model mixed them up (的 'bull's-eye' for gloss 3)
-LETTERS = "ABCDEF"    # both parts of a split card need this many characters
+LETTERS = "ABCDEF"
+NAME_ENTRY = -2  # entry "NAME": a name that isn't in the dictionary
 SENTENCE_END = "。！？!?…"
 
 
@@ -78,6 +79,8 @@ class Dictionary:
 
     def parse_choice(self, entry, glosses):
         """Model's ("B", [1, 3]) -> (1, [0, 2]); "" -> -1."""
+        if entry.strip().upper() == "NAME":
+            return NAME_ENTRY, []
         e = LETTERS.find(entry.strip().upper()[:1]) if entry.strip() else -1
         return e, [g - 1 for g in glosses]
 
@@ -91,6 +94,8 @@ class Dictionary:
         if not cands:
             if all(c in INTERJECTIONS for c in word):
                 return f"{word}: (interjection; entry \"\")"
+            if self.glued(word):
+                return f"{word}: (not in the dictionary: split it into dictionary words, or entry \"NAME\" if it's a name)"
             return f"{word}: (not in the dictionary; entry \"\")"
         parts = []
         for i, (pron, glosses) in enumerate(cands):
@@ -98,14 +103,27 @@ class Dictionary:
             parts.append(f"{LETTERS[i]}) {pron}: {gl}")
         return f"{word}: " + "  ".join(parts)
 
+    def glued(self, word):
+        """A multi-character word that's in no dictionary (and isn't an
+        interjection): jieba glued a phrase (几张, 太棒了). -> the dictionary
+        words inside it, for the prompt; [] if it isn't such a word."""
+        if len(word) < 2 or self.candidates(word) or all(c in INTERJECTIONS for c in word):
+            return []
+        return [word[i:j] for i in range(len(word)) for j in range(i + 1, len(word) + 1)
+                if (i, j) != (0, len(word)) and self.candidates(word[i:j])]
+
     def word(self, w, entry, glosses):
         """-> breakdown row {word, pinyin, level, gloss, is_name, entry, glosses}
         for a chosen entry; an invalid choice falls back to the default."""
         info = self.cl.word_info(w)
         cands = self.candidates(w)
         out = dict(info)
-        if not cands or w in self.cl.names:
+        if w in self.cl.names:
             return dict(out, entry=-1, glosses=[])
+        if not cands and entry == NAME_ENTRY:  # a name the model recognised (吴亦凡)
+            return dict(out, entry=NAME_ENTRY, glosses=[], gloss="(name)", is_name=True, level=0)
+        if not cands:  # no gloss made up from the characters' senses
+            return dict(out, entry=-1, glosses=[], gloss="" if self.glued(w) else out.get("gloss", ""))
         if not (0 <= entry < len(cands)):
             entry, _ = self.default(w)
         pron, gl = cands[entry]

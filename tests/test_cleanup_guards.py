@@ -138,3 +138,51 @@ def test_pick_problems(dic):
     specs, _ = check_window(w, _answer("我要走。", [dict(ok[0], entry="F"), *ok[1:]]), dic,
                             {key(c): c for c in w})
     assert "no valid dictionary pick for 我" in specs[0]["flag"] and "words" in specs[0]["flag_fields"]
+
+
+def test_glued_words(dic):
+    from cleanup import pick_problems
+    # jieba glues 几张 (not a dictionary word): its parts are offered, and keeping it is a problem
+    assert set(dic.glued("几张")) >= {"几", "张"} and dic.glued("文件") == [] and dic.glued("张") == []
+    assert "not a dictionary word" in dic.describe("几张") or "split it" in dic.describe("几张")
+    w = src("要几张？")
+    w[0]["pinyin"] = "yào jǐ zhāng？"
+    letter = lambda word, pron: C.LETTERS[[p for p, _ in dic.candidates(word)].index(pron)]
+    yao = {"w": "要", "entry": letter("要", "yào"), "glosses": [1]}
+    glued = [yao, {"w": "几张", "entry": "", "glosses": []}]
+    assert "split it into dictionary words" in pick_problems(w, _answer("要几张？", glued), dic)[0]
+    split = [yao, {"w": "几", "entry": letter("几", "jǐ"), "glosses": [1]}, {"w": "张", "entry": "A", "glosses": [1]}]
+    assert pick_problems(w, _answer("要几张？", split), dic) == []
+    # shown without a gloss made up from its characters' senses
+    assert dic.word("几张", -1, [])["gloss"] == ""
+
+
+def test_name_not_in_dictionary(dic):
+    from cleanup import pick_problems
+    w = src("吴亦凡说。")
+    w[0]["pinyin"] = "Wú Yìfán shuō。"
+    say = {"w": "说", "entry": C.LETTERS[[p for p, _ in dic.candidates("说")].index("shuō")], "glosses": [1]}
+    if dic.candidates("吴亦凡"):
+        pytest.skip("吴亦凡 is in the dictionary")
+    assert "NAME" in pick_problems(w, _answer("吴亦凡说。", [{"w": "吴亦凡", "entry": "", "glosses": []}, say]), dic)[0]
+    assert pick_problems(w, _answer("吴亦凡说。", [{"w": "吴亦凡", "entry": "NAME", "glosses": []}, say]), dic) == []
+    row = dic.word("吴亦凡", *dic.parse_choice("NAME", []))
+    assert row["is_name"] and row["gloss"] == "(name)"
+
+
+def test_card_checks_out_or_fails(dic):
+    from finalize import Finalizer
+    letter = lambda word, pron: [p for p, _ in dic.candidates(word)].index(pron)
+    words = [dic.word("我", 0, [0]), dic.word("要", letter("要", "yào"), [0]), dic.word("走", 0, [0])]
+    card = {"hanzi": "我要走。", "pinyin": "wǒ yào zǒu。", "english": "I'm leaving.", "words": words, "flags": {}}
+    check = lambda c, spec={}, fix=None: Finalizer.problems(None, c, spec, fix)
+    assert check(card) == []
+    assert "not checked against the audio" in check(dict(card, flags={"model": "?"}))[0]
+    assert check(dict(card, flags={"model": "?"}), fix={"fumbled": False}) == []
+    assert "gave up" in check(card, fix={"fumbled": True, "reason": "other speech"})[0]
+    assert "kept changing" in check(card, {"failed": "the text model kept changing the text"})[0]
+    assert "readings differ" in check(dict(card, pinyin="wǒ yāo zǒu。"))[0]
+    assert "spell" in check(dict(card, words=words[:2]))[0]
+    assert "no English" in check(dict(card, english=" "))[0]
+    # blank entries (not in the dictionary, names) are consistent
+    assert check(dict(card, words=[*words[:2], dict(words[2], entry=-1, glosses=[])])) == []

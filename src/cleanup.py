@@ -43,12 +43,13 @@ from pathlib import Path
 import jieba
 
 import llm
-from cards import (CJK_RE, LETTERS, Dictionary, cjk, map_pieces, piece_text, reading_mismatches,
+from cards import (CJK_RE, LETTERS, NAME_ENTRY, Dictionary, cjk, map_pieces, piece_text, reading_mismatches,
                    short_cuts, windows)
 from classify import Classifier, load_names
-from paths import pass_path, state_path
+from paths import DECK, deck_of, pass_path, state_path
 
 ROOT = Path(__file__).resolve().parent.parent
+CHECKS_VERSION = 2  # 2: glued words that aren't in the dictionary; an answer gets one re-ask per version
 PROMPT_VERSION = 3  # 3: every gloss listed (2 cut entries at 8)
 DEFAULT_BACKEND = "claude-batch:claude-haiku-5-5"
 CONTEXT = 2  # neighbouring lines shown on each side
@@ -67,7 +68,7 @@ Cards. A card should hold one complete sentence: something a learner understands
 
 english: a natural translation of exactly this card's hanzi, nothing from the context lines and nothing missing. Keep the subtitler's English when it already does that; rewrite it when it carries words of a neighbouring card, misses part of the card, or is missing or a watermark.
 
-words: the card's words in order, spelling its Chinese characters exactly; re-segment where the given split is wrong. For each word pick the dictionary entry (its letter) with the reading and meaning used in this sentence, and the numbers of the 1-2 glosses of that entry that fit. entry "" when the word isn't in the dictionary.
+words: the card's words in order, spelling its Chinese characters exactly. The given split is a segmenter's guess: keep it where it's convincing and re-segment where it isn't, e.g. a phrase glued into one word that isn't in the dictionary (几张 is 几 + 张), or characters that don't form that word in this sentence (天才 in 天才刚亮 is 天 + 才). A name that isn't in the dictionary (a person, brand, place) stays one word with entry "NAME". For each word pick the dictionary entry (its letter) with the reading and meaning used in this sentence, and the numbers of the 1-2 glosses of that entry that fit. entry "" when the word isn't in the dictionary.
 
 needs_grammar: true when a learner at the card's level couldn't work out how the sentence means what the English says from the words' glosses alone: a construction whose meaning isn't the sum of its words (本来就, emphatic 是, 地 before a verb, 去 before a verb, 把/被, result or potential complements, 是…的, 连…都, 不是…吗, 哪个…都). A question particle, a plain 了 or a softening particle at the end is not enough on its own. grammar_focus: those constructions in a few words, else "".
 
@@ -127,6 +128,8 @@ class Video:
             s = self.saved.get(wid)
             if redo or not s or s["keys"] != [key(c) for c in w] or s.get("version") != PROMPT_VERSION:
                 out.append(w)
+            elif not s.get("resent") and any("text mismatch" in n for n in s.get("notes", [])):
+                out.append(w)  # the text kept changing: one fresh try (see resent)
         return out
 
     def neighbours(self, w):
@@ -151,6 +154,7 @@ def prompt(video, w, dic):
                                           if audio in ("partial", "unclear") else ""),
                   f"   level: {level_name(c['level'])}   words: {' '.join(ws)}"]
     lines += ["", "After:"] + [f"  {c['hanzi']}" for c in after]
+    words += [y for x in words for y in dic.glued(x)]  # the parts of glued words, to split them
     lines += ["", "Dictionary:"] + [dic.describe(x) for x in dict.fromkeys(words)]
     return "\n".join(lines)
 
@@ -165,8 +169,10 @@ def check_window(w, result, dic, by_key):
     got = result.get("cards") or []
     pieces = map_pieces(sources, [c["hanzi"] for c in got]) if got else None
     notes = []
-    if pieces is None:  # text changed: keep the cards as they were, flag nothing
+    failed = ""
+    if pieces is None:  # text changed: the window's cards fail (main gives it one fresh try)
         notes.append("text mismatch: window kept as is")
+        failed = "the text model kept changing the text"
         got = [{"hanzi": c["hanzi"], "english": c.get("english", ""), "words": [],
                 "needs_grammar": False, "grammar_focus": "", "flag": "", "flag_fields": []} for c in w]
         pieces = [[(key(c), 0, len(cjk_sig(c["hanzi"])))] for c in w]
@@ -213,6 +219,8 @@ def check_window(w, result, dic, by_key):
                 if cands and word not in dic.cl.names and not (
                         0 <= e < len(cands) and gl and all(0 <= k < len(cands[e][1]) for k in gl)):
                     bad_picks.append(f"no valid dictionary pick for {word}")
+                elif not cands and e != NAME_ENTRY and word not in dic.cl.names and dic.glued(word):
+                    bad_picks.append(f"{word} isn't a dictionary word")
         english = g["english"].strip()
         if not english:
             english = " ".join(by_key[k].get("english", "") for k, _, _ in p).strip()
@@ -223,7 +231,7 @@ def check_window(w, result, dic, by_key):
                       "flag": "; ".join(filter(None, [g["flag"].strip(), *bad_picks])),
                       "flag_fields": sorted({f for f in g["flag_fields"] if f in FIELDS}
                                             | ({"words"} if bad_picks else set())),
-                      "notes": cnotes})
+                      "notes": cnotes, **({"failed": failed} if failed else {})})
     return specs, notes
 
 
@@ -248,7 +256,13 @@ def pick_problems(w, result, dic):
             cands = dic.candidates(x["w"])
             e = x["entry"].strip().upper()
             if not cands:
-                if e:
+                if e == "NAME":
+                    continue
+                if dic.glued(x["w"]) and x["w"] not in dic.cl.names:
+                    out.append(f"{x['w']}: not a dictionary word; split it into dictionary words "
+                               "(their entries are listed below), or give entry \"NAME\" if it's a name "
+                               "(a person, brand, place).")
+                elif e:
                     out.append(f"{x['w']}: not in the dictionary, so entry must be \"\".")
                 continue
             last = LETTERS[len(cands) - 1]
@@ -282,8 +296,8 @@ def reask_prompt(first_prompt, w, answer, problems, dic):
     words the answer introduced by re-segmenting (the first prompt listed only
     the given split's words, so the model had nothing to pick from)."""
     shown = {y["word"] for c in w for y in c["words"]}
-    new = [x["w"] for g in answer.get("cards") or [] for x in g["words"]
-           if CJK_RE.search(x["w"]) and x["w"] not in shown and dic.candidates(x["w"])]
+    ans = [x["w"] for g in answer.get("cards") or [] for x in g["words"] if CJK_RE.search(x["w"])]
+    new = [y for x in ans for y in ([x] if dic.candidates(x) else dic.glued(x)) if y not in shown]
     extra = (["", "Dictionary, words of your split:"] + [dic.describe(x) for x in dict.fromkeys(new)]
              if new else [])
     return "\n".join([first_prompt, "", "Your previous answer:", json.dumps(answer, ensure_ascii=False),
@@ -305,28 +319,32 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--redo", action="store_true", help="resend windows already done")
-    ap.add_argument("--captions", action="store_true", help="cards from typed captions (Peppa)")
-    ap.add_argument("--names", type=Path, help="name<TAB>gloss file (as classify.py)")
     ap.add_argument("--dry-run", action="store_true", help="print the prompts only")
     ap.add_argument("--no-reask", action="store_true", help="don't re-ask windows whose picks fail the checks")
     ap.add_argument("--reask-backend", help="backend for re-asks (default: --backend)")
     ap.add_argument("--out", type=Path, help="with --sample: write results here, not to the videos")
     args = ap.parse_args()
 
-    dic = Dictionary(Classifier(load_names(args.names) if args.names else None))
-    system = SYSTEM.format(source=SOURCE_TEXT["captions" if args.captions else "mc"])
     videos = {v.name: Video(v) for v in args.video_dirs}
+    per_deck = {}  # each deck's prompt and dictionary (names list), from the video's folder
+    for v in videos.values():
+        d = deck_of(v.path.parent.parent)
+        if d not in per_deck:
+            names = DECK[d]["names"]
+            per_deck[d] = (Dictionary(Classifier(load_names(names) if names else None)),
+                           SYSTEM.format(source=SOURCE_TEXT["captions" if DECK[d]["captions"] else "mc"]))
+        v.dic, v.system = per_deck[d]
     reqs = []
     # every window, not just pending ones: a resumed batch may hold results
     # for windows sent by an earlier run
     wins = {f"{name}|{key(w[0])}": w for name, v in videos.items() for w in v.windows}
     # an older answer whose picks fail the checks is re-asked, not resent
-    early = {} if args.redo or args.no_reask else {r.id: r for r in reask_requests(videos, wins, dic, system, args, {})}
+    early = {} if args.redo or args.no_reask else {r.id: r for r in reask_requests(videos, wins, args, {})}
     for name, v in videos.items():
         for w in v.pending(args.redo):
             rid = f"{name}|{key(w[0])}"
             if rid not in early:
-                reqs.append(llm.Request(rid, system, prompt(v, w, dic), SCHEMA))
+                reqs.append(llm.Request(rid, v.system, prompt(v, w, v.dic), SCHEMA))
     n_windows = sum(len(v.windows) for v in videos.values())
     print(f"{len(reqs)} of {n_windows} windows to send", file=sys.stderr)
     if args.sample:
@@ -335,11 +353,12 @@ def main():
         print(f"{len(early)} earlier answers asked again in the same run", file=sys.stderr)
         reqs += early.values()
     if args.dry_run:
-        print(system)
+        for _, system in per_deck.values():
+            print(system)
         for r in reqs:
             print(f"--- {r.id}\n{r.user}")
         if not args.no_reask:
-            reask(videos, wins, dic, system, None, [1], args, {})
+            reask(videos, wins, None, [1], args, {})
         return
 
     sample_out = {}
@@ -355,12 +374,15 @@ def main():
             v = videos[name]
             w = wins[rid]
             try:
-                specs, notes = check_window(w, res, dic, v.by_key)
+                specs, notes = check_window(w, res, v.dic, v.by_key)
             except Exception as e:  # noqa: BLE001 - one bad window must not lose the batch
                 print(f"  {rid}: not saved ({type(e).__name__}: {e}); it stays pending", flush=True)
                 continue
-            entry = {"keys": [key(c) for c in w], "version": PROMPT_VERSION,
-                     "attempt": 2 if rid in early else attempt[0],
+            prev = v.saved.get(wid) or {}
+            resent = bool(prev.get("resent")) or (prev.get("keys") == [key(c) for c in w] and any(
+                "text mismatch" in n for n in prev.get("notes", [])))
+            entry = {"keys": [key(c) for c in w], "version": PROMPT_VERSION, **({"resent": True} if resent else {}),
+                     "attempt": 2 if rid in early else attempt[0], "checks": CHECKS_VERSION,
                      "model": args.backend, "cards": specs, "notes": notes, "raw": res}
             if args.out:
                 sample_out[rid] = entry
@@ -378,35 +400,38 @@ def main():
     if args.sample and provider == "claude-batch":
         backend = "claude:" + args.backend.split(":", 1)[1]  # a sample runs synchronously
     usage = llm.run(reqs, backend, save, effort=args.effort, jobs=args.jobs, verbose=bool(args.sample),
-                    state=state_path(f"cleanup_batch{'_captions' if args.captions else ''}.json"))
+                    state=state_path("cleanup_batch.json"))
     if not args.no_reask:
-        reask(videos, wins, dic, system, save, attempt, args, sample_out)
+        reask(videos, wins, save, attempt, args, sample_out)
     if args.sample and usage.calls:
         print(f"per window: {usage.input / usage.calls:.0f} in, {usage.output / usage.calls:.0f} out"
               + (f", ${usage.cost / usage.calls:.5f}" if usage.cost else "")
               + f"; {n_windows} windows in these videos")
 
 
-def reask_requests(videos, wins, dic, system, args, sample_out):
+def reask_requests(videos, wins, args, sample_out):
     """A request per saved first answer with problems (pick_problems)."""
     reqs = []
     for rid, w in wins.items():
         name, wid = rid.split("|")
         saved = (sample_out.get(rid) if args.out else None) or videos[name].saved.get(wid)
-        if not saved or saved.get("attempt", 1) >= 2 or saved["keys"] != [key(c) for c in w]:
+        if not saved or saved["keys"] != [key(c) for c in w]:
             continue
+        if saved.get("attempt", 1) >= 2 and saved.get("checks", 1) >= CHECKS_VERSION:
+            continue  # asked again already under these checks
+        dic = videos[name].dic
         problems = pick_problems(w, saved["raw"], dic)
         if problems:
-            reqs.append(llm.Request(rid, system, reask_prompt(prompt(videos[name], w, dic), w,
+            reqs.append(llm.Request(rid, videos[name].system, reask_prompt(prompt(videos[name], w, dic), w,
                                                               saved["raw"], problems, dic), SCHEMA))
     return reqs
 
 
-def reask(videos, wins, dic, system, save, attempt, args, sample_out):
+def reask(videos, wins, save, attempt, args, sample_out):
     """Ask each saved first answer with problems once more, with the problems
     listed. The second answer is saved whatever it holds: what still fails is
     fixed by finalize's defaults and flags, not asked again."""
-    reqs = reask_requests(videos, wins, dic, system, args, sample_out)
+    reqs = reask_requests(videos, wins, args, sample_out)
     print(f"{len(reqs)} windows to ask again", file=sys.stderr)
     if args.sample:
         reqs = random.Random(args.seed).sample(reqs, min(args.sample, len(reqs)))
@@ -421,7 +446,7 @@ def reask(videos, wins, dic, system, save, attempt, args, sample_out):
     if args.sample and backend.startswith("claude-batch:"):
         backend = "claude:" + backend.split(":", 1)[1]
     llm.run(reqs, backend, save, effort=args.effort, jobs=args.jobs, verbose=bool(args.sample),
-            state=state_path(f"cleanup_reask{'_captions' if args.captions else ''}.json"))
+            state=state_path("cleanup_reask.json"))
     attempt[0] = 1
 
 
