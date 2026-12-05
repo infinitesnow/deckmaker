@@ -90,14 +90,17 @@ def decks_for(card, names_in_listening=False, merge_34=False):
 
 
 def slice_audio(audio, start, end, out, speed=1.0):
-    if out.exists():
+    if out.exists() and out.stat().st_size > 0:
         return
     out.parent.mkdir(parents=True, exist_ok=True)
-    af = ["-af", f"rubberband=tempo={speed}:pitch=1.0:formant=preserved"] if speed != 1.0 else []
+    tmp = out.with_name(f".{out.name}.tmp.mp3")
+    # asetnsamples=1152 aligns rubberband's output frames for libmp3lame
+    af = ["-af", f"rubberband=tempo={speed}:pitch=1.0:formant=preserved,asetnsamples=1152"] if speed != 1.0 else []
     subprocess.run(
         ["ffmpeg", "-v", "error", "-ss", str(max(0, start - PAD_BEFORE)),
          "-to", str(end + PAD_AFTER), "-i", str(audio), "-vn", *af,
-         "-codec:a", "libmp3lame", "-q:a", "4", str(out), "-y"], check=True)
+         "-codec:a", "libmp3lame", "-q:a", "4", str(tmp), "-y"], check=True)
+    tmp.replace(out)
 
 
 def mark_names(card):
