@@ -260,10 +260,15 @@ class Finalizer:
         flags, texts = {}, []
         start = end = None
         whole = True
+        short_split = False
         for (k, a, b), c in zip(pieces, srcs):
             n = len(significant(c["hanzi"]))
-            texts.append(piece_text(c["hanzi"], a, b))
-            whole &= (a, b) == (0, n)
+            pt = piece_text(c["hanzi"], a, b)
+            texts.append(pt)
+            if (a, b) != (0, n):
+                whole = False
+                if len(cjk(pt)) < MIN_SPLIT_CJK:
+                    short_split = True
             s, est_s = (c["start"], False) if a == 0 else cutter.time(c, a)
             e, est_e = (c["end"], False) if b == n else cutter.time(c, b)
             if est_s or est_e:
@@ -296,6 +301,7 @@ class Finalizer:
             "id": cid, "sources": [list(p) for p in pieces], "start": start, "end": end,
             "hanzi": hanzi, "pinyin": pinyin, "english": english, "words": words,
             "merged": len(pieces) > 1, "split": not whole,
+            "short_split": short_split,
             "english_changed": english != " ".join(c.get("english", "") for c in srcs).strip(),
             "audio_ok": True, "flags": flags, "flag_fields": flag_fields,
             "needs_grammar": bool(g.get("needs_grammar")),
@@ -383,6 +389,8 @@ class Finalizer:
         out = []
         if failed:
             out.append(failed)
+        if card.get("short_split"):
+            out.append(f"split left a fragment under {MIN_SPLIT_CJK} characters")
         if "|" in card["hanzi"] or "|" in card["english"]:
             out.append("contains '|' (speaker-turn separator)")
         if fix and fix.get("fumbled"):

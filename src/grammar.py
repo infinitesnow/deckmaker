@@ -12,7 +12,7 @@ from pathlib import Path
 
 import llm
 from finalize import finalize_video
-from paths import deck_of, load_json, pass_path, state_path, write_json
+from paths import batch_state_path, load_json, pass_path, write_json
 
 DEFAULT_BACKEND = "claude-batch:claude-sonnet-5-5"
 
@@ -110,10 +110,9 @@ def main():
             path = pass_path(vdir, "grammar.json")
             write_json(path, load_json(path) | vs, ensure_ascii=False, indent=1, sort_keys=True)
 
-    deck_tag = "_".join(sorted({deck_of(vdir) for vdir in args.video_dirs}))
     backend = llm.sync_backend(args.backend) if (args.sample or args.keys) else args.backend
     llm.run(reqs, backend, save, effort=args.effort, jobs=args.jobs,
-            verbose=bool(args.sample), state=state_path(f"grammar_batch_{deck_tag}.json"))
+            verbose=bool(args.sample), state=batch_state_path("grammar_batch", args.video_dirs))
 
 
 if __name__ == "__main__":

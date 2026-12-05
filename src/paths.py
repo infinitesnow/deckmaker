@@ -87,6 +87,16 @@ def state_path(name):
     return STATE / name
 
 
+def batch_state_path(prefix, video_dirs):
+    """State filename scoped to the exact set of videos (so a subset run never
+    collects and discards a pending full-deck batch)."""
+    import hashlib
+    vids = sorted(Path(v).name for v in video_dirs)
+    decks = "_".join(sorted({deck_of(v) for v in video_dirs}))
+    h = hashlib.sha1(",".join(vids).encode()).hexdigest()[:8]
+    return state_path(f"{prefix}_{decks}_{h}.json")
+
+
 def cue_key(cue):
     return f"{cue['start']:.2f}"
 

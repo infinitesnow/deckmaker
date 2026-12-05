@@ -16,7 +16,7 @@ from build_deck import slice_audio
 from cleanup import SCHEMA as TEXT_SCHEMA, reask_prompt, system_for
 from dictionary import dict_for
 from finalize import finalize_video, pick_problems
-from paths import deck_of, load_json, pass_path, state_path, write_json
+from paths import batch_state_path, load_json, pass_path, write_json
 
 DEFAULT_BACKEND = "gemini:gemini-3.8-flash"
 TEXT_BACKEND = "claude-batch:claude-haiku-5-5"
@@ -101,6 +101,7 @@ def recheck(args, video_dirs, only=None):
             cards_out = ans.get("cards") or []
             got = cards_out[0] if len(cards_out) == 1 else {}
             by_video.setdefault(vdir, {})[c["id"]] = {
+                "input_hanzi": c["hanzi"],
                 "hanzi": got.get("hanzi", ""), "pinyin": got.get("pinyin", "").strip() or c["pinyin"],
                 "english": got.get("english", "").strip(), "words": got.get("words", []),
                 "needs_grammar": bool(got.get("needs_grammar")),
@@ -115,14 +116,13 @@ def recheck(args, video_dirs, only=None):
                     done[cid]["text"] = t
             write_json(path, done, ensure_ascii=False, indent=1, sort_keys=True)
 
-    deck_tag = "_".join(sorted({deck_of(vdir) for vdir in video_dirs}))
     backend = llm.sync_backend(args.text_backend) if (args.sample or args.keys) else args.text_backend
     reqs = [llm.Request(rid, sys_p, first, TEXT_SCHEMA)
             for rid, (_, c, _, first, _, sys_p, fix) in todo.items()
-            if not ((fix.get("text") or {}).get("hanzi") == c["hanzi"]
+            if not ((fix.get("text") or {}).get("input_hanzi", (fix.get("text") or {}).get("hanzi")) == c["hanzi"]
                     and (fix.get("text") or {}).get("attempt", 0) >= 1)]
     llm.run(reqs, backend, save_text, effort="low", jobs=args.jobs,
-            verbose=bool(args.sample), state=state_path(f"audio_recheck_{deck_tag}.json"))
+            verbose=bool(args.sample), state=batch_state_path("audio_recheck", video_dirs))
 
     reask_reqs = []
     for rid, (vdir, c, w, first, dic, sys_p, _) in todo.items():
@@ -133,7 +133,7 @@ def recheck(args, video_dirs, only=None):
     if reask_reqs:
         attempt[0] = 2
         llm.run(reask_reqs, backend, save_text, effort="low", jobs=args.jobs,
-                verbose=bool(args.sample), state=state_path(f"audio_recheck_again_{deck_tag}.json"))
+                verbose=bool(args.sample), state=batch_state_path("audio_recheck_again", video_dirs))
 
 
 def main():

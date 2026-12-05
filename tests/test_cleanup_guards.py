@@ -179,6 +179,7 @@ def test_card_checks_out_or_fails(dic):
     assert "gave up" in F.Finalizer.problems(card, fix={"fumbled": True, "reason": "other speech"})[0]
     assert "kept changing" in F.Finalizer.problems(card, failed="the text model kept changing the text")[0]
     assert "'|'" in F.Finalizer.problems(dict(card, hanzi="对|我！"))[0]
+    assert "fragment under 4" in F.Finalizer.problems(dict(card, short_split=True))[0]
     assert "audio change without a reason" in F.Finalizer.problems(dict(card, audio_bad_reason=True))[0]
     assert "readings differ" in F.Finalizer.problems(dict(card, pinyin="wǒ yāo zǒu。"))[0]
     assert "spell" in F.Finalizer.problems(dict(card, words=words[:2]))[0]

@@ -16,7 +16,7 @@ from pathlib import Path
 import llm
 from dictionary import dict_for, level_name, source_cues
 from finalize import FLAG_FIELDS, pick_problems, windows
-from paths import CJK_RE, DECKS, cue_key, deck_of, load_json, pass_path, state_path, write_json
+from paths import CJK_RE, DECKS, batch_state_path, cue_key, deck_of, load_json, pass_path, write_json
 from pinyin import BREVE_TO_CARON
 
 PROMPT_VERSION = 4
@@ -192,10 +192,9 @@ def main():
             *_, path, saved = state[name]
             write_json(path, saved, ensure_ascii=False, indent=1, sort_keys=True)
 
-    deck_tag = "_".join(sorted({deck_of(vdir) for vdir in args.video_dirs}))
     backend = llm.sync_backend(args.backend) if (args.sample or args.keys) else args.backend
     llm.run(reqs, backend, save, effort=args.effort, jobs=args.jobs,
-            verbose=bool(args.sample), state=state_path(f"cleanup_batch_{deck_tag}.json"))
+            verbose=bool(args.sample), state=batch_state_path("cleanup_batch", args.video_dirs))
 
     if not args.no_reask:
         reask_reqs = []
@@ -214,7 +213,7 @@ def main():
         if reask_reqs:
             attempt[0] = 2
             llm.run(reask_reqs, backend, save, effort=args.effort, jobs=args.jobs,
-                    verbose=bool(args.sample), state=state_path(f"cleanup_reask_{deck_tag}.json"))
+                    verbose=bool(args.sample), state=batch_state_path("cleanup_reask", args.video_dirs))
 
 
 if __name__ == "__main__":
