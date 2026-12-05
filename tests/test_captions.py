@@ -1,10 +1,10 @@
-"""Cues from typed caption tracks (captions.py) and how classify.py handles them."""
+"""Cues from typed caption tracks (captions.py) and cue filtering."""
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from captions import merge, parse_vtt  # noqa: E402
-from classify import Classifier  # noqa: E402
+from dictionary import Dictionary  # noqa: E402
 
 
 def vtt(tmp_path, name, body):
@@ -41,11 +41,9 @@ def test_vocabulary_note_and_breves(tmp_path):
     assert c["pinyin"] == "nǐ hǎo"
 
 
-def test_caption_pinyin_used_when_consistent():
-    cl = Classifier(caption_pinyin=True)
-    c = cl.classify_cue({"start": 0.0, "end": 2.0, "hanzi": "我是学生。",
-                         "pinyin_ocr": "wǒ shì xuésheng.", "english": "I am a student."})
-    assert not c["skip"] and c["pinyin"] == "wǒ shì xuésheng。"
-    # Short ms stub cue is skipped
-    short = cl.classify_cue({"start": 0.0, "end": 0.05, "hanzi": "我是学生。", "pinyin_ocr": ""})
+def test_short_caption_cue_skipped():
+    dic = Dictionary()
+    c = dic.filter_cue({"start": 0.0, "end": 2.0, "hanzi": "我是学生。", "pinyin_ocr": "wǒ shì xuésheng."})
+    assert not c["skip"]
+    short = dic.filter_cue({"start": 0.0, "end": 0.05, "hanzi": "我是学生。", "pinyin_ocr": ""})
     assert short["skip"] == "cue too short for a clip"

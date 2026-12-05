@@ -1,20 +1,17 @@
 #!/usr/bin/env python3
 """End-to-end pipeline from raw videos to Anki decks.
 
-Stages (all resumable; already-done videos and pass results are skipped):
-  1. fetch      download + OCR (mc) or VTT captions (peppa) -> cues.json, audio.mka
-  2. classify   filter cues + initial jieba/HSK/pinyin -> classified.json
-  3. asr        local SenseVoice transcript per cue -> passes/asr.json
-  4. cleanup    Claude Haiku 5.5 (Message Batches): merge/split, pinyin, English,
-                CC-CEDICT entries, grammar flags, audio flags -> passes/cleanup.json
-  5. finalize   deterministic fold + SenseVoice split times -> cards.json
-  6. audio      Gemini Flash on flagged cards + Haiku recheck -> passes/audio_check.json
-  7. grammar    Claude Sonnet 5.5 (Message Batches) -> passes/grammar.json
-  8. build      slice clips + package .apkg + write reports in out/reports/
+Stages (all resumable):
+  fetch    download + OCR (mc) or VTT captions (peppa) -> cues.json, audio.mka
+  asr      local SenseVoice transcript per cue -> passes/asr.json
+  cleanup  Claude Haiku 5.5 (Message Batches) -> passes/cleanup.json
+  audio    Gemini Flash on flagged cards + Haiku recheck -> passes/audio_check.json
+  grammar  Claude Sonnet 5.5 (Message Batches) -> passes/grammar.json
+  build    finalize -> cards.json, slice clips, package .apkg + reports
 
 usage:
   run.py [--source mc|peppa] [--jobs N] [--threads T]
-         [--from STAGE] [--build-only] [--no-llm]
+         [--from STAGE] [--build-only] [--no-llm] [--no-audio]
 """
 import argparse
 import subprocess
@@ -28,11 +25,10 @@ from paths import DECKS, DECKS_DIR, LOGS, REPORTS, ROOT, load_json, video_dir  #
 
 PY = ROOT / ".venv" / "bin" / "python"
 LOW_CUES_PER_MIN = 3
-STAGES = ("fetch", "classify", "asr", "cleanup", "audio", "grammar", "build")
+STAGES = ("fetch", "asr", "cleanup", "audio", "grammar", "build")
 
 
 def videos(source):
-    """-> [(id, title)] from the deck's video list ('id  # duration | title')."""
     out = []
     for line in DECKS[source]["list"].read_text(encoding="utf-8").splitlines():
         vid, _, comment = line.partition("#")
@@ -47,24 +43,21 @@ def status(vid, source):
 
 
 def fetch_one(vid, source, threads):
-    # '--': YouTube IDs may start with '-'
     r = subprocess.run(
-        [str(PY), str(ROOT / "src" / DECKS[source]["fetch"]),
-         "--threads", str(threads), "--", vid],
+        [str(PY), str(ROOT / "src" / DECKS[source]["fetch"]), "--threads", str(threads), "--", vid],
         capture_output=True, text=True,
     )
-    if r.returncode:
-        return {"id": vid, "state": "error", "error": r.stderr[-500:]}
-    return status(vid, source)
+    return {"id": vid, "state": "error", "error": r.stderr[-500:]} if r.returncode else status(vid, source)
 
 
 def write_reports(items, source, done_dirs):
     cfg = DECKS[source]
     rows = [status(vid, source) | {"title": title} for vid, title in items]
     cols = ["id", "state", "format", "cues", "cues_per_min", "detections", "seconds", "error", "title"]
-    lines = ["\t".join(cols)] + ["\t".join(str(r.get(c, "")) for c in cols) for r in rows]
-    cfg["report"].write_text("\n".join(lines) + "\n", encoding="utf-8")
-
+    cfg["report"].write_text(
+        "\n".join(["\t".join(cols)] + ["\t".join(str(r.get(c, "")) for c in cols) for r in rows]) + "\n",
+        encoding="utf-8",
+    )
     by_state = {}
     for r in rows:
         by_state.setdefault(r["state"], []).append(r)
@@ -77,25 +70,22 @@ def write_reports(items, source, done_dirs):
     for r in by_state.get("error", []):
         print(f"  error: {r['id']} {r.get('error', '')[:120]}")
 
-    # Deck card summary from cards.json
-    stats = Counter()
-    fail_reasons = Counter()
+    stats, fail_reasons = Counter(), Counter()
     for vdir in done_dirs:
         for c in load_json(vdir / "cards.json", []):
             if c.get("skip"):
                 stats["skipped"] += 1
-                continue
-            if c.get("fail"):
+            elif c.get("fail"):
                 stats["failed"] += 1
                 for part in c["fail"].split("; "):
                     fail_reasons[part.split(":")[0].split("(")[0].strip()] += 1
-                continue
-            stats["kept"] += 1
-            for k in ("merged", "split", "english_changed", "audio_fixed", "grammar"):
-                if c.get(k):
-                    stats[k] += 1
-            if not c.get("audio_ok", True):
-                stats["no_audio"] += 1
+            else:
+                stats["kept"] += 1
+                for k in ("merged", "split", "english_changed", "audio_fixed", "grammar"):
+                    if c.get(k):
+                        stats[k] += 1
+                if not c.get("audio_ok", True):
+                    stats["no_audio"] += 1
 
     md = [
         f"# {cfg['deck_name']} pipeline summary", "",
@@ -120,20 +110,19 @@ def write_reports(items, source, done_dirs):
 def run_step(script, dirs, *extra, quiet=False):
     subprocess.run(
         [str(PY), str(ROOT / "src" / script), *map(str, dirs), *map(str, extra)],
-        check=True,
-        stdout=subprocess.DEVNULL if quiet else None,
+        check=True, stdout=subprocess.DEVNULL if quiet else None,
     )
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", choices=DECKS, default="mc")
-    ap.add_argument("--jobs", type=int, default=4, help="parallel video downloads / finalize workers")
-    ap.add_argument("--threads", type=int, default=2, help="OCR threads per video")
-    ap.add_argument("--from", dest="start_at", choices=STAGES, default="fetch",
-                    help="start pipeline at this stage")
+    ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--threads", type=int, default=2)
+    ap.add_argument("--from", dest="start_at", choices=STAGES, default="fetch")
     ap.add_argument("--build-only", action="store_true", help="shorthand for --from build")
-    ap.add_argument("--no-llm", action="store_true", help="stop after fetch, classify, and asr")
+    ap.add_argument("--no-llm", action="store_true", help="stop after fetch and asr")
+    ap.add_argument("--no-audio", action="store_true", help="skip Gemini audio_check (flagged cards stay dropped)")
     args = ap.parse_args()
 
     for d in (DECKS_DIR, REPORTS, LOGS):
@@ -157,10 +146,6 @@ def main():
         write_reports(items, source, done)
         return
 
-    if start_idx <= STAGES.index("classify"):
-        print("== classify", flush=True)
-        run_step("classify.py", done, quiet=True)
-
     if start_idx <= STAGES.index("asr"):
         print("== asr", flush=True)
         run_step("asr.py", done, "--threads", str(args.jobs * args.threads))
@@ -169,22 +154,19 @@ def main():
         if start_idx <= STAGES.index("cleanup"):
             print("== cleanup (Claude Haiku 5.5)", flush=True)
             run_step("cleanup.py", done)
-            print("== finalize (after cleanup)", flush=True)
             run_step("finalize.py", done, "--jobs", str(args.jobs), quiet=True)
 
-        if start_idx <= STAGES.index("audio"):
+        if start_idx <= STAGES.index("audio") and not args.no_audio:
             print("== audio check (Gemini Flash + Haiku recheck)", flush=True)
             run_step("audio_check.py", done)
-            print("== finalize (after audio)", flush=True)
             run_step("finalize.py", done, "--jobs", str(args.jobs), quiet=True)
 
         if start_idx <= STAGES.index("grammar"):
             print("== grammar (Claude Sonnet 5.5)", flush=True)
             run_step("grammar.py", done)
 
-        print("== finalize", flush=True)
+        print("== finalize & build deck", flush=True)
         run_step("finalize.py", done, "--jobs", str(args.jobs), quiet=True)
-        print("== build deck", flush=True)
         run_step("build_deck.py", done, "--source", source)
 
     write_reports(items, source, done)

@@ -12,7 +12,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
-from classify import Classifier  # noqa: E402
+from dictionary import Dictionary  # noqa: E402
 from extract_cues import extract  # noqa: E402
 from formats import BY_NAME  # noqa: E402
 from ocr import make_ocr  # noqa: E402
@@ -27,8 +27,8 @@ def ocr():
 
 
 @pytest.fixture(scope="module")
-def classifier():
-    return Classifier()
+def dic():
+    return Dictionary()
 
 
 def params():
@@ -39,9 +39,9 @@ def params():
 
 
 @pytest.mark.parametrize("case", list(params()))
-def test_case(case, ocr, classifier):
+def test_case(case, ocr, dic):
     cues = extract(TESTDATA / case["clip"] / "video.mkv", BY_NAME["bottom_band"], ocr)
-    kept = [c for c in map(classifier.classify_cue, cues) if not c["skip"]]
+    kept = [c for c in map(dic.filter_cue, cues) if not c["skip"]]
     hanzi = [c["hanzi"] for c in kept]
     english = [c["english"] for c in kept]
     for h in case.get("has", []):

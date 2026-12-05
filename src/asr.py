@@ -18,6 +18,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_deck import PAD_AFTER, PAD_BEFORE  # noqa: E402
+from dictionary import cue_skip_reason  # noqa: E402
 from paths import RESOURCES, cue_key, load_json, pass_path, write_json  # noqa: E402
 
 MODEL = RESOURCES / "models" / "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17"
@@ -44,7 +45,7 @@ def transcribe_video(vdir, rec, batch=32):
     out_path = pass_path(vdir, "asr.json")
     if out_path.exists():
         return load_json(out_path)
-    cues = [c for c in load_json(vdir / "classified.json", []) if not c["skip"]]
+    cues = [c for c in load_json(vdir / "cues.json", []) if not cue_skip_reason(c)]
     audio = load_audio(vdir / "audio.mka")
     result = {}
     for i in range(0, len(cues), batch):

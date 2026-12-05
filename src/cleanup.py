@@ -1,18 +1,11 @@
 #!/usr/bin/env python3
-"""Unified text pass (Claude Haiku 5.5, Message Batches): restructures raw
-subtitle cards into study-sized sentences, writes card pinyin and English,
-selects CC-CEDICT entries/glosses, marks cards needing grammar notes, and
-flags text/audio issues for audio_check.py.
-
-Works directly on classified.json + passes/asr.json (no separate v1 review pass).
-Saves raw answers to passes/cleanup.json; finalize.py deterministically builds
-specs and cards.json from them.
+"""Unified text pass (Claude Haiku 5.5, Message Batches): restructures cues
+from cues.json + passes/asr.json into study-sized cards with pinyin, English,
+CC-CEDICT entries, grammar flags, and audio flags -> passes/cleanup.json.
 
 usage:
-  cleanup.py VIDEO_DIR... --sample N [--backend B]   N random windows now, printed
-  cleanup.py VIDEO_DIR... [--backend B]              all pending windows
-  cleanup.py VIDEO_DIR... --keys FILE                only windows listed in JSON {vid: [keys]}
-  cleanup.py VIDEO_DIR... --redo                     resend windows already done
+  cleanup.py VIDEO_DIR... --sample N [--backend B]
+  cleanup.py VIDEO_DIR... [--backend B] [--keys FILE] [--redo] [--dry-run]
 """
 import argparse
 import json
@@ -21,12 +14,12 @@ import sys
 from pathlib import Path
 
 import llm
-from cards import FLAG_FIELDS, pick_problems, windows
-from dictionary import dict_for, level_name
+from dictionary import dict_for, level_name, source_cues
+from finalize import FLAG_FIELDS, pick_problems, windows
 from paths import CJK_RE, DECKS, cue_key, deck_of, load_json, pass_path, state_path, write_json
 from pinyin import BREVE_TO_CARON
 
-PROMPT_VERSION = 4  # 4: unified pipeline (Haiku writes pinyin, 40-char guide, no '|', 1-2 glosses, OCR flagging)
+PROMPT_VERSION = 4
 DEFAULT_BACKEND = "claude-batch:claude-haiku-5-5"
 CONTEXT = 2
 
@@ -90,68 +83,35 @@ SCHEMA = {
 
 
 def system_for(vdir):
-    kind = "captions" if DECKS[deck_of(vdir)]["captions"] else "mc"
-    return SYSTEM.format(source=SOURCE_TEXT[kind])
-
-
-class Video:
-    """A video's source cards (classified.json) and saved cleanup.json answers."""
-
-    def __init__(self, vdir):
-        self.dir = Path(vdir)
-        self.dic = dict_for(self.dir)
-        self.system = system_for(self.dir)
-        self.cards = [c for c in load_json(self.dir / "classified.json", []) if not c["skip"]]
-        self.asr = load_json(pass_path(self.dir, "asr.json"))
-        self.path = pass_path(self.dir, "cleanup.json")
-        self.saved = load_json(self.path)
-        self.windows = windows(self.cards)
-
-    def pending(self, redo=False):
-        out = []
-        for w in self.windows:
-            s = self.saved.get(cue_key(w[0]))
-            if (redo or not s or s.get("keys") != [cue_key(c) for c in w]
-                    or s.get("version") != PROMPT_VERSION):
-                out.append(w)
-        return out
-
-    def neighbours(self, w):
-        i = self.cards.index(w[0])
-        j = i + len(w)
-        return self.cards[max(0, i - CONTEXT):i], self.cards[j:j + CONTEXT]
+    return SYSTEM.format(source=SOURCE_TEXT["captions" if DECKS[deck_of(vdir)]["captions"] else "mc"])
 
 
 def prompt_words(w, dic):
-    """Words whose dictionary entries are listed in the first prompt (including glued subwords)."""
     words = [x["word"] for c in w for x in c["words"]]
     words += [y for x in words for y in dic.glued(x)]
     return list(dict.fromkeys(words))
 
 
-def prompt(video, w):
-    before, after = video.neighbours(w)
+def window_prompt(cards, asr, dic, w):
+    i = cards.index(w[0])
+    before, after = cards[max(0, i - CONTEXT):i], cards[i + len(w):i + len(w) + CONTEXT]
     lines = ["Before:"] + [f"  {c['hanzi']}  ({c.get('english', '')})" for c in before] + [""]
-    for i, c in enumerate(w, 1):
-        heard = video.asr.get(cue_key(c), "")
-        ws = [x["word"] for x in c["words"]]
+    for n, c in enumerate(w, 1):
         ocr_py = c.get("pinyin_ocr", "").translate(BREVE_TO_CARON).strip()
-        lines += [f"#{i} {c['hanzi']}"]
+        lines.append(f"#{n} {c['hanzi']}")
         if ocr_py:
             lines.append(f"   ocr_pinyin: {ocr_py}")
         lines += [
             f"   english: {c.get('english', '') or '(missing)'}",
-            f"   heard: {heard}",
-            f"   level: {level_name(c['level'])}   words: {' '.join(ws)}",
+            f"   heard: {asr.get(cue_key(c), '')}",
+            f"   level: {level_name(c['level'])}   words: {' '.join(x['word'] for x in c['words'])}",
         ]
     lines += ["", "After:"] + [f"  {c['hanzi']}" for c in after]
-    lines += ["", "Dictionary:"] + [video.dic.describe(x) for x in prompt_words(w, video.dic)]
+    lines += ["", "Dictionary:"] + [dic.describe(x) for x in prompt_words(w, dic)]
     return "\n".join(lines)
 
 
 def reask_prompt(first_prompt, w, answer, problems, dic):
-    """First prompt + previous answer + problem list + dictionary entries for any
-    newly segmented words not already shown in the first prompt."""
     shown = set(prompt_words(w, dic))
     ans = [x["w"] for g in answer.get("cards") or [] for x in g.get("words", []) if CJK_RE.search(x["w"])]
     new = [y for x in ans for y in ([x] if dic.candidates(x) else dic.glued(x)) if y not in shown]
@@ -169,102 +129,86 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("video_dirs", type=Path, nargs="+")
     ap.add_argument("--backend", default=DEFAULT_BACKEND)
-    ap.add_argument("--effort", default="low", help="reasoning effort (low|medium|high)")
-    ap.add_argument("--sample", type=int, help="N random windows, synchronously, printed")
+    ap.add_argument("--effort", default="low")
+    ap.add_argument("--sample", type=int)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--jobs", type=int, default=8)
-    ap.add_argument("--redo", action="store_true", help="resend windows already done")
-    ap.add_argument("--dry-run", action="store_true", help="print prompts only")
-    ap.add_argument("--no-reask", action="store_true", help="skip re-asking windows with problems")
-    ap.add_argument("--out", type=Path, help="with --sample: write results here instead of videos")
+    ap.add_argument("--redo", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--no-reask", action="store_true")
     ap.add_argument("--keys", type=Path, help="JSON {video: [source start keys]}: only those windows")
     args = ap.parse_args()
 
-    videos = {v.name: Video(v) for v in args.video_dirs}
-    wins = {f"{name}|{cue_key(w[0])}": w for name, v in videos.items() for w in v.windows}
-    if args.keys:
-        only = load_json(args.keys)
-        wins = {rid: w for rid, w in wins.items()
-                if {cue_key(c) for c in w} <= set(only.get(rid.split("|")[0], ()))}
-
+    only = load_json(args.keys) if args.keys else None
+    state = {}  # name -> (vdir, dic, system, cards, asr, path, saved)
+    wins = {}   # rid -> (name, w)
     reqs = []
-    for name, v in videos.items():
-        for w in v.pending(args.redo):
-            rid = f"{name}|{cue_key(w[0])}"
-            if rid in wins:
-                reqs.append(llm.Request(rid, v.system, prompt(v, w), SCHEMA))
 
-    n_windows = sum(len(v.windows) for v in videos.values())
-    print(f"{len(reqs)} of {n_windows} windows to send", file=sys.stderr)
+    for vdir in args.video_dirs:
+        dic = dict_for(vdir)
+        sys_prompt = system_for(vdir)
+        cards = source_cues(vdir, dic)
+        asr = load_json(pass_path(vdir, "asr.json"))
+        path = pass_path(vdir, "cleanup.json")
+        saved = load_json(path)
+        state[vdir.name] = (vdir, dic, sys_prompt, cards, asr, path, saved)
+        for w in windows(cards):
+            rid = f"{vdir.name}|{cue_key(w[0])}"
+            if only is not None and not {cue_key(c) for c in w} <= set(only.get(vdir.name, ())):
+                continue
+            wins[rid] = (vdir.name, w)
+            s = saved.get(cue_key(w[0]))
+            if args.redo or not s or s.get("keys") != [cue_key(c) for c in w] or s.get("version") != PROMPT_VERSION:
+                reqs.append(llm.Request(rid, sys_prompt, window_prompt(cards, asr, dic, w), SCHEMA))
+
+    print(f"{len(reqs)} of {len(wins)} windows to send", file=sys.stderr)
     if args.sample:
         reqs = random.Random(args.seed).sample(reqs, min(args.sample, len(reqs)))
-    sampled_ids = {r.id for r in reqs} if args.sample else None
-
     if args.dry_run:
-        for s in dict.fromkeys(v.system for v in videos.values()):
+        for _, _, s, *_ in state.values():
             print(s)
+            break
         for r in reqs:
             print(f"--- {r.id}\n{r.user}")
         return
 
-    sample_out = {}
     attempt = [1]
 
     def save(results):
         touched = set()
         for rid, res in results.items():
-            name, wid = rid.split("|")
             if rid not in wins:
-                print(f"  skipped result for {rid}: no such window now", flush=True)
                 continue
-            v, w = videos[name], wins[rid]
-            entry = {
-                "keys": [cue_key(c) for c in w],
-                "version": PROMPT_VERSION,
-                "attempt": attempt[0],
-                "model": args.backend,
-                "raw": res,
+            name, w = wins[rid]
+            *_, path, saved = state[name]
+            saved[cue_key(w[0])] = {
+                "keys": [cue_key(c) for c in w], "version": PROMPT_VERSION,
+                "attempt": attempt[0], "model": args.backend, "raw": res,
             }
-            if args.out:
-                sample_out[rid] = entry
-            else:
-                v.saved[wid] = entry
-                touched.add(name)
+            touched.add(name)
         for name in touched:
-            write_json(videos[name].path, videos[name].saved,
-                       ensure_ascii=False, indent=1, sort_keys=True)
-        if args.out:
-            write_json(args.out, sample_out, ensure_ascii=False, indent=1, sort_keys=True)
+            *_, path, saved = state[name]
+            write_json(path, saved, ensure_ascii=False, indent=1, sort_keys=True)
 
     backend = llm.sync_backend(args.backend) if (args.sample or args.keys) else args.backend
-    usage = llm.run(reqs, backend, save, effort=args.effort, jobs=args.jobs,
-                    verbose=bool(args.sample), state=state_path("cleanup_batch.json"))
+    llm.run(reqs, backend, save, effort=args.effort, jobs=args.jobs,
+            verbose=bool(args.sample), state=state_path("cleanup_batch.json"))
 
     if not args.no_reask:
         reask_reqs = []
-        target_ids = sampled_ids if args.out else wins
-        for rid in target_ids:
-            w = wins[rid]
-            name, wid = rid.split("|")
-            v = videos[name]
-            saved = sample_out.get(rid) if args.out else v.saved.get(wid)
-            if (not saved or saved.get("keys") != [cue_key(c) for c in w]
-                    or saved.get("version") != PROMPT_VERSION or saved.get("attempt", 1) >= 2):
+        for rid, (name, w) in wins.items():
+            _, dic, sys_prompt, cards, asr, _, saved = state[name]
+            s = saved.get(cue_key(w[0]))
+            if not s or s.get("version") != PROMPT_VERSION or s.get("attempt", 1) >= 2:
                 continue
-            probs = pick_problems(w, saved["raw"], v.dic)
-            if probs:
-                reask_reqs.append(llm.Request(
-                    rid, v.system, reask_prompt(prompt(v, w), w, saved["raw"], probs, v.dic), SCHEMA))
+            if probs := pick_problems(w, s["raw"], dic):
+                first = window_prompt(cards, asr, dic, w)
+                reask_reqs.append(llm.Request(rid, sys_prompt, reask_prompt(first, w, s["raw"], probs, dic), SCHEMA))
         print(f"{len(reask_reqs)} windows to ask again", file=sys.stderr)
         if reask_reqs:
             attempt[0] = 2
             llm.run(reask_reqs, backend, save, effort=args.effort, jobs=args.jobs,
                     verbose=bool(args.sample), state=state_path("cleanup_reask.json"))
-            attempt[0] = 1
-
-    if args.sample and usage.calls:
-        print(f"per window: {usage.input / usage.calls:.0f} in, "
-              f"{usage.output / usage.calls:.0f} out; {n_windows} windows in these videos")
 
 
 if __name__ == "__main__":
