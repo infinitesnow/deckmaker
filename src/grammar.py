@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Grammar notes for the cards the text pass marked (needs_grammar), written
-by Claude Opus: videos/<id>/grammar.json ({"<card id>": {"hanzi", "note"}}).
+by Claude Sonnet: passes/grammar.json ({"<card id>": {"hanzi", "note"}}).
 Shown on the card below the word breakdown. A note is kept only while the
 card's hanzi is the one it was written for.
 
@@ -20,7 +20,7 @@ from finalize import Finalizer
 from paths import pass_path, state_path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_BACKEND = "claude-batch:claude-opus-5-5"
+DEFAULT_BACKEND = "claude-batch:claude-sonnet-5-5"  # chosen 2026-12-05 over Opus, Kimi, Gemini
 
 SYSTEM = """You write the grammar note of a Mandarin sentence flashcard for an English-speaking learner. The card already shows the hanzi, pinyin, an English translation and a word-by-word dictionary breakdown; the note explains what those don't: how the constructions in focus make the sentence mean what it means.
 
@@ -58,6 +58,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--names", type=Path)
     ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--out", type=Path, help="write results here (JSON) instead of grammar.json")
     args = ap.parse_args()
 
     fin = Finalizer(load_names(args.names) if args.names else None)
@@ -67,7 +68,8 @@ def main():
         done = json.loads(path.read_text()) if path.exists() else {}
         cards = fin.video(vdir)
         for i, c in enumerate(cards):
-            if not c["needs_grammar"] or c["skip"] or done.get(c["id"], {}).get("hanzi") == c["hanzi"]:
+            if not c["needs_grammar"] or c["skip"] or (
+                    not args.out and done.get(c["id"], {}).get("hanzi") == c["hanzi"]):
                 continue
             rid = f"{vdir.name}|{c['id']}"
             info[rid] = (vdir, c)
@@ -80,7 +82,14 @@ def main():
         reqs = random.Random(args.seed).sample(reqs, min(args.sample, len(reqs)))
         backend = backend.replace("claude-batch:", "claude:")
 
+    sample_out = {}
+
     def save(results):
+        if args.out:
+            for rid, v in results.items():
+                sample_out[rid] = {"hanzi": info[rid][1]["hanzi"], "note": v["note"].strip()}
+            args.out.write_text(json.dumps(sample_out, ensure_ascii=False, indent=1, sort_keys=True))
+            return
         by_video = {}
         for rid, v in results.items():
             vdir, c = info[rid]

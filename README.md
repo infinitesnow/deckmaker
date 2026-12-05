@@ -79,7 +79,7 @@ Runs on top of the first pass's results (`classified.json`, `asr.json`,
 2. `src/audio_check.py` (Gemini): flagged cards only, with their clip:
    corrected hanzi, pinyin, English and entries, applied with the first
    review's guards. → `audio_check.json`
-3. `src/grammar.py` (Claude Opus, Message Batches): notes for the marked
+3. `src/grammar.py` (Claude Sonnet, Message Batches): notes for the marked
    cards. → `grammar.json`
 4. `src/finalize.py`: final cards → `cards.json` (each keeps its source
    start keys; cut times from the recognizer's timestamps), read by
