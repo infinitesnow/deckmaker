@@ -1,0 +1,298 @@
+[
+ {
+  "start": 0.0,
+  "end": 2.6,
+  "hanzi": "所以我去图书馆，Deng，deng~借了（等一下啊）两本书",
+  "pinyin_ocr": "Suǒyǐ wǒ qù túshū guăn, deng, deng~ jièle (děng yīxià a) liăng běn shū.",
+  "english": "So I went to the library, and borrowed two books.",
+  "conf": 0.969
+ },
+ {
+  "start": 2.6,
+  "end": 6.0,
+  "hanzi": "看我们家的Connie，现在在玩手机",
+  "pinyin_ocr": "Kàn wǒmen jiā de Connie, xiànzài zài wán shǒujī",
+  "english": "Look at our Connie, she is playing with her phone.",
+  "conf": 1.0
+ },
+ {
+  "start": 6.2,
+  "end": 11.2,
+  "hanzi": "让我们看一看，Connie你在干什么？Connie你在干什么？",
+  "pinyin_ocr": "Ràng wǒmen kàn yī kàn,connie nǐ zài gànshénme? Connie nǐ zài gànshénme?",
+  "english": "Let us take a look. Connie, what are you doing?",
+  "conf": 0.995
+ },
+ {
+  "start": 11.2,
+  "end": 12.2,
+  "hanzi": "我在玩手机",
+  "pinyin_ocr": "Wǒ zài wán shǒujī",
+  "english": "I am playing with my phone.",
+  "conf": 1.0
+ },
+ {
+  "start": 12.2,
+  "end": 13.4,
+  "hanzi": "玩什么呀？",
+  "pinyin_ocr": "Wán shénme ya?",
+  "english": "What are you playing?",
+  "conf": 0.949
+ },
+ {
+  "start": 13.4,
+  "end": 14.2,
+  "hanzi": "玩游戏",
+  "pinyin_ocr": "Wán yóuxì",
+  "english": "I am playing a game.",
+  "conf": 1.0
+ },
+ {
+  "start": 15.0,
+  "end": 16.2,
+  "hanzi": "给我们看一下",
+  "pinyin_ocr": "Gěi wǒmen kàn yīxià",
+  "english": "Let us look.",
+  "conf": 1.0
+ },
+ {
+  "start": 17.6,
+  "end": 19.4,
+  "hanzi": "哦～你玩，我看看",
+  "pinyin_ocr": "Ó ~ nǐ wán, wǒ kàn kàn",
+  "english": "Ok, you play, let me watch.",
+  "conf": 0.975
+ },
+ {
+  "start": 25.0,
+  "end": 26.8,
+  "hanzi": "这个怎么玩的？",
+  "pinyin_ocr": "Zhège zěnme wán de?",
+  "english": "How do you play this?",
+  "conf": 0.989
+ },
+ {
+  "start": 28.4,
+  "end": 29.2,
+  "hanzi": "就是～",
+  "pinyin_ocr": "Jiùshì ~",
+  "english": "Like this.",
+  "conf": 0.94
+ },
+ {
+  "start": 32.2,
+  "end": 34.8,
+  "hanzi": "呃～我也说不上来",
+  "pinyin_ocr": "È ~ wǒ yě shuōbushàng lái",
+  "english": "I can not explain it.",
+  "conf": 0.984
+ },
+ {
+  "start": 37.2,
+  "end": 38.8,
+  "hanzi": "你为什么喜欢玩游戏？",
+  "pinyin_ocr": "Nǐ wèishéme xihuān wán yóuxì?",
+  "english": "Why do you like playing games?",
+  "conf": 0.988
+ },
+ {
+  "start": 38.8,
+  "end": 40.6,
+  "hanzi": "游戏好玩哪",
+  "pinyin_ocr": "Yóuxì hăowán nă",
+  "english": "Because it's fun!",
+  "conf": 1.0
+ },
+ {
+  "start": 40.6,
+  "end": 41.6,
+  "hanzi": "什么好玩？",
+  "pinyin_ocr": "Shénme hăowán?",
+  "english": "How is it fun?",
+  "conf": 0.977
+ },
+ {
+  "start": 41.6,
+  "end": 42.6,
+  "hanzi": "游戏好玩",
+  "pinyin_ocr": "Yóuxì hăowán",
+  "english": "The game is fun!",
+  "conf": 1.0
+ },
+ {
+  "start": 42.6,
+  "end": 43.8,
+  "hanzi": "为什么好玩？",
+  "pinyin_ocr": "Wèishéme hăowán?",
+  "english": "Why is it fun?",
+  "conf": 0.975
+ },
+ {
+  "start": 44.8,
+  "end": 46.2,
+  "hanzi": "因为它有趣",
+  "pinyin_ocr": "Yīnwèi tā yǒuqù",
+  "english": "Because it is very interesting!",
+  "conf": 1.0
+ },
+ {
+  "start": 46.2,
+  "end": 47.6,
+  "hanzi": "为什么有趣？",
+  "pinyin_ocr": "Wèishéme yǒuqù?",
+  "english": "Why is it interesting?",
+  "conf": 0.947
+ },
+ {
+  "start": 49.8,
+  "end": 51.6,
+  "hanzi": "因为它可以打发时间",
+  "pinyin_ocr": "Yīnwèi tā kěyǐ dăfā shijiān",
+  "english": "Because I can kill time this way.",
+  "conf": 1.0
+ },
+ {
+  "start": 51.6,
+  "end": 53.8,
+  "hanzi": "啊～你时间很多吗？",
+  "pinyin_ocr": "A ~ nǐ shíjiān hěnduō ma?",
+  "english": "Do you have a lot of time?",
+  "conf": 0.959
+ },
+ {
+  "start": 53.8,
+  "end": 55.0,
+  "hanzi": "嗯～不多",
+  "pinyin_ocr": "en ~ bù duō",
+  "english": "Not a lot!",
+  "conf": 0.946
+ },
+ {
+  "start": 55.0,
+  "end": 56.4,
+  "hanzi": "那你还打发时间？",
+  "pinyin_ocr": "Nà nǐ hái dăfā shijiān?",
+  "english": "Then why do you need to kill time?",
+  "conf": 0.978
+ },
+ {
+  "start": 56.4,
+  "end": 58.2,
+  "hanzi": "但是我不想干其它的事情",
+  "pinyin_ocr": "Dànshì wǒ bùxiăng gàn qítā de shiqíng",
+  "english": "Because I don't feel like doing anything else.",
+  "conf": 0.999
+ },
+ {
+  "start": 58.2,
+  "end": 59.2,
+  "hanzi": "为什么？",
+  "pinyin_ocr": "Wèishéme?",
+  "english": "Why?",
+  "conf": 0.964
+ },
+ {
+  "start": 59.8,
+  "end": 61.0,
+  "hanzi": "因为好烦",
+  "pinyin_ocr": "Yīnwèi hăo fán",
+  "english": "Because I am annoyed!",
+  "conf": 1.0
+ },
+ {
+  "start": 61.0,
+  "end": 62.0,
+  "hanzi": "为什么烦?",
+  "pinyin_ocr": "Wèishéme fán?",
+  "english": "Why are you annoyed?",
+  "conf": 0.902
+ },
+ {
+  "start": 64.2,
+  "end": 65.4,
+  "hanzi": "因为无聊",
+  "pinyin_ocr": "Yīn wéi wúliáo",
+  "english": "Because I am bored!",
+  "conf": 1.0
+ },
+ {
+  "start": 65.4,
+  "end": 66.6,
+  "hanzi": "为什么无聊？",
+  "pinyin_ocr": "Wèishéme wúliáo?",
+  "english": "Why are you bored?",
+  "conf": 0.957
+ },
+ {
+  "start": 69.2,
+  "end": 70.2,
+  "hanzi": "我在躲避你",
+  "pinyin_ocr": "Wǒ zài duǒbì nǐ",
+  "english": "I am avoiding you!",
+  "conf": 1.0
+ },
+ {
+  "start": 70.2,
+  "end": 71.0,
+  "hanzi": "为什么？",
+  "pinyin_ocr": "Wèishéme?",
+  "english": "Why?",
+  "conf": 0.964
+ },
+ {
+  "start": 71.0,
+  "end": 72.6,
+  "hanzi": "因为我害羞",
+  "pinyin_ocr": "Yīnwèi wǒ hàixiū",
+  "english": "Because I am shy.",
+  "conf": 1.0
+ },
+ {
+  "start": 72.6,
+  "end": 74.2,
+  "hanzi": "为什么害羞？",
+  "pinyin_ocr": "Wèishéme hàixiū?",
+  "english": "Why are you shy?",
+  "conf": 0.957
+ },
+ {
+  "start": 74.2,
+  "end": 76.0,
+  "hanzi": "因为我不想上镜",
+  "pinyin_ocr": "Yīnwèi wǒ bùxiăng shàngjìng",
+  "english": "Because I don't wanna be recorded.",
+  "conf": 0.992
+ },
+ {
+  "start": 76.2,
+  "end": 77.8,
+  "hanzi": "哈哈～",
+  "pinyin_ocr": "Hāhā~",
+  "english": "",
+  "conf": 0.924
+ },
+ {
+  "start": 80.4,
+  "end": 85.4,
+  "hanzi": "呵呵～都说路边的野花不要采！哈哈～",
+  "pinyin_ocr": "Hēhē ∼ dōu shuō lù biān de yě huā bu yào cǎi! Hāhā ~",
+  "english": "People say \"don't pick flowers from the street\".",
+  "conf": 0.981
+ },
+ {
+  "start": 85.4,
+  "end": 87.0,
+  "hanzi": "昨天我在，",
+  "pinyin_ocr": "Zuótiān wǒ zài,",
+  "english": "Yesterday,",
+  "conf": 0.999
+ },
+ {
+  "start": 87.0,
+  "end": 90.63,
+  "hanzi": "啊～应该是前天我在街道上采了一朵花",
+  "pinyin_ocr": "a ~ yīnggāi shì qiántiān wǒ zài jiēdào shàng căile yī duǒ huā",
+  "english": "Actually, it was the day before yesterday, I picked up a flower from the sidewalk.",
+  "conf": 0.994
+ }
+]

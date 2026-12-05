@@ -1,0 +1,250 @@
+[
+ {
+  "start": 0.0,
+  "end": 1.6,
+  "hanzi": "唉～我就在想，很好奇地问～",
+  "pinyin_ocr": "Āi ~ wǒ jiù zài xiăng, hěn hàoqí de wèn ~",
+  "english": "",
+  "conf": 0.983
+ },
+ {
+  "start": 2.8,
+  "end": 5.2,
+  "hanzi": "怎么只有老爸过来了，儿子没有过来呢！",
+  "pinyin_ocr": "Zěnme zhǐyǒu lăo bà guòláile, érzi méiyǒu guòlái ne!",
+  "english": "",
+  "conf": 0.995
+ },
+ {
+  "start": 5.8,
+  "end": 10.0,
+  "hanzi": "哈～原来～原来那个就是那个男生，",
+  "pinyin_ocr": "Hā ~ yuánlái ~ yuánlái nàgè jiùshì nàgè nánshēng,",
+  "english": "",
+  "conf": 0.992
+ },
+ {
+  "start": 10.0,
+  "end": 12.6,
+  "hanzi": "那个所谓的，长得很“帅”的男生！",
+  "pinyin_ocr": "Nàgè suǒwèi de, zhăng dé hěn “shuài\" de nánshēng!",
+  "english": "",
+  "conf": 0.989
+ },
+ {
+  "start": 13.2,
+  "end": 15.2,
+  "hanzi": "啊～我当时就～太失望了！",
+  "pinyin_ocr": "A ~ wǒ dāngshí jiù ~ tài shīwàngle!",
+  "english": "",
+  "conf": 0.989
+ },
+ {
+  "start": 16.2,
+  "end": 17.8,
+  "hanzi": "所以，没有成功！",
+  "pinyin_ocr": "Suǒyǐ, méiyǒu chénggōng!",
+  "english": "",
+  "conf": 0.992
+ },
+ {
+  "start": 20.0,
+  "end": 24.8,
+  "hanzi": "啊～后面也有，有过几次，但是我都是抱着～",
+  "pinyin_ocr": "A ~ hòumiàn yě yǒu, yǒu guò jǐ cì, dànshì wǒ doū shì bàozhe",
+  "english": "",
+  "conf": 0.984
+ },
+ {
+  "start": 27.2,
+  "end": 32.6,
+  "hanzi": "不太想～抱着（抗）比较抗拒的心态去相得亲。",
+  "pinyin_ocr": "Bù tài xiăng ~ bàozhe (kàng) bijiào kàngjù de xīntài qù xiāng dé qīn.",
+  "english": "",
+  "conf": 0.979
+ },
+ {
+  "start": 33.0,
+  "end": 34.2,
+  "hanzi": "因为没有办法，",
+  "pinyin_ocr": "Yīnwèi méiyǒu bànfă,",
+  "english": "",
+  "conf": 1.0
+ },
+ {
+  "start": 34.2,
+  "end": 37.4,
+  "hanzi": "因为有时候是父母亲特别希望我能够去相下亲，",
+  "pinyin_ocr": "Yīnwèi yǒu shíhòu shì fù mǔqīn tèbié xīwàng wǒ nénggòu qù xiāng xià qīn,",
+  "english": "",
+  "conf": 0.997
+ },
+ {
+  "start": 37.4,
+  "end": 40.4,
+  "hanzi": "哪怕，我～现在还不想结婚，",
+  "pinyin_ocr": "Năpà, wǒ ~ xiànzài hái bùxiăng jiéhūn,",
+  "english": "",
+  "conf": 0.998
+ },
+ {
+  "start": 40.4,
+  "end": 42.0,
+  "hanzi": "他们也希望我能够",
+  "pinyin_ocr": "Tāmen yě xīwàng wǒ nénggòu",
+  "english": "",
+  "conf": 0.986
+ },
+ {
+  "start": 42.0,
+  "end": 46.2,
+  "hanzi": "去抱着一种认真对待婚姻的一个态度去相亲。",
+  "pinyin_ocr": "qù bàozhe yī zhǒng rènzhēn duidài hūnyīn de yīgè tàidù qù xiāngqīn.",
+  "english": "",
+  "conf": 1.0
+ },
+ {
+  "start": 47.0,
+  "end": 50.4,
+  "hanzi": "但是每一次我都没有说很认真，我是～",
+  "pinyin_ocr": "Dànshì měi yīcì wǒ doū méiyǒu shuō hěn rènzhēn, wǒ shì ~",
+  "english": "",
+  "conf": 0.991
+ },
+ {
+  "start": 51.6,
+  "end": 52.6,
+  "hanzi": "每一次，我记得",
+  "pinyin_ocr": "Měi yīcì, wǒ jidé",
+  "english": "",
+  "conf": 1.0
+ },
+ {
+  "start": 53.0,
+  "end": 55.2,
+  "hanzi": "啊～有男生过来见面的时候，我会跟他聊，",
+  "pinyin_ocr": "A ~ yǒu nánshēng guòlái jiànmiàn de shíhòu, wǒ huì gēn tā liáo,",
+  "english": "",
+  "conf": 0.997
+ },
+ {
+  "start": 55.2,
+  "end": 56.6,
+  "hanzi": "有时候我会把他聊得Yǒushíhòuwǒhuìbǎtāliáodé有时候我会把他聊得",
+  "pinyin_ocr": "Yǒu shíhòu wǒ huì bă tā liáo dé",
+  "english": "",
+  "conf": 0.987
+ },
+ {
+  "start": 57.2,
+  "end": 58.8,
+  "hanzi": "聊得可能对方都不想要结婚了。",
+  "pinyin_ocr": "Liáo dé kěnéng duifāng dōu bùxiăng yào jiéhūnle.",
+  "english": "",
+  "conf": 1.0
+ },
+ {
+  "start": 59.4,
+  "end": 60.4,
+  "hanzi": "因为我就跟他讲，",
+  "pinyin_ocr": "Yīnwèi wǒ jiù gēn tā jiăng,",
+  "english": "",
+  "conf": 1.0
+ },
+ {
+  "start": 61.6,
+  "end": 63.8,
+  "hanzi": "这是，这是一种错误的方式，",
+  "pinyin_ocr": "1 Zhè shì, zhè shì yī zhǒng cuòwù de fāngshì.",
+  "english": "",
+  "conf": 1.0
+ },
+ {
+  "start": 64.2,
+  "end": 65.6,
+  "hanzi": "真的是一种错误的方式！",
+  "pinyin_ocr": "Zhēn de shì yī zhǒng cuòwù de fāngshi!",
+  "english": "",
+  "conf": 0.996
+ },
+ {
+  "start": 66.8,
+  "end": 68.6,
+  "hanzi": "选择结婚不应该",
+  "pinyin_ocr": "D Xuănzé jiéhūn bù yìng gāi",
+  "english": "",
+  "conf": 1.0
+ },
+ {
+  "start": 69.6,
+  "end": 71.4,
+  "hanzi": "是通过相亲这个方式，",
+  "pinyin_ocr": "Shì tōngguò xiāngqīn zhège fāngshì,",
+  "english": "",
+  "conf": 1.0
+ },
+ {
+  "start": 71.4,
+  "end": 72.6,
+  "hanzi": "我说，我的意思是",
+  "pinyin_ocr": "Wǒ shuō, wǒ de yìsi shì",
+  "english": "",
+  "conf": 1.0
+ },
+ {
+  "start": 73.2,
+  "end": 75.6,
+  "hanzi": "可以，有的人可能可以通过相亲的方式，",
+  "pinyin_ocr": "Kěyǐ, yǒu de rén kěnéng kěyǐ tōngguò xiāngqīn de fāngshì,",
+  "english": "",
+  "conf": 1.0
+ },
+ {
+  "start": 75.6,
+  "end": 78.0,
+  "hanzi": "可能你没有，你没有社交圈子，",
+  "pinyin_ocr": "Kěnéng nǐ méiyǒu, nǐ méiyǒu shèjiāo quānzi,",
+  "english": "",
+  "conf": 0.999
+ },
+ {
+  "start": 78.4,
+  "end": 80.6,
+  "hanzi": "你也希望能找到一个男生，",
+  "pinyin_ocr": "Nǐ yě xīwàng néng zhăodào yīgè nánshēng,",
+  "english": "",
+  "conf": 0.999
+ },
+ {
+  "start": 81.0,
+  "end": 84.8,
+  "hanzi": "但是，前提是你要真得对这个人有感觉才行啊！",
+  "pinyin_ocr": "Dànshì, qiántí shì nǐ yào zhēn de duì zhège rén yǒu gănjué cái xíng a!",
+  "english": "",
+  "conf": 0.999
+ },
+ {
+  "start": 86.2,
+  "end": 89.2,
+  "hanzi": "你知道在我们这边相亲的模式是什么样子的吗？",
+  "pinyin_ocr": "Nǐ zhīdào zài wǒmen zhè biān xiāngqīn de móshì shì shénme yàngzi de ma?",
+  "english": "",
+  "conf": 0.995
+ },
+ {
+  "start": 89.8,
+  "end": 91.4,
+  "hanzi": "男生跟女生见面之后，",
+  "pinyin_ocr": "Nánshēng gēn nshēng jiànmiàn zhīhòu,",
+  "english": "",
+  "conf": 1.0
+ },
+ {
+  "start": 91.8,
+  "end": 93.77,
+  "hanzi": "啊～第二天媒婆就会问你",
+  "pinyin_ocr": "A ~ dì èr tiān méipó jiù huì wèn nǐ",
+  "english": "",
+  "conf": 0.997
+ }
+]

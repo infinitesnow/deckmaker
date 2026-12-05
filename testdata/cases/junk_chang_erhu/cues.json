@@ -1,0 +1,26 @@
+[
+ {
+  "start": 8.4,
+  "end": 9.0,
+  "hanzi": "昌區",
+  "pinyin_ocr": "S",
+  "english": "",
+  "conf": 0.565
+ },
+ {
+  "start": 11.6,
+  "end": 13.4,
+  "hanzi": "(对了～中国传统乐器－二胡)",
+  "pinyin_ocr": "(Duìle ~ zhōngguó chuántǒng yuèqì-èrhú)",
+  "english": "",
+  "conf": 0.958
+ },
+ {
+  "start": 14.0,
+  "end": 16.03,
+  "hanzi": "好了～大家喜欢我今天拍的视频吗？",
+  "pinyin_ocr": "Hăole ~ dàjiā xǐhuān wǒ jīntiān pāi de shìpín ma?",
+  "english": "",
+  "conf": 0.995
+ }
+]

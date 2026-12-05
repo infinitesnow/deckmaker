@@ -1,0 +1,17 @@
+# secrets
+resources/api-key.txt
+*.key
+.env
+
+# large or generated data: kept on disk, not in git
+videos/
+out/
+resources/models/
+
+# tooling
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+package.json
+package-lock.json

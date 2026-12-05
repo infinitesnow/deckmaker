@@ -1,0 +1,66 @@
+[
+ {
+  "start": 3.6,
+  "end": 8.4,
+  "hanzi": "哈喽！啊～这个就是我上班的地方了",
+  "pinyin_ocr": "Hā lóu! A ~ zhège jiùshì wǒ shàngbān dì difāngle",
+  "english": "Hello! This is where I work. (As an English Teacher Assistant)",
+  "conf": 0.998
+ },
+ {
+  "start": 11.4,
+  "end": 15.6,
+  "hanzi": "嗯～课程已经结束，正在等待下班",
+  "pinyin_ocr": "en ∼ kèchéng yǐjīng jiéshù, zhèngzài děngdài xiàbān",
+  "english": "Classes are over, I am just waiting to go home.",
+  "conf": 0.998
+ },
+ {
+  "start": 15.6,
+  "end": 19.6,
+  "hanzi": "好无聊～",
+  "pinyin_ocr": "Hăo wúliáo ~",
+  "english": "It's so boring!",
+  "conf": 0.965
+ },
+ {
+  "start": 19.6,
+  "end": 23.6,
+  "hanzi": "看！还有一个boring的人在那里，她一个人特别无聊",
+  "pinyin_ocr": "Kàn! Hái yǒu yīgè boring de rén zài nàlǐ, tā yīgè rén tèbié wúliáo",
+  "english": "Look! there is another really bored person over there.",
+  "conf": 0.986
+ },
+ {
+  "start": 33.4,
+  "end": 37.4,
+  "hanzi": "我今天要立志，我要写一本书",
+  "pinyin_ocr": "Wǒ jīntiān yào lizhì, wǒ yào xiě yī běn shū!",
+  "english": "Today I decided. I am gonna write a book!",
+  "conf": 1.0
+ },
+ {
+  "start": 37.4,
+  "end": 47.6,
+  "hanzi": "所以我去图书馆，Deng，deng~借了（等一下啊）两本书",
+  "pinyin_ocr": "Suǒyǐ wǒ qù túshū guăn, deng, deng~ jièle (děng yīxià a) liăng běn shū.",
+  "english": "So I went to the library, and borrowed two books.",
+  "conf": 0.969
+ },
+ {
+  "start": 47.6,
+  "end": 51.0,
+  "hanzi": "看我们家的Connie，现在在玩手机",
+  "pinyin_ocr": "Kàn wǒmen jiā de Connie, xiànzài zài wán shǒujī",
+  "english": "Look at our Connie, she is playing with her phone.",
+  "conf": 1.0
+ },
+ {
+  "start": 51.2,
+  "end": 55.03,
+  "hanzi": "让我们看一看，Connie你在干什么？Connie你在干什么？",
+  "pinyin_ocr": "Ràng wǒmen kàn yī kàn,connie nǐ zài gànshénme? Connie nǐ zài gànshénme?",
+  "english": "Let us take a look. Connie, what are you doing?",
+  "conf": 0.996
+ }
+]

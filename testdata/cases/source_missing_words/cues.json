@@ -1,0 +1,26 @@
+[
+ {
+  "start": 0.2,
+  "end": 2.8,
+  "hanzi": "两片香干跟两个青椒",
+  "pinyin_ocr": "Liăng piàn xiānggān gēn liăng gè qīngjiāo",
+  "english": "A couple of bean curd pieces with a couple of peppers.",
+  "conf": 0.999
+ },
+ {
+  "start": 7.8,
+  "end": 10.8,
+  "hanzi": "一点点，两瓣大蒜就好了",
+  "pinyin_ocr": "Yīgè xiăomǐ jiāo yī diăndiăn, liăng bàn dàsuàn jiù hăole",
+  "english": "A little chili pepper and a couple of slices of garlic and it will be just right.",
+  "conf": 0.999
+ },
+ {
+  "start": 13.6,
+  "end": 14.0,
+  "hanzi": "等一下～",
+  "pinyin_ocr": "Děng yīxià ~",
+  "english": "wait a moment",
+  "conf": 0.985
+ }
+]

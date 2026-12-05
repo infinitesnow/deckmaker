@@ -1,0 +1,130 @@
+[
+ {
+  "start": 0.0,
+  "end": 1.2,
+  "hanzi": "你不能吃太辣的",
+  "pinyin_ocr": "Nǐ bùnéng chī tài là de",
+  "english": "you can't eat spicy food,",
+  "conf": 1.0
+ },
+ {
+  "start": 1.6,
+  "end": 3.4,
+  "hanzi": "你不能吃太酸的",
+  "pinyin_ocr": "Nǐ bnéng chī tài suān de",
+  "english": "you can't eat food that is too sour,",
+  "conf": 1.0
+ },
+ {
+  "start": 3.6,
+  "end": 6.6,
+  "hanzi": "反正所有的东西你都不能吃，好像",
+  "pinyin_ocr": "fănzhèng suǒyǒu de dōngxī nǐ dōu bùnéng chī, hăoxiàng",
+  "english": "It feels like you can't eat anything!",
+  "conf": 0.999
+ },
+ {
+  "start": 6.6,
+  "end": 9.4,
+  "hanzi": "只要你来大姨妈，你就啥都不能吃了",
+  "pinyin_ocr": "Zhǐyào nǐ lái dà yímā, nǐ jiù shà dōu bùnéng chīle",
+  "english": "As long as your period last, there are many things you can't eat!",
+  "conf": 1.0
+ },
+ {
+  "start": 9.4,
+  "end": 10.6,
+  "hanzi": "日",
+  "pinyin_ocr": "",
+  "english": "1",
+  "conf": 0.518
+ },
+ {
+  "start": 10.6,
+  "end": 12.8,
+  "hanzi": "最后来说下不能做的事情",
+  "pinyin_ocr": "Zuihòu lái shuō xià bùnéng zuò de shiqíng",
+  "english": "Lastly, let's talk about some things you can't do.",
+  "conf": 1.0
+ },
+ {
+  "start": 12.8,
+  "end": 15.2,
+  "hanzi": "你不能洗头发",
+  "pinyin_ocr": "Nǐ bùnéng xǐ tóu fă",
+  "english": "You can't wash your hair,",
+  "conf": 1.0
+ },
+ {
+  "start": 15.2,
+  "end": 17.2,
+  "hanzi": "因为你洗头发的话",
+  "pinyin_ocr": "Yīnwèi nǐ xǐ tóu fă dehuà",
+  "english": "because if you wash your hair,",
+  "conf": 0.999
+ },
+ {
+  "start": 17.2,
+  "end": 21.8,
+  "hanzi": "寒气会进入你的头部，然后进入你的身体",
+  "pinyin_ocr": "Hánqì huì jinrù nǐ de tóu bù, ránhòu jìnrù nǐ de shēntǐ",
+  "english": "the coldness will get into your head, and then into your body (this is Chinese thinking)",
+  "conf": 1.0
+ },
+ {
+  "start": 21.8,
+  "end": 23.6,
+  "hanzi": "这样你的肚子会很痛",
+  "pinyin_ocr": "Zhèyàng nǐ de dùzi huì hěn tòng",
+  "english": "When this happens, your stomach will hurt.",
+  "conf": 1.0
+ },
+ {
+  "start": 24.8,
+  "end": 26.8,
+  "hanzi": "还有你不能洗冷水澡",
+  "pinyin_ocr": "Hái yǒu nǐ bùnéng xǐ lěngshuǐ zăo",
+  "english": "Also, you can't take a cold shower,",
+  "conf": 1.0
+ },
+ {
+  "start": 27.6,
+  "end": 30.8,
+  "hanzi": "你不能用凉水冲你的脚",
+  "pinyin_ocr": "Nǐ bùnéng yòng liángshuǐ chōng nǐ de jiăo",
+  "english": "you can't flush your feet with cold water,",
+  "conf": 0.951
+ },
+ {
+  "start": 30.8,
+  "end": 33.0,
+  "hanzi": "你不能跑步！",
+  "pinyin_ocr": "Nǐ bùnéng păobù!",
+  "english": "you can not jog!",
+  "conf": 0.992
+ },
+ {
+  "start": 34.6,
+  "end": 39.2,
+  "hanzi": "感觉你来大姨妈你就是病人，什么都不能做",
+  "pinyin_ocr": "Gănjué nǐ lái dà yímā nǐ jiùshì bingrén, shénme dōu bùnéng zuò",
+  "english": "It feels like you are sick if you are going through your period, you can't do anything!",
+  "conf": 1.0
+ },
+ {
+  "start": 40.2,
+  "end": 42.6,
+  "hanzi": "什么都不能吃，什么都不能做",
+  "pinyin_ocr": "Shénme dōu bùnéng chī, shénme dōu bùnéng zuò",
+  "english": "You can't eat anything and you can't do anything!",
+  "conf": 1.0
+ },
+ {
+  "start": 42.6,
+  "end": 44.8,
+  "hanzi": "那做人还有什么乐趣啊？",
+  "pinyin_ocr": "Nà zuòrén hái yǒu shé me lèqù a?",
+  "english": "So what is the joy of being alive?",
+  "conf": 0.982
+ }
+]

@@ -1,0 +1,50 @@
+[
+ {
+  "start": 0.0,
+  "end": 2.4,
+  "hanzi": "但是每一次我都没有说很认真，我是～",
+  "pinyin_ocr": "Dànshì měi yīcì wǒ doū méiyǒu shuō hěn rènzhēn, wǒ shì ~",
+  "english": "",
+  "conf": 0.991
+ },
+ {
+  "start": 3.6,
+  "end": 4.6,
+  "hanzi": "每一次，我记得",
+  "pinyin_ocr": "Měi yīcì, wǒ jidé",
+  "english": "",
+  "conf": 1.0
+ },
+ {
+  "start": 5.0,
+  "end": 7.2,
+  "hanzi": "啊～有男生过来见面的时候，我会跟他聊，",
+  "pinyin_ocr": "A ~ yǒu nánshēng guòlái jiànmiàn de shíhòu, wǒ huì gēn tā liáo,",
+  "english": "",
+  "conf": 0.997
+ },
+ {
+  "start": 7.2,
+  "end": 8.6,
+  "hanzi": "有时候我会把他聊得Yǒushíhòuwǒhuìbǎtāliáodé有时候我会把他聊得",
+  "pinyin_ocr": "Yǒu shíhòu wǒ huì bă tā liáo dé",
+  "english": "",
+  "conf": 0.987
+ },
+ {
+  "start": 9.2,
+  "end": 10.8,
+  "hanzi": "聊得可能对方都不想要结婚了。",
+  "pinyin_ocr": "Liáo dé kěnéng duifāng dōu bùxiăng yào jiéhūnle.",
+  "english": "",
+  "conf": 1.0
+ },
+ {
+  "start": 11.4,
+  "end": 12.4,
+  "hanzi": "因为我就跟他讲，",
+  "pinyin_ocr": "Yīnwèi wǒ jiù gēn tā jiăng,",
+  "english": "",
+  "conf": 1.0
+ }
+]

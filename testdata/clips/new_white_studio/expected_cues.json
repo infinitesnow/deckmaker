@@ -1,0 +1,346 @@
+[
+ {
+  "start": 0.0,
+  "end": 2.0,
+  "hanzi": "这个时候我也回家过年了",
+  "pinyin_ocr": "Zhège shíhou wǒ yě huíjiā guònián le",
+  "english": "Around that time, I went back home for Chinese New Year.",
+  "conf": 1.0
+ },
+ {
+  "start": 2.0,
+  "end": 4.6,
+  "hanzi": "我爸妈说好像你追了她那么久",
+  "pinyin_ocr": "Wǒ bàmā shuō hăoxiàng nǐ zhuī le tā nàme jiǔ",
+  "english": "My parents told me: \"You've pursued her for so long",
+  "conf": 1.0
+ },
+ {
+  "start": 4.6,
+  "end": 7.8,
+  "hanzi": "你也真心了，然后是时候该放弃了",
+  "pinyin_ocr": "nǐ yě zhēnxīn le, ránhòu shì shíhou gāi fàngqì le",
+  "english": "and gave it your all. It's time to let it go.\"",
+  "conf": 1.0
+ },
+ {
+  "start": 7.8,
+  "end": 10.2,
+  "hanzi": "然后我就...也认识我的另外一个朋友",
+  "pinyin_ocr": "Ránhòu wǒ jiù .. yě rènshi wǒ de lìngwài yī gè péngyou",
+  "english": "Then, I met another (female) friend (in Vietnam)",
+  "conf": 0.977
+ },
+ {
+  "start": 10.2,
+  "end": 14.0,
+  "hanzi": "就让她重新过来教我越南语",
+  "pinyin_ocr": "jiù ràng tā chóngxīn guòlái jiāo wǒ Yuènányǔ",
+  "english": "and I asked her to teach me Vietnamese.",
+  "conf": 1.0
+ },
+ {
+  "start": 14.0,
+  "end": 17.6,
+  "hanzi": "然后去年的话就也去不同国家看一下到底...",
+  "pinyin_ocr": "Ránhòu qùnián dehuà jiù yě qù bùtóng guójiā kàn yīxià dàodǐ",
+  "english": "Last year, I also visited several other countries to see...",
+  "conf": 0.997
+ },
+ {
+  "start": 17.6,
+  "end": 21.2,
+  "hanzi": "确认是否留在越南吧",
+  "pinyin_ocr": "quèrèn shifǒu liú zài Yuènán ba",
+  "english": "to confirm whether I truly wanted to stay in Vietnam.",
+  "conf": 1.0
+ },
+ {
+  "start": 21.2,
+  "end": 23.2,
+  "hanzi": "那你回国过年的时候，",
+  "pinyin_ocr": "Nà nǐ huíguó guònián de shíhou,",
+  "english": "You said that when you went home for Chinese New Year,",
+  "conf": 0.999
+ },
+ {
+  "start": 23.2,
+  "end": 24.4,
+  "hanzi": "你说你父母也知道",
+  "pinyin_ocr": "nǐ shuō nǐ fùmǔ yě zhīdào",
+  "english": "and your parents knew",
+  "conf": 1.0
+ },
+ {
+  "start": 24.4,
+  "end": 27.8,
+  "hanzi": "你来越南跟这个女生见面嘛，对吧？",
+  "pinyin_ocr": "nǐ lái Yuènán gēn zhège nǚshēng jiànmiàn ma, duì ba?",
+  "english": "you went to Vietnam to meet this girl,",
+  "conf": 0.937
+ },
+ {
+  "start": 27.8,
+  "end": 29.8,
+  "hanzi": "你父母对这件事情会有担心吗？",
+  "pinyin_ocr": "Nǐ fùmǔ duì zhè jiàn shìqing huì yǒu dānxīn ma?",
+  "english": "did they worry about you at all?",
+  "conf": 0.999
+ },
+ {
+  "start": 29.8,
+  "end": 34.4,
+  "hanzi": "因为其实我在网上也看到一些网友说的嘛",
+  "pinyin_ocr": "Yīnwèi qíshí wǒ zài wăngshàng yě kàndào yīxiē wăngyǒu shuō de ma",
+  "english": "Because on the Internet, I often read posts that",
+  "conf": 1.0
+ },
+ {
+  "start": 34.4,
+  "end": 39.2,
+  "hanzi": "说线上这种聊天的，有一些都可能是骗子",
+  "pinyin_ocr": "shuō xiànshàng zhèzhǒng liáotiān de, yǒu yīxiē dōu kěnéng shì piànzi",
+  "english": "some people you meet online can be scammers,",
+  "conf": 0.999
+ },
+ {
+  "start": 39.2,
+  "end": 41.2,
+  "hanzi": "而且又是涉及到东南亚国家",
+  "pinyin_ocr": "érqiě yòu shì shèjí dào dōngnányà guójiā",
+  "english": "especially when it involves Southeast Asian countries.",
+  "conf": 1.0
+ },
+ {
+  "start": 41.2,
+  "end": 43.2,
+  "hanzi": "其实在国内很多人的认知里面",
+  "pinyin_ocr": "Qíshí zài guónèi hěnduō rén de rènzhī lǐmiàn",
+  "english": "Many people back in China have the impression",
+  "conf": 1.0
+ },
+ {
+  "start": 43.2,
+  "end": 45.6,
+  "hanzi": "东南亚国家是不安全的，对于中国人来说",
+  "pinyin_ocr": "dōngnányà guójiā shì bù ānquán de, duìyú Zhōngguórén láishuō",
+  "english": "that Southeast Asia isn't safe for Chinese nationals.",
+  "conf": 0.996
+ },
+ {
+  "start": 45.6,
+  "end": 47.6,
+  "hanzi": "你父母当时有这个担心吗？",
+  "pinyin_ocr": "Nǐ fùmǔ dāngshí yǒu zhège dānxīn ma?",
+  "english": "Did your parents share that concern back then?",
+  "conf": 0.999
+ },
+ {
+  "start": 47.6,
+  "end": 51.4,
+  "hanzi": "其实担心方面还少，从小对我都比较放心",
+  "pinyin_ocr": "Qíshí dānxīn fāngmiàn hái shăo, cóngxiǎo duì wǒ dōu bǐjiào fàngxīn",
+  "english": "Not really, they've always trusted me.",
+  "conf": 1.0
+ },
+ {
+  "start": 51.4,
+  "end": 53.4,
+  "hanzi": "包括我上次去柬埔寨吧",
+  "pinyin_ocr": "Bāokuò wǒ shàngcì qù Jiănpǔzhài ba",
+  "english": "In fact, when I went to Cambodia last time,",
+  "conf": 0.998
+ },
+ {
+  "start": 53.4,
+  "end": 57.2,
+  "hanzi": "然后他们说能不能在柬埔寨找个老婆？",
+  "pinyin_ocr": "ránhòu tāmen shuō néng bùnéng zài Jiănpǔzhài zhăo gè lăopo?",
+  "english": "they even asked if I could find a wife there.",
+  "conf": 0.997
+ },
+ {
+  "start": 57.2,
+  "end": 59.6,
+  "hanzi": "为什么你父母会有这样的想法？",
+  "pinyin_ocr": "Wèishénme nǐ fùmǔ huì yǒu zhèyàng de xiăngfă?",
+  "english": "Why did your parents think like that?",
+  "conf": 0.997
+ },
+ {
+  "start": 59.6,
+  "end": 63.8,
+  "hanzi": "他们也觉得国内的女孩子不合适吗？不是",
+  "pinyin_ocr": "Tāmen yě juéde guónèi de nǚháizi bù héshì ma? | Bùshì",
+  "english": "Did they also feel Chinese women weren't suitable for you? | No.",
+  "conf": 1.0
+ },
+ {
+  "start": 63.8,
+  "end": 66.8,
+  "hanzi": "他们不是...他们只是需要一个老婆",
+  "pinyin_ocr": "Tāmen bùshì... tāmen zhǐshì xūyào yī gè lăopo",
+  "english": "It wasnt't that... they just wanted me to have a wife.",
+  "conf": 0.991
+ },
+ {
+  "start": 66.8,
+  "end": 68.0,
+  "hanzi": "具体哪个国家的",
+  "pinyin_ocr": "Jùtǐ năge guójiā de",
+  "english": "As for which country she is from,",
+  "conf": 1.0
+ },
+ {
+  "start": 68.0,
+  "end": 70.4,
+  "hanzi": "他们可能没那么在意",
+  "pinyin_ocr": "tāmen kěnéng méi nàme zàiyì",
+  "english": "they don't care that much.",
+  "conf": 1.0
+ },
+ {
+  "start": 70.4,
+  "end": 73.2,
+  "hanzi": "对，他们只要说能带回来娶一个",
+  "pinyin_ocr": "Duì, tāmen zhǐyào shuō néng dài huílai qǔ yī gè",
+  "english": "To them, as long as I could bring someone home to marry,",
+  "conf": 0.995
+ },
+ {
+  "start": 73.2,
+  "end": 75.2,
+  "hanzi": "管她哪个国家的，能够生孩子",
+  "pinyin_ocr": "guăn tā năge guójiā de, nénggòu shēng háizi",
+  "english": "and have kids, regardless of nationality,",
+  "conf": 0.991
+ },
+ {
+  "start": 75.2,
+  "end": 77.2,
+  "hanzi": "这就是他们的事情做完了",
+  "pinyin_ocr": "zhè jiùshì tāmen de shìqing zuòwán le",
+  "english": "they'd feel that they have fulfilled their parental duty.",
+  "conf": 1.0
+ },
+ {
+  "start": 77.2,
+  "end": 79.6,
+  "hanzi": "哦，就是他们的任务完成了",
+  "pinyin_ocr": "Ò, jiùshì tāmen de rènwu wánchéng le",
+  "english": "Ah, they can feel \"mission accomplished\".",
+  "conf": 0.997
+ },
+ {
+  "start": 79.6,
+  "end": 82.0,
+  "hanzi": "对，他们有很强的那种使命感",
+  "pinyin_ocr": "Duì, tāmen yǒu hěn qiáng de nàzhǒng shǐmìnggăn",
+  "english": "Exactly, they have this very strong sense of obligation.",
+  "conf": 0.996
+ },
+ {
+  "start": 82.0,
+  "end": 84.6,
+  "hanzi": "像我上次回去过年吧",
+  "pinyin_ocr": "Xiàng wǒ shàngcì huíqù guònián ba",
+  "english": "Like when I went back for Spring Festival last time,",
+  "conf": 1.0
+ },
+ {
+  "start": 84.6,
+  "end": 89.0,
+  "hanzi": "然后也是说再带不回女生，不要回去了",
+  "pinyin_ocr": "ránhòu yě shì shuō zài dài bù huí nǚshēng, bùyào huíqù le",
+  "english": "they told me not to bother coming back if I didn't bring a girlfriend home.",
+  "conf": 0.999
+ },
+ {
+  "start": 89.0,
+  "end": 90.8,
+  "hanzi": "你多大呀？",
+  "pinyin_ocr": "Nǐ duō dà ya?",
+  "english": "How old are you?",
+  "conf": 0.995
+ },
+ {
+  "start": 90.8,
+  "end": 94.0,
+  "hanzi": "我29你九几年的？九七年，29",
+  "pinyin_ocr": "Wǒ èrshí jiǔ | Nǐ jiăjǐnián de? | jiǔqīnián, èrshí jiǔ",
+  "english": "I'm 29. | What year were you born? | 1997.",
+  "conf": 0.972
+ },
+ {
+  "start": 94.0,
+  "end": 98.0,
+  "hanzi": "那你在国内有过恋爱的经验吗？",
+  "pinyin_ocr": "Nà nǐ zài guónèi yǒu guo liàn'ài de jīngyàn ma?",
+  "english": "Did you have any dating experience back in China?",
+  "conf": 0.998
+ },
+ {
+  "start": 98.0,
+  "end": 100.4,
+  "hanzi": "有，谈了大概三年",
+  "pinyin_ocr": "Yǒu, Tán le dàgài sān nián",
+  "english": "Yes, I was in a relationship for about three years.",
+  "conf": 0.996
+ },
+ {
+  "start": 100.4,
+  "end": 102.4,
+  "hanzi": "我在湖南学完金融之后",
+  "pinyin_ocr": "Wǒ zài Húnán xué wán jīnróng zhīhòu",
+  "english": "After finishing my finance degree in Hunan,",
+  "conf": 1.0
+ },
+ {
+  "start": 102.4,
+  "end": 105.0,
+  "hanzi": "然后我就去了上海工作",
+  "pinyin_ocr": "ránhòu wǒ jiù qù le Shànghăi gōngzuò",
+  "english": "I moved to Shanghai to work.",
+  "conf": 1.0
+ },
+ {
+  "start": 105.0,
+  "end": 109.2,
+  "hanzi": "然后认识一个女孩子，然后和她谈了三年",
+  "pinyin_ocr": "ránhòu rènshi yī gè nǚháizi, ránhòu hé tā tán le sān nián",
+  "english": "That's where I met a girl, and we dated for three years.",
+  "conf": 1.0
+ },
+ {
+  "start": 109.2,
+  "end": 111.0,
+  "hanzi": "也准备...本来要结婚的",
+  "pinyin_ocr": "Yě zhǔnbèi... běnlái yào jiéhūn de",
+  "english": "We were planning on getting married.",
+  "conf": 0.965
+ },
+ {
+  "start": 111.0,
+  "end": 114.8,
+  "hanzi": "然后也是因为一些彩礼的问题",
+  "pinyin_ocr": "ránhòu yě shì yīnwèi yīxiē căilǐ de wèntí",
+  "english": "But, because of disputes over the bride price,",
+  "conf": 1.0
+ },
+ {
+  "start": 114.8,
+  "end": 117.4,
+  "hanzi": "然后后面谈...就分手了",
+  "pinyin_ocr": "ránhòu hòumiàn tán... jiù fēnshǒu le",
+  "english": "we ended up breaking up.",
+  "conf": 0.982
+ },
+ {
+  "start": 117.4,
+  "end": 120.32,
+  "hanzi": "然后我和她差不多谈完之后才来的东南亚",
+  "pinyin_ocr": "Ránhòu wǒ hé tā chàbùduō tán wán zhīhòu cái lái de dōngnányà",
+  "english": "It was only after that relationship ended that I came to Southeast Asia.",
+  "conf": 1.0
+ }
+]

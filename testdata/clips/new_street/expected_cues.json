@@ -1,0 +1,290 @@
+[
+ {
+  "start": 0.0,
+  "end": 0.4,
+  "hanzi": "但是是错的",
+  "pinyin_ocr": "Dànshì shì cuò de",
+  "english": "But it's wrong.",
+  "conf": 1.0
+ },
+ {
+  "start": 0.4,
+  "end": 1.6,
+  "hanzi": "西班牙啊？",
+  "pinyin_ocr": "Xībānyá a?",
+  "english": "Spain(ish)?",
+  "conf": 0.991
+ },
+ {
+  "start": 1.6,
+  "end": 2.4,
+  "hanzi": "确定没有？",
+  "pinyin_ocr": "Quèdìng méiyǒu?",
+  "english": "Are you sure?",
+  "conf": 0.996
+ },
+ {
+  "start": 2.4,
+  "end": 3.2,
+  "hanzi": "我不确定啊",
+  "pinyin_ocr": "9V Wǒ bù quèdìng a",
+  "english": "I'm not sure.",
+  "conf": 1.0
+ },
+ {
+  "start": 3.2,
+  "end": 4.0,
+  "hanzi": "我乱猜的",
+  "pinyin_ocr": "Wǒ luàn cāi de",
+  "english": "I'm just guessing.",
+  "conf": 1.0
+ },
+ {
+  "start": 4.0,
+  "end": 5.4,
+  "hanzi": "哦，那再猜一下",
+  "pinyin_ocr": "O, nà zài cāi yīxià",
+  "english": "Well, take another guess.",
+  "conf": 0.996
+ },
+ {
+  "start": 8.8,
+  "end": 10.0,
+  "hanzi": "葡萄牙",
+  "pinyin_ocr": "Pútáoyá",
+  "english": "Portugal (Portuguese)?",
+  "conf": 1.0
+ },
+ {
+  "start": 10.0,
+  "end": 10.8,
+  "hanzi": "正确",
+  "pinyin_ocr": "Zhèngquè",
+  "english": "Correct.",
+  "conf": 1.0
+ },
+ {
+  "start": 10.8,
+  "end": 12.8,
+  "hanzi": "哎哟，巴西人",
+  "pinyin_ocr": "Āiyō, Bāxī rén",
+  "english": "People in Brazil...",
+  "conf": 0.971
+ },
+ {
+  "start": 12.8,
+  "end": 16.0,
+  "hanzi": "快把你问出汗了待会儿|对",
+  "pinyin_ocr": "Kuài bă nǐ wèn chūhàn le dāihuìr | Duì",
+  "english": "I am making you sweat now. | Yes.",
+  "conf": 0.983
+ },
+ {
+  "start": 16.0,
+  "end": 18.6,
+  "hanzi": "西班牙语",
+  "pinyin_ocr": "Xībānyáyǔ",
+  "english": "Spanish.",
+  "conf": 1.0
+ },
+ {
+  "start": 18.6,
+  "end": 21.0,
+  "hanzi": "西班牙葡萄牙",
+  "pinyin_ocr": "Xībānyá Pútáoyá",
+  "english": "Spanish, Portuguese...",
+  "conf": 1.0
+ },
+ {
+  "start": 21.0,
+  "end": 22.0,
+  "hanzi": "哪个牙？",
+  "pinyin_ocr": "Năge yá?",
+  "english": "Which one?",
+  "conf": 0.994
+ },
+ {
+  "start": 22.0,
+  "end": 23.0,
+  "hanzi": "葡萄牙吧，葡萄牙语",
+  "pinyin_ocr": "Pútáoyá ba, pútáoyáyǔ",
+  "english": "Let's go with Portuguese.",
+  "conf": 0.998
+ },
+ {
+  "start": 23.0,
+  "end": 23.6,
+  "hanzi": "确定没？",
+  "pinyin_ocr": "Quèdìng méi?",
+  "english": "Are you sure?",
+  "conf": 0.969
+ },
+ {
+  "start": 23.6,
+  "end": 24.6,
+  "hanzi": "确定，确定吧",
+  "pinyin_ocr": "Quèdìng, quèdìng ba",
+  "english": "Maybe sure.",
+  "conf": 1.0
+ },
+ {
+  "start": 24.6,
+  "end": 25.6,
+  "hanzi": "猜一猜",
+  "pinyin_ocr": "Cāi yī cāi",
+  "english": "Take a guess.",
+  "conf": 0.999
+ },
+ {
+  "start": 25.6,
+  "end": 28.2,
+  "hanzi": "巴西以前被哪个国家殖民了？",
+  "pinyin_ocr": "Bāxī yǐqián bèi năge guójiā zhímín le?",
+  "english": "Which country colonized Brazil?",
+  "conf": 0.994
+ },
+ {
+  "start": 28.2,
+  "end": 30.4,
+  "hanzi": "应该是英国吧",
+  "pinyin_ocr": "Yīnggāi shì Yīngguó ba",
+  "english": "Probably England.",
+  "conf": 1.0
+ },
+ {
+  "start": 30.4,
+  "end": 31.6,
+  "hanzi": "你觉得是对的吗？",
+  "pinyin_ocr": "Nǐ juéde shì duì de ma?",
+  "english": "Do you think that's correct?",
+  "conf": 0.998
+ },
+ {
+  "start": 31.6,
+  "end": 33.0,
+  "hanzi": "我觉得是对的",
+  "pinyin_ocr": "Wǒ juéde shì duì de",
+  "english": "I think it is.",
+  "conf": 1.0
+ },
+ {
+  "start": 33.0,
+  "end": 34.4,
+  "hanzi": "如果是被英国殖民了",
+  "pinyin_ocr": "Rúguǒ shì bèi Yīngguó zhímín le",
+  "english": "If it was colonized by England,",
+  "conf": 1.0
+ },
+ {
+  "start": 34.4,
+  "end": 36.0,
+  "hanzi": "那他讲什么语言呢？",
+  "pinyin_ocr": "nà tā jiăng shénme yǔyán ne?",
+  "english": "what language would they speak?",
+  "conf": 0.998
+ },
+ {
+  "start": 36.0,
+  "end": 37.2,
+  "hanzi": "讲英文",
+  "pinyin_ocr": "Jiăng Yīngwén",
+  "english": "English.",
+  "conf": 1.0
+ },
+ {
+  "start": 37.2,
+  "end": 40.8,
+  "hanzi": "哦，错",
+  "pinyin_ocr": "O, cuò",
+  "english": "Oh, (but) wrong.",
+  "conf": 0.99
+ },
+ {
+  "start": 44.8,
+  "end": 47.8,
+  "hanzi": "俄罗斯的现任总统姓什么？",
+  "pinyin_ocr": "Éluósī de xiànrèn zǒngtǒng xìng shénme?",
+  "english": "What is the last name of the current president of Russia?",
+  "conf": 0.997
+ },
+ {
+  "start": 47.8,
+  "end": 48.8,
+  "hanzi": "我只知道他叫普京",
+  "pinyin_ocr": "Wǒ zhǐ zhīdào tā jiào Pǔjīng",
+  "english": "I only know he's called Putin,",
+  "conf": 1.0
+ },
+ {
+  "start": 48.8,
+  "end": 50.2,
+  "hanzi": "不知道他姓什么",
+  "pinyin_ocr": "bù zhīdào tā xìng shénme",
+  "english": "but I don't know what his last name is.",
+  "conf": 1.0
+ },
+ {
+  "start": 50.2,
+  "end": 51.2,
+  "hanzi": "普京是总理啊",
+  "pinyin_ocr": "2 Pǔjīng shì zǒnglǐ a",
+  "english": "Putin is the prime minister.",
+  "conf": 1.0
+ },
+ {
+  "start": 51.2,
+  "end": 53.6,
+  "hanzi": "总统是谁呢？",
+  "pinyin_ocr": "zǒngtǒng shì shéi ne?",
+  "english": "But who is the president?",
+  "conf": 0.982
+ },
+ {
+  "start": 53.6,
+  "end": 55.6,
+  "hanzi": "我不知道",
+  "pinyin_ocr": "Wǒ bù zhīdào",
+  "english": "I don't know.",
+  "conf": 1.0
+ },
+ {
+  "start": 55.6,
+  "end": 57.4,
+  "hanzi": "我很喜欢他来着",
+  "pinyin_ocr": "Wǒ hěn xǐhuan tā láizhe",
+  "english": "I really like him.",
+  "conf": 1.0
+ },
+ {
+  "start": 57.4,
+  "end": 59.2,
+  "hanzi": "然后你不知道他叫什么？",
+  "pinyin_ocr": "Ránhòu nǐ bù zhīdào tā jiào shénme?",
+  "english": "And yet you don't know his name?",
+  "conf": 0.998
+ },
+ {
+  "start": 59.2,
+  "end": 61.8,
+  "hanzi": "让我想想",
+  "pinyin_ocr": "Ràng wǒ xiăng xiăng",
+  "english": "Let me think.",
+  "conf": 1.0
+ },
+ {
+  "start": 61.8,
+  "end": 63.8,
+  "hanzi": "这到嘴边了，猜不出来",
+  "pinyin_ocr": "Zhè dào zuǐ biān le, cāi bù chūlai",
+  "english": "It's on the tip of my tongue.",
+  "conf": 1.0
+ },
+ {
+  "start": 63.8,
+  "end": 64.36,
+  "hanzi": "他总不能姓普京吧",
+  "pinyin_ocr": "Tā zǒng bùnéng xìng pǔjīng ba",
+  "english": "His last name can't possibly be Putin, right?",
+  "conf": 1.0
+ }
+]

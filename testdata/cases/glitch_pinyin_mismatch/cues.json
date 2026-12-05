@@ -1,0 +1,50 @@
+[
+ {
+  "start": 0.0,
+  "end": 4.2,
+  "hanzi": "喔～这里还有一个计算男人标准身高的方式！",
+  "pinyin_ocr": "Ö ~ zhèlǐ hái yǒu yīgè jisuàn nánrén biāozhǔn shēngāo de fāngshì!",
+  "english": "This is the Chinese woman's way to measure if the guy has the right height for her.",
+  "conf": 0.967
+ },
+ {
+  "start": 4.2,
+  "end": 6.0,
+  "hanzi": "看一下啊～",
+  "pinyin_ocr": "Kàn yīxià a ~",
+  "english": "Let me see~",
+  "conf": 0.956
+ },
+ {
+  "start": 6.0,
+  "end": 10.8,
+  "hanzi": "首先当他拥抱自己的女人时，",
+  "pinyin_ocr": "Shǒuxiān dāng tā yǒngbào ziji de nůrén shí,",
+  "english": "Firstly, when he hugs his girl,",
+  "conf": 1.0
+ },
+ {
+  "start": 10.8,
+  "end": 16.2,
+  "hanzi": "女人的下巴微微地搁在他的肩膀上。",
+  "pinyin_ocr": "Shǒuxiān dāng tā yǒngbào ziji de nůrén shí,",
+  "english": "the girl needs to raise her chin to rest it on his shoulder.",
+  "conf": 0.999
+ },
+ {
+  "start": 16.2,
+  "end": 19.8,
+  "hanzi": "这样的他的身高就很标准！",
+  "pinyin_ocr": "nũrén de xiàbā wéiwéi de gē zài tā de jiānbăng shàng.",
+  "english": "That's a good standard height. (He doesn't need to be very tall)",
+  "conf": 0.977
+ },
+ {
+  "start": 20.0,
+  "end": 22.7,
+  "hanzi": "然后当女人投入他的怀抱时，",
+  "pinyin_ocr": "Ránhòu dāng nũrén tóurù tā de huáibào shí,",
+  "english": "And when she wants to throw herself into his embrace,",
+  "conf": 1.0
+ }
+]

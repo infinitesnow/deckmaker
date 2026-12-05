@@ -1,0 +1,242 @@
+[
+ {
+  "start": 2.4,
+  "end": 3.8,
+  "hanzi": "哎～这个是锻炼哪里的啊？",
+  "pinyin_ocr": "Āi ~ zhège shì duànliàn nălǐ de a?",
+  "english": "",
+  "conf": 0.992
+ },
+ {
+  "start": 4.6,
+  "end": 7.6,
+  "hanzi": "怎么～怎么弄都可以啊。这样啊～",
+  "pinyin_ocr": "Zěnme ~ zěnme nòng dōu kěyǐ a. Zhèyàng a ~",
+  "english": "",
+  "conf": 0.973
+ },
+ {
+  "start": 7.6,
+  "end": 9.4,
+  "hanzi": "锻炼哪?锻炼脚部吗？",
+  "pinyin_ocr": "Duànliàn nă? Duànliàn jiǎo bù ma?",
+  "english": "",
+  "conf": 0.926
+ },
+ {
+  "start": 10.8,
+  "end": 12.4,
+  "hanzi": "啊～可以那样子！",
+  "pinyin_ocr": "A ~ kěyǐ nàyàng zi!",
+  "english": "",
+  "conf": 0.987
+ },
+ {
+  "start": 13.4,
+  "end": 14.0,
+  "hanzi": "我不敢哎！",
+  "pinyin_ocr": "Wǒ bù gǎn a!",
+  "english": "",
+  "conf": 0.993
+ },
+ {
+  "start": 15.6,
+  "end": 17.0,
+  "hanzi": "那个手机放下。",
+  "pinyin_ocr": "Nàgè shǒujī f àngxià.",
+  "english": "",
+  "conf": 0.987
+ },
+ {
+  "start": 18.2,
+  "end": 20.8,
+  "hanzi": "啊～算了吧！不敢～",
+  "pinyin_ocr": "A ~ suànle ba! Bù gǎn ~",
+  "english": "",
+  "conf": 0.96
+ },
+ {
+  "start": 20.8,
+  "end": 21.6,
+  "hanzi": "心要人高的话，",
+  "pinyin_ocr": "Yào rén gão dehuà,",
+  "english": "",
+  "conf": 0.936
+ },
+ {
+  "start": 21.6,
+  "end": 23.6,
+  "hanzi": "可以跟在这里。",
+  "pinyin_ocr": "Kěyǐ gēn zài zhèlǐ.",
+  "english": "",
+  "conf": 1.0
+ },
+ {
+  "start": 23.6,
+  "end": 25.8,
+  "hanzi": "但是一下摔下去了怎么办咧？",
+  "pinyin_ocr": "Dànshì yīxià shuāi xiàqùle zěnme bàn liě?",
+  "english": "",
+  "conf": 0.982
+ },
+ {
+  "start": 29.8,
+  "end": 33.0,
+  "hanzi": "算了～我还是玩这个吧！保险一点。",
+  "pinyin_ocr": "Suànle ~ wǒ háishì wán zhège ba! Băoxiăn yīdiăn.",
+  "english": "",
+  "conf": 0.998
+ },
+ {
+  "start": 42.6,
+  "end": 44.6,
+  "hanzi": "你每天都会来锻炼身体吗？",
+  "pinyin_ocr": "Nǐ měitiān doū huì lái duànliàn shēntǐ ma?",
+  "english": "",
+  "conf": 0.992
+ },
+ {
+  "start": 45.0,
+  "end": 46.0,
+  "hanzi": "没有，有时候啦～",
+  "pinyin_ocr": "Méiyǒu, yǒu shíhòu la ~",
+  "english": "",
+  "conf": 0.981
+ },
+ {
+  "start": 46.8,
+  "end": 49.6,
+  "hanzi": "小孩要走了，上学了，才可以。",
+  "pinyin_ocr": "Xiăohái yào zǒule, shàngxuéle, cái kěyǐ.",
+  "english": "",
+  "conf": 1.0
+ },
+ {
+  "start": 53.8,
+  "end": 57.0,
+  "hanzi": "有空就来，没空就不来。呵呵～",
+  "pinyin_ocr": "Yǒu kòng jiù lái, méi kōng jiù bù lái. Hēhē ~",
+  "english": "",
+  "conf": 0.987
+ },
+ {
+  "start": 58.0,
+  "end": 59.8,
+  "hanzi": "这里还挺好的！这是新开的，",
+  "pinyin_ocr": "Zhèlǐ hái tǐng hăo de! Zhè shì xīn kāi de,",
+  "english": "",
+  "conf": 0.998
+ },
+ {
+  "start": 59.8,
+  "end": 62.0,
+  "hanzi": "这个，这个公园是什么时候开始的？",
+  "pinyin_ocr": "Zhège, zhège gōngyuán shì shénme shíhòu kāishǐ de?",
+  "english": "",
+  "conf": 0.995
+ },
+ {
+  "start": 62.4,
+  "end": 65.6,
+  "hanzi": "开了好久了，有两年了。",
+  "pinyin_ocr": "Kāile hăojiůle, yǒu liăng niánle.",
+  "english": "",
+  "conf": 0.999
+ },
+ {
+  "start": 66.8,
+  "end": 67.6,
+  "hanzi": "我这边住了～",
+  "pinyin_ocr": "Wǒ zhè biān zhùle ~",
+  "english": "",
+  "conf": 0.992
+ },
+ {
+  "start": 67.6,
+  "end": 68.2,
+  "hanzi": "你在哪里住嘛？",
+  "pinyin_ocr": "Nǐ zài nǎlǐ zhù ma?",
+  "english": "",
+  "conf": 0.983
+ },
+ {
+  "start": 68.2,
+  "end": 69.8,
+  "hanzi": "就在官田村。",
+  "pinyin_ocr": "Jiù zài guān tián cūn.",
+  "english": "",
+  "conf": 0.999
+ },
+ {
+  "start": 70.0,
+  "end": 72.0,
+  "hanzi": "官田村你也没上来过啊！",
+  "pinyin_ocr": "Guān tiáncūn nǐ yě méi shàngláiguò a!",
+  "english": "",
+  "conf": 0.992
+ },
+ {
+  "start": 72.0,
+  "end": 75.0,
+  "hanzi": "不知道我都，我是最近才知道的。",
+  "pinyin_ocr": "Bù zhīdào wǒ doū, wǒ shì zuìjìn cái zhīdào de.",
+  "english": "",
+  "conf": 0.998
+ },
+ {
+  "start": 75.0,
+  "end": 77.6,
+  "hanzi": "那个罗租（地名）有一个新公园。",
+  "pinyin_ocr": "Nàgè luō zū (dimíng) yǒu yīgè xīn gōngyuán.",
+  "english": "",
+  "conf": 0.982
+ },
+ {
+  "start": 77.6,
+  "end": 78.6,
+  "hanzi": "那个公园～",
+  "pinyin_ocr": "Nàgè gōngyuán ~",
+  "english": "",
+  "conf": 0.928
+ },
+ {
+  "start": 78.6,
+  "end": 80.4,
+  "hanzi": "装修了还没开，还有那个～",
+  "pinyin_ocr": "Zhuāngxiūle hái méi kāi, hái yǒu nàgè ~",
+  "english": "",
+  "conf": 0.975
+ },
+ {
+  "start": 80.4,
+  "end": 82.2,
+  "hanzi": "那个羊台山你没去啊？",
+  "pinyin_ocr": "Nàgè yáng táishān nǐ méi qù a?",
+  "english": "",
+  "conf": 0.987
+ },
+ {
+  "start": 84.2,
+  "end": 86.4,
+  "hanzi": "去过那边，没来过这边。",
+  "pinyin_ocr": "Qùguò nà biān, méi láiguò zhè biān.",
+  "english": "",
+  "conf": 1.0
+ },
+ {
+  "start": 87.2,
+  "end": 89.6,
+  "hanzi": "这边也没什么好玩的。",
+  "pinyin_ocr": "zhè biān yě méishénme hăowán de.",
+  "english": "",
+  "conf": 1.0
+ },
+ {
+  "start": 89.6,
+  "end": 90.37,
+  "hanzi": "就那么一点点，",
+  "pinyin_ocr": "Jiù nàme yī diăndiăn,",
+  "english": "",
+  "conf": 1.0
+ }
+]

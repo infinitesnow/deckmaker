@@ -1,0 +1,42 @@
+[
+ {
+  "start": 0.0,
+  "end": 0.8,
+  "hanzi": "应该说生活在那个时代，那个地方的人",
+  "pinyin_ocr": "yīnggāi shuō shēnghuó zài nàgè shídài, nàgè difāng de rén",
+  "english": "Or the people who lived in that place and that generation",
+  "conf": 0.998
+ },
+ {
+  "start": 1.2,
+  "end": 4.0,
+  "hanzi": "那个地方的女人，或者说是女孩子，",
+  "pinyin_ocr": "Nàgè difāng de nũrén, huòzhě shuō shì nǚ háizi,",
+  "english": "The women or girls in that place",
+  "conf": 1.0
+ },
+ {
+  "start": 4.0,
+  "end": 7.6,
+  "hanzi": "根本没有权力去选择自己的生活。",
+  "pinyin_ocr": "Gēnběn méiyǒu quánlì qù xuănzé zijǐ de shēnghuó.",
+  "english": "They don't even have the right to chose what they want",
+  "conf": 1.0
+ },
+ {
+  "start": 8.0,
+  "end": 10.0,
+  "hanzi": "而我们生活在这样的一个时代",
+  "pinyin_ocr": "Ér wǒmen shēnghuó zài zhèyàng de yīgè shídài",
+  "english": "While we are living in this time",
+  "conf": 1.0
+ },
+ {
+  "start": 10.2,
+  "end": 11.8,
+  "hanzi": "却有很多人在抱怨",
+  "pinyin_ocr": "Què yǒu hěnduō rén zài bàoyuàn",
+  "english": "A lot of people are complaining that",
+  "conf": 1.0
+ }
+]

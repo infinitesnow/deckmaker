@@ -1,0 +1,42 @@
+[
+ {
+  "start": 0.0,
+  "end": 1.6,
+  "hanzi": "唉～我就在想，很好奇地问～",
+  "pinyin_ocr": "Āi ~ wǒ jiù zài xiăng, hěn hàoqí de wèn ~",
+  "english": "",
+  "conf": 0.983
+ },
+ {
+  "start": 2.8,
+  "end": 5.2,
+  "hanzi": "怎么只有老爸过来了，儿子没有过来呢！",
+  "pinyin_ocr": "Zěnme zhǐyǒu lăo bà guòláile, érzi méiyǒu guòlái ne!",
+  "english": "",
+  "conf": 0.995
+ },
+ {
+  "start": 5.8,
+  "end": 10.0,
+  "hanzi": "哈～原来～原来那个就是那个男生，",
+  "pinyin_ocr": "Hā ~ yuánlái ~ yuánlái nàgè jiùshì nàgè nánshēng,",
+  "english": "",
+  "conf": 0.992
+ },
+ {
+  "start": 10.0,
+  "end": 12.6,
+  "hanzi": "那个所谓的，长得很“帅”的男生！",
+  "pinyin_ocr": "Nàgè suǒwèi de, zhăng dé hěn “shuài\" de nánshēng!",
+  "english": "",
+  "conf": 0.989
+ },
+ {
+  "start": 13.2,
+  "end": 15.2,
+  "hanzi": "啊～我当时就～太失望了！",
+  "pinyin_ocr": "A ~ wǒ dāngshí jiù ~ tài shīwàngle!",
+  "english": "",
+  "conf": 0.989
+ }
+]

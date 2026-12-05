@@ -1,0 +1,210 @@
+[
+ {
+  "start": 0.0,
+  "end": 2.0,
+  "hanzi": "希望能够对我的英语有所帮助.",
+  "pinyin_ocr": "Xīwàng nénggòu dui wǒ de yīngyǔ yǒu suǒ bāngzhù,",
+  "english": "and it would help to improve my English.",
+  "conf": 0.999
+ },
+ {
+  "start": 2.4,
+  "end": 6.8,
+  "hanzi": "但是我的英语还没有进步，反而退步了！",
+  "pinyin_ocr": "Dànshì wǒ de yīngyǔ hái méiyǒu jìnbù, făn'ér tuibùle!",
+  "english": "Yet, my English didn't improve, instead, it got worse!",
+  "conf": 0.999
+ },
+ {
+  "start": 6.8,
+  "end": 8.6,
+  "hanzi": "你说奇不奇怪？",
+  "pinyin_ocr": "Nǐ shuō qí bù qiguài?",
+  "english": "Isn't it weird?",
+  "conf": 0.992
+ },
+ {
+  "start": 8.6,
+  "end": 11.0,
+  "hanzi": "那我自己仔细分析了一下，",
+  "pinyin_ocr": "Nà wǒ zijǐ zǐxi fēnxīle yīxià,",
+  "english": "I thought about why this happened.",
+  "conf": 0.999
+ },
+ {
+  "start": 11.0,
+  "end": 12.6,
+  "hanzi": "原因也有两点",
+  "pinyin_ocr": "Yuányīn yěyǒu liǎng diǎn",
+  "english": "There are also two reasons,",
+  "conf": 1.0
+ },
+ {
+  "start": 13.4,
+  "end": 14.4,
+  "hanzi": "第一就是～",
+  "pinyin_ocr": "Dì yī jiùshì ~",
+  "english": "The first one is",
+  "conf": 0.856
+ },
+ {
+  "start": 16.0,
+  "end": 18.8,
+  "hanzi": "在学校，每天讲英语是没有错",
+  "pinyin_ocr": "Zài xuéxiào, měitiān jiăng yīngyǔ shì méiyǒu cuò",
+  "english": "In the school, I did speak English,",
+  "conf": 1.0
+ },
+ {
+  "start": 18.8,
+  "end": 22.8,
+  "hanzi": "但是充其量就是小学水平",
+  "pinyin_ocr": "Dànshì chōngqíliàng jiùshì xiăoxué shuǐping",
+  "english": "BUT it was at best, at primary school level.",
+  "conf": 1.0
+ },
+ {
+  "start": 22.8,
+  "end": 26.2,
+  "hanzi": "每天不是水果就是动物！",
+  "pinyin_ocr": "Měitiān bùshì shuǐguǒ jiùshì dòngwù!",
+  "english": "Everyday we talked about simple things like fruits or animals!",
+  "conf": 0.992
+ },
+ {
+  "start": 26.6,
+  "end": 32.6,
+  "hanzi": "反正每天都是apple!apple!apple!strawberry!那还算难的了!!!",
+  "pinyin_ocr": "Fănzhèng měitiān doū shì apple! Apple! Apple! Strawberry! Nà hái suàn nán dele",
+  "english": "Everything was apple, apple, apple, strawberry! strawberry is a difficult one!",
+  "conf": 0.974
+ },
+ {
+  "start": 33.2,
+  "end": 34.2,
+  "hanzi": "或者就是～",
+  "pinyin_ocr": "Huòzhě jiùshì ~",
+  "english": "Or",
+  "conf": 0.904
+ },
+ {
+  "start": 37.8,
+  "end": 41.6,
+  "hanzi": "那跟外教呢，我跟他们也是好朋友",
+  "pinyin_ocr": "Nà gēn wàijiào ne, wǒ gēn tāmen yěshì hǎo péngyǒu",
+  "english": "Actually I was good friend with the foreign teachers.",
+  "conf": 1.0
+ },
+ {
+  "start": 41.6,
+  "end": 45.6,
+  "hanzi": "但是我跟他们的对话也仅限于基本对话",
+  "pinyin_ocr": "Dànshì wǒ gēn tāmen de duihuà yě jǐn xiànyú jīběn duihuà",
+  "english": "but the conversation between us was very basics",
+  "conf": 1.0
+ },
+ {
+  "start": 45.6,
+  "end": 49.6,
+  "hanzi": "这个是我在进学校之前就已经有的能力了",
+  "pinyin_ocr": "Zhège shì wǒ zài jin xuéxiào zhīqián jiù yijīng yǒu de nénglile",
+  "english": "I already had this ability before I started working at the school.",
+  "conf": 1.0
+ },
+ {
+  "start": 49.6,
+  "end": 56.0,
+  "hanzi": "所以呢，在这一年半的时间，我是并没有说在英语上面有很大的一个突破。",
+  "pinyin_ocr": "Suǒyǐ ne, zài zhè yī nián bàn de shijiān, wǒ shì bìng méiyǒu shuō zài yīngyů shàngmiàn yǒu hěn dà de yīgè tūpò.",
+  "english": "So during the time at the school, there was no major improvement in my English.",
+  "conf": 1.0
+ },
+ {
+  "start": 56.0,
+  "end": 61.4,
+  "hanzi": "这一点让我觉得，应该说觉得会有点失望吧。",
+  "pinyin_ocr": "Zhè yīdiăn ràng wǒ juédé, yīnggāi shuō huì juédé yǒudiăn shīwàng ba.",
+  "english": "It made me a little bit disappointed.",
+  "conf": 1.0
+ },
+ {
+  "start": 61.4,
+  "end": 64.4,
+  "hanzi": "也没有达到心里预期的那种效果",
+  "pinyin_ocr": "Yě méiyǒu dádào xīnlǐ yùqī de nà zhǒng xiàoguǒ",
+  "english": "It didn't meet my hope.",
+  "conf": 1.0
+ },
+ {
+  "start": 64.4,
+  "end": 67.2,
+  "hanzi": "第二点也是最关键的一点",
+  "pinyin_ocr": "Dì èr diăn yěshì zuì guānjiàn de yīdiăn",
+  "english": "The second reason, the key reason",
+  "conf": 1.0
+ },
+ {
+  "start": 67.2,
+  "end": 70.6,
+  "hanzi": "那就是我的积极性完全没有以前那么高了！",
+  "pinyin_ocr": "Nà jiùshì wǒ de jījíxìng wánquán méiyǒu yǐqián nàme gāole!",
+  "english": "My motivation was not as strong as before",
+  "conf": 0.994
+ },
+ {
+  "start": 71.2,
+  "end": 74.8,
+  "hanzi": "找到这份工作之后，自认为自己的英语还不错，",
+  "pinyin_ocr": "Zhăodào zhè fèn gōngzuò zhīhòu, zì rènwéi zijǐ de yīngyǔ hái bùcuò,",
+  "english": "Because when I got this job, I thought my English was not bad.",
+  "conf": 1.0
+ },
+ {
+  "start": 74.8,
+  "end": 80.2,
+  "hanzi": "也有一份稳定的工作，所以还是挺满足于现状的。",
+  "pinyin_ocr": "Yěyǒu yī fèn wěndìng de gōngzuò, suǒyǐ hái shì tǐng mănzú yú xiànzhuàng de.",
+  "english": "and the job provided me a stable income, so I felt maybe a little bit too comfortable.",
+  "conf": 1.0
+ },
+ {
+  "start": 81.6,
+  "end": 84.2,
+  "hanzi": "原来那种早起背单词，",
+  "pinyin_ocr": "Yuánlái nà zhǒng zăoqǐ bèi dānci.",
+  "english": "For example. before I had the motivation to get up early and memorize vocabulary,",
+  "conf": 0.986
+ },
+ {
+  "start": 84.2,
+  "end": 87.8,
+  "hanzi": "在路上疯狂地跟自己讲英语的那种的状态.",
+  "pinyin_ocr": "Zài lùshàng fēngkuáng de gēn zij jiǎng yīngyǔ de nà zhǒng zhuàngtài.",
+  "english": "and I was really crazy practicing English, for example, walking on the street, talking to myself in English.",
+  "conf": 0.999
+ },
+ {
+  "start": 87.8,
+  "end": 90.0,
+  "hanzi": "那种动力早就没有了！",
+  "pinyin_ocr": "nà zhǒng dòngli zăo jiù méiyǒule!",
+  "english": "All this motivation was gone!",
+  "conf": 0.987
+ },
+ {
+  "start": 90.6,
+  "end": 92.6,
+  "hanzi": "所以，综上所述，",
+  "pinyin_ocr": "Suǒyǐ, zòng shàng suǒ shù,",
+  "english": "In summary.",
+  "conf": 0.999
+ },
+ {
+  "start": 93.0,
+  "end": 94.77,
+  "hanzi": "我觉得，本着为自己负责的态度，",
+  "pinyin_ocr": "Wǒ juédé, běnzhe wèi zijǐ fùzé de tàidù.",
+  "english": "I think, to be responsible to myself.",
+  "conf": 1.0
+ }
+]

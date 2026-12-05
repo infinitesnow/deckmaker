@@ -1,0 +1,26 @@
+[
+ {
+  "start": 0.6,
+  "end": 5.2,
+  "hanzi": "不知道大家能不能看出来今天我看起来很疲惫？",
+  "pinyin_ocr": "Bù zhīdào dàjiā néng bù néng kàn chūlái jīntiān wǒ kàn qǐlái hěn pibėi?",
+  "english": "I don't know if you can tell that I look very exhausted.",
+  "conf": 0.994
+ },
+ {
+  "start": 5.2,
+  "end": 8.2,
+  "hanzi": "而且我脸上长了很多痘痘",
+  "pinyin_ocr": "Érqiě wǒ liăn shàng zhăngle hěnduō dòu dòu",
+  "english": "and a lot of pimples on my face.",
+  "conf": 1.0
+ },
+ {
+  "start": 10.2,
+  "end": 15.37,
+  "hanzi": "今天我想跟大家聊的就是女人最大的悲哀",
+  "pinyin_ocr": "Jīntiān wǒ xiăng gēn dàjiā liáo de jiùshì nũrén zuidà de bēi'āi",
+  "english": "Today I want to talk about one of the most annoying aspects of being a woman.",
+  "conf": 1.0
+ }
+]

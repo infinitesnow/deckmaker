@@ -1,0 +1,42 @@
+[
+ {
+  "start": 0.0,
+  "end": 2.8,
+  "hanzi": "最流行的，不知道大家有没有听过",
+  "pinyin_ocr": "zuì liúxíng de, bù zhīdào dàjiā yǒu méiyǒu tīngguò",
+  "english": "",
+  "conf": 0.992
+ },
+ {
+  "start": 2.8,
+  "end": 5.4,
+  "hanzi": "是我们中国的，啊～",
+  "pinyin_ocr": "Shì wǒmen zhōngguó de, a ~",
+  "english": "",
+  "conf": 0.954
+ },
+ {
+  "start": 9.0,
+  "end": 10.4,
+  "hanzi": "场舞的话，",
+  "pinyin_ocr": "Guăngchăng wǔ dehuà,",
+  "english": "",
+  "conf": 0.999
+ },
+ {
+  "start": 10.8,
+  "end": 14.2,
+  "hanzi": "啊～是在～目前在全国都很流行的，",
+  "pinyin_ocr": "A ~ shì zài ~ mùqián zài quánguó doū hěn liúxíng de,",
+  "english": "",
+  "conf": 0.998
+ },
+ {
+  "start": 14.2,
+  "end": 15.03,
+  "hanzi": "包括，在我的老家，",
+  "pinyin_ocr": "Bāokuò, zài wǒ de lăojiā,",
+  "english": "",
+  "conf": 1.0
+ }
+]

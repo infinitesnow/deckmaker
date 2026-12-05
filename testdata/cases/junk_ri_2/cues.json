@@ -1,0 +1,50 @@
+[
+ {
+  "start": 0.0,
+  "end": 4.2,
+  "hanzi": "通常的话，像在我的嘴角周边都会长痘痘",
+  "pinyin_ocr": "Tōngcháng dehuà, xiàng zài wǒ de zuǐjiăo zhōubiān doū huì zhăng dòu dòu",
+  "english": "Usually , I get a lot of pimples around the corners of my mouth.",
+  "conf": 1.0
+ },
+ {
+  "start": 5.0,
+  "end": 8.0,
+  "hanzi": "这个就是你来大姨妈之前的一些症状",
+  "pinyin_ocr": "Zhège jiùshì nǐ lái dà yímā zhīqián de yīxiē zhèngzhuàng",
+  "english": "This is some of the symptoms before your period comes.",
+  "conf": 1.0
+ },
+ {
+  "start": 10.2,
+  "end": 11.8,
+  "hanzi": "我很讨厌好吗？",
+  "pinyin_ocr": "Wǒ hěn tăoyàn, hăo ma?",
+  "english": "I really hate it, ok?",
+  "conf": 0.991
+ },
+ {
+  "start": 13.0,
+  "end": 15.6,
+  "hanzi": "所以这是一点让我很烦的",
+  "pinyin_ocr": "Suǒyǐ zhè shì yīdiăn ràng wǒ hěn fán de",
+  "english": "But there is one point that makes me really upset.",
+  "conf": 1.0
+ },
+ {
+  "start": 16.2,
+  "end": 17.4,
+  "hanzi": "还有一个就是",
+  "pinyin_ocr": "Hái yǒu yīgè jiùshi",
+  "english": "That is...",
+  "conf": 1.0
+ },
+ {
+  "start": 17.4,
+  "end": 18.7,
+  "hanzi": "在你来大姨妈之前或者是来大姨妈的时候",
+  "pinyin_ocr": "Zài nǐ lái dà yímā zhīqián huòzhě shì lái dà yímā de shihòu",
+  "english": "Before your period comes and during the period,",
+  "conf": 0.999
+ }
+]

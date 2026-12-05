@@ -1,0 +1,58 @@
+[
+ {
+  "start": 0.0,
+  "end": 2.8,
+  "hanzi": "呃～可能，可能像我这个年龄的女孩子",
+  "pinyin_ocr": "È ~ kěnéng, kěnéng xiàng wǒ zhège niánlíng de nů háizi",
+  "english": "Maybe, girls that are in the same age group as me",
+  "conf": 0.995
+ },
+ {
+  "start": 3.2,
+  "end": 5.0,
+  "hanzi": "像你们一样，可能有跟我一样的",
+  "pinyin_ocr": "Xiàng nǐmen yīyàng, kěnéng yǒu gēn wǒ yīyàng de",
+  "english": "probably they are also considered the same.",
+  "conf": 0.999
+ },
+ {
+  "start": 5.6,
+  "end": 7.0,
+  "hanzi": "应该会听到很多这样的话",
+  "pinyin_ocr": "Yīnggāi hui tīng dào hěnduō zhèyàng dehuà",
+  "english": "They may hear the same talk that I hear...",
+  "conf": 1.0
+ },
+ {
+  "start": 8.0,
+  "end": 9.8,
+  "hanzi": "嗯～你怎么还不结婚啊？",
+  "pinyin_ocr": "~ nǐ zěnme hái bù jiéhūn a?",
+  "english": "\" Why don't you get married? \" (You are so old now!)",
+  "conf": 0.983
+ },
+ {
+  "start": 10.4,
+  "end": 11.8,
+  "hanzi": "啊！你怎么还没有男朋友！",
+  "pinyin_ocr": "A! Nǐ zěnme hái méiyǒu nán péngyǒu!",
+  "english": "\" What! you still don't have a boyfriend?'",
+  "conf": 0.996
+ },
+ {
+  "start": 12.8,
+  "end": 14.2,
+  "hanzi": "啊～要不要我给你介绍一个啊",
+  "pinyin_ocr": "A ~ yào buyào wǒ gěi nǐ jièshào yīgè a",
+  "english": "'Do you want me to help you to get one?\"",
+  "conf": 0.991
+ },
+ {
+  "start": 14.6,
+  "end": 15.7,
+  "hanzi": "哎～那个谁谁谁家还有钱哦！可以给你介绍一下哦～",
+  "pinyin_ocr": "Āi ~ nàgè shéi shéi shui jiā hái yǒu qián ó! Kěyǐ gěi nǐ jièshào yīxià ó",
+  "english": "That person seems very rich, I can introduce you to him.\"",
+  "conf": 0.971
+ }
+]
