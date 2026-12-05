@@ -1,44 +1,29 @@
 #!/usr/bin/env python3
-"""Build the Anki .apkg from classified cues of one or more videos.
+"""Build an Anki .apkg from finalized cards (videos/<source>/<id>/cards.json).
 
-A sentence's level is the HSK level of its hardest word (names excluded;
-a word in no HSK list counts as 5+). Decks:
-  Mandarin Corner::Listening::HSK2 / HSK3 / HSK4 / HSK5+
-      front: audio; back: hanzi, pinyin, English, word breakdown.
-      Sentences containing names or transliterations are left out: they are
-      hard to recognise by ear.
-  Mandarin Corner::Reading::HSK4 / HSK5+
-      front: hanzi (names in orange); back: pinyin, English, breakdown, audio.
-      HSK4 holds every sentence up to level 4.
-Each sentence appears at most once per kind, across all videos.
-Sentence clips are cut from videos/<id>/audio.mka into videos/<id>/clips/.
+Deck settings (parent name, Listening/Reading bands, names-in-listening, output
+path) come from paths.DECKS, inferred from the videos' folder (or --source).
+Only cards that passed finalize.py (skip is None and fail is None) are included.
+Each sentence appears at most once per kind (Listening / Reading) across all
+videos. Sentence clips are sliced from audio.mka into videos/<source>/<id>/clips/.
 
-Other shows (e.g. --deck "Peppa Pig" --names-in-listening --merge-34):
-sentences with names kept in Listening (a cartoon's few characters recur);
---merge-34 joins Listening HSK3 and HSK4 into one HSK3-4 deck (Peppa has few
-HSK4 sentences); --single-level makes one Listening and one Reading deck.
-
-Cards come from videos/<id>/cards.json (finalize.py: sentences joined or cut,
-vetted dictionary entries, grammar notes) when it exists, else from
-classified.json as before. A joined or cut card gets its own clip, one
-continuous cut of audio.mka.
+usage: build_deck.py VIDEO_DIR... [--source mc|peppa] [--out PATH] [--jobs N]
 """
 import argparse
 import hashlib
 import html
-import json
 import re
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import genanki
-from paths import DECKS
 
-ROOT = Path(__file__).resolve().parent.parent
+from dictionary import UNKNOWN, level_name
+from paths import CJK_RE, DECKS, deck_of, load_json
+
 PAD_BEFORE = 0.20
 PAD_AFTER = 0.35
-UNKNOWN = 99
 
 CSS = """
 .card { font-family: "Noto Sans CJK SC", "PingFang SC", sans-serif;
@@ -69,44 +54,34 @@ READ_MODEL = genanki.Model(
                 "qfmt": "<div class='hanzi'>{{Hanzi}}</div>",
                 "afmt": "<div class='hanzi'>{{Hanzi}}</div><hr id=answer>{{Audio}}" + BACK}])
 
-MC_DECK_IDS = {("listen", "HSK2"): 2059400201, ("listen", "HSK3"): 2059400202,
-               ("listen", "HSK4"): 2059400203, ("listen", "HSK5+"): 2059400204,
-               ("read", "HSK4"): 2059400211, ("read", "HSK5+"): 2059400212}
+MC_DECK_IDS = {
+    ("listen", "HSK2"): 2059400201, ("listen", "HSK3"): 2059400202,
+    ("listen", "HSK4"): 2059400203, ("listen", "HSK5+"): 2059400204,
+    ("read", "HSK4"): 2059400211, ("read", "HSK5+"): 2059400212,
+}
 KIND_NAME = {"listen": "Listening", "read": "Reading"}
 
 
-def make_decks(name, single_level, merge_34=False):
-    """-> {(kind, band): Deck}; band is None with a single level."""
-    keys = ([("listen", None), ("read", None)] if single_level else
-            [("listen", "HSK2"), ("listen", "HSK3-4"), ("listen", "HSK5+"),
+def make_decks(name, merge_34=False):
+    keys = ([("listen", "HSK2"), ("listen", "HSK3-4"), ("listen", "HSK5+"),
              ("read", "HSK4"), ("read", "HSK5+")] if merge_34 else list(MC_DECK_IDS))
     decks = {}
     for kind, band in keys:
-        full = f"{name}::{KIND_NAME[kind]}" + (f"::{band}" if band else "")
-        deck_id = (MC_DECK_IDS[(kind, band)] if name == "Mandarin Corner" and band else
+        full = f"{name}::{KIND_NAME[kind]}::{band}"
+        deck_id = (MC_DECK_IDS[(kind, band)] if name == "Mandarin Corner" else
                    int(hashlib.sha1(full.encode()).hexdigest()[:12], 16))
         decks[(kind, band)] = genanki.Deck(deck_id, full)
     return decks
 
 
-def decks_for(cue, single_level=False, names_in_listening=False, merge_34=False):
-    """-> deck keys this sentence goes into."""
-    lv = cue["level"]
-    band = "HSK2" if lv <= 2 else "HSK3" if lv == 3 else "HSK4" if lv == 4 else "HSK5+"
-    if merge_34 and band in ("HSK3", "HSK4"):
-        band = "HSK3-4"
+def decks_for(card, names_in_listening=False, merge_34=False):
+    lv = card["level"]
+    listen_band = level_name(lv, merge_34=merge_34)
     read_band = "HSK4" if lv <= 4 else "HSK5+"
-    if single_level:
-        band = read_band = None
     keys = [("read", read_band)]
-    if (names_in_listening or not cue["has_name"]) and audio_ok(cue):
-        keys.append(("listen", band))
+    if (names_in_listening or not card["has_name"]) and card.get("audio_ok", True):
+        keys.append(("listen", listen_band))
     return keys
-
-
-def audio_ok(cue):
-    """False when review.py found the clip holds other speech (misaligned)."""
-    return cue.get("review", {}).get("audio") != "mismatch"
 
 
 def slice_audio(audio, start, end, out):
@@ -119,17 +94,19 @@ def slice_audio(audio, start, end, out):
          "-codec:a", "libmp3lame", "-q:a", "4", str(out), "-y"], check=True)
 
 
-def mark_names(cue):
-    """hanzi with name words wrapped in span.name (longest first)."""
-    out = html.escape(cue["hanzi"])
-    for nm in sorted({w["word"] for w in cue["words"] if w["is_name"]}, key=len, reverse=True):
-        out = out.replace(html.escape(nm), f"<span class='name'>{html.escape(nm)}</span>")
-    return out
+def mark_names(card):
+    """hanzi with name words wrapped in span.name (single-pass, longest first)."""
+    names = sorted({w["word"] for w in card["words"] if w["is_name"]}, key=len, reverse=True)
+    escaped = html.escape(card["hanzi"])
+    if not names:
+        return escaped
+    pat = re.compile("|".join(re.escape(html.escape(nm)) for nm in names))
+    return pat.sub(lambda m: f"<span class='name'>{m.group(0)}</span>", escaped)
 
 
-def breakdown_table(cue):
+def breakdown_table(card):
     rows, seen = [], set()
-    for w in cue["words"]:
+    for w in card["words"]:
         if w["word"] in seen:
             continue
         seen.add(w["word"])
@@ -141,86 +118,81 @@ def breakdown_table(cue):
         rows.append(f"<tr><td>{word}</td><td>{html.escape(w['pinyin'])}</td>"
                     f"<td class='lv'>{lv}</td><td>{html.escape(w['gloss'])}</td></tr>")
     table = "<table class='breakdown'>" + "".join(rows) + "</table>"
-    if cue.get("grammar"):
-        table += "<div class='grammar'>" + html.escape(cue["grammar"]).replace("\n", "<br>") + "</div>"
+    if card.get("grammar"):
+        table += "<div class='grammar'>" + html.escape(card["grammar"]).replace("\n", "<br>") + "</div>"
     return table
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("video_dirs", type=Path, nargs="+")
-    ap.add_argument("--out", type=Path, default=DECKS / "mandarin_corner.apkg")
+    ap.add_argument("--source", choices=DECKS, help="deck settings (default: inferred from folder)")
+    ap.add_argument("--out", type=Path, help="override output .apkg path")
     ap.add_argument("--jobs", type=int, default=8, help="clips cut at once")
-    ap.add_argument("--deck", default="Mandarin Corner", help="parent deck name")
-    ap.add_argument("--single-level", action="store_true", help="no HSK level subdecks")
-    ap.add_argument("--names-in-listening", action="store_true",
-                    help="keep sentences with names in the Listening deck")
-    ap.add_argument("--merge-34", action="store_true", help="one Listening HSK3-4 deck")
     args = ap.parse_args()
-    mc = args.deck == "Mandarin Corner"  # keep its card ids, tags and sources as they were
-    tag = "mc" if mc else re.sub(r"\W+", "_", args.deck.lower())
-    decks = make_decks(args.deck, args.single_level, args.merge_34)
+
+    source = args.source or deck_of(args.video_dirs[0])
+    cfg = DECKS[source]
+    out_path = args.out or cfg["out"]
+    mc = source == "mc"
+    decks = make_decks(cfg["deck_name"], cfg["merge_34"])
 
     media, clips, seen = [], [], {"listen": set(), "read": set()}
     counts = {k: 0 for k in decks}
     for vdir in args.video_dirs:
         vid = vdir.name
-        final = vdir / "cards.json"
-        for c in json.loads((final if final.exists() else vdir / "classified.json").read_text()):
-            if c["skip"] or c.get("fail"):  # fail: didn't check out at the end (finalize.py)
+        for c in load_json(vdir / "cards.json", []):
+            if c.get("skip") or c.get("fail"):
                 continue
-            key = "".join(re.findall(r"[一-鿿]", c["hanzi"]))
-            targets = [d for d in decks_for(c, args.single_level, args.names_in_listening, args.merge_34)
+            key = "".join(CJK_RE.findall(c["hanzi"]))
+            targets = [d for d in decks_for(c, cfg["names_in_listening"], cfg["merge_34"])
                        if key not in seen[d[0]]]
             if not targets:
                 continue
             sound = ""
-            if audio_ok(c):
+            audio_ok = c.get("audio_ok", True)
+            if audio_ok:
                 name = f"{vid}_{int(c['start'] * 100):07d}"
-                if c.get("merged") or c.get("split"):  # not the source card's clip
+                if c.get("merged") or c.get("split"):
                     name += f"_{int(c['end'] * 100):07d}"
                 clip = vdir / "clips" / f"{name}.mp3"
                 clips.append((vdir / "audio.mka", c["start"], c["end"], clip))
                 media.append(str(clip))
                 sound = f"[sound:{clip.name}]"
-            at = (" ".join(f"@{float(k):.0f}s" for k, _, _ in c["sources"]) if c.get("sources")
-                  else f"@{int(c['start'])}s")
-            source = f"{'MandarinCorner' if mc else args.deck} {vid} {at}"
-            if "hanzi_ocr" in c:  # corrected in review: keep the OCR'd text visible
-                source += f"<br>OCR: {html.escape(c['hanzi_ocr'])}"
+            at = " ".join(f"@{float(k):.0f}s" for k, _, _ in c["sources"])
+            source_line = f"{'MandarinCorner' if mc else cfg['deck_name']} {vid} {at}"
+            if "hanzi_orig" in c:
+                source_line += f"<br>Original: {html.escape(c['hanzi_orig'])}"
             fields = [mark_names(c), html.escape(c["pinyin"]), html.escape(c["english"]),
-                      breakdown_table(c), sound, source]
-            review_tags = (["review::fixed"] * ("hanzi_ocr" in c) +
-                           ["review::pinyin"] * ("pinyin_generated" in c) +
-                           ["review::translated"] * bool(c.get("english_translated")) +
-                           ["review::no_audio"] * (not audio_ok(c)) +
-                           ["cleanup::merged"] * bool(c.get("merged")) +
-                           ["cleanup::split"] * bool(c.get("split")) +
-                           ["cleanup::english"] * bool(c.get("english_changed")) +
-                           ["cleanup::audio_fixed"] * bool(c.get("audio_fixed")) +
-                           ["cleanup::grammar"] * bool(c.get("grammar")))
+                      breakdown_table(c), sound, source_line]
+            card_tags = (
+                ["cleanup::merged"] * bool(c.get("merged"))
+                + ["cleanup::split"] * bool(c.get("split"))
+                + ["cleanup::english"] * bool(c.get("english_changed"))
+                + ["cleanup::audio_fixed"] * bool(c.get("audio_fixed"))
+                + ["cleanup::grammar"] * bool(c.get("grammar"))
+                + ["cleanup::no_audio"] * (not audio_ok)
+            )
             for kind, band in targets:
                 seen[kind].add(key)
                 model = LISTEN_MODEL if kind == "listen" else READ_MODEL
-                guid = genanki.guid_for(kind, key) if mc else genanki.guid_for(args.deck, kind, key)
-                level = band or ("HSK2" if c["level"] <= 2 else "HSK3" if c["level"] == 3 else
-                                 "HSK4" if c["level"] == 4 else "HSK5+")
+                guid = (genanki.guid_for(kind, key) if mc
+                        else genanki.guid_for(cfg["deck_name"], kind, key))
                 decks[(kind, band)].add_note(genanki.Note(
                     model=model, fields=fields, guid=guid,
-                    tags=[f"{tag}::{vid}", f"level::{level}", *review_tags]))
+                    tags=[f"{cfg['tag']}::{vid}", f"level::{band}", *card_tags]))
                 counts[(kind, band)] += 1
 
-    # cut the sentence clips, several ffmpeg processes at once (existing clips are kept)
     with ThreadPoolExecutor(args.jobs) as pool:
         list(pool.map(lambda job: slice_audio(*job), clips))
 
-    args.out.parent.mkdir(parents=True, exist_ok=True)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     pkg = genanki.Package(list(decks.values()))
     pkg.media_files = sorted(set(media))
-    pkg.write_to_file(str(args.out))
-    print(f"wrote {args.out}")
+    pkg.write_to_file(str(out_path))
+    print(f"wrote {out_path}")
     for (kind, band), n in counts.items():
-        print(f"  {KIND_NAME[kind]} {band or ''}: {n}")
+        print(f"  {KIND_NAME[kind]} {band}: {n}")
 
 
 if __name__ == "__main__":

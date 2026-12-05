@@ -6,7 +6,7 @@ import numpy as np
 
 from formats.base import Format
 from ocr import text_rows
-from qa import pinyin_agreement
+from pinyin import pinyin_agreement
 
 CROP_FRAC = 0.32               # bottom fraction of the frame holding the subtitles
 TEXT_LO, TEXT_HI = 120, 185    # soft range mapping band -> black, text -> white

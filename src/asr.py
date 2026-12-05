@@ -18,10 +18,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_deck import PAD_AFTER, PAD_BEFORE  # noqa: E402
-from paths import pass_path  # noqa: E402
+from paths import RESOURCES, cue_key, load_json, pass_path, write_json  # noqa: E402
 
-ROOT = Path(__file__).resolve().parent.parent
-MODEL = ROOT / "resources" / "models" / "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17"
+MODEL = RESOURCES / "models" / "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17"
 RATE = 16000
 
 
@@ -41,15 +40,11 @@ def load_audio(path, start=None, end=None):
     return np.frombuffer(pcm, np.float32)
 
 
-def key(cue):
-    return f"{cue['start']:.2f}"
-
-
 def transcribe_video(vdir, rec, batch=32):
     out_path = pass_path(vdir, "asr.json")
     if out_path.exists():
-        return json.loads(out_path.read_text())
-    cues = [c for c in json.loads((vdir / "classified.json").read_text()) if not c["skip"]]
+        return load_json(out_path)
+    cues = [c for c in load_json(vdir / "classified.json", []) if not c["skip"]]
     audio = load_audio(vdir / "audio.mka")
     result = {}
     for i in range(0, len(cues), batch):
@@ -63,8 +58,8 @@ def transcribe_video(vdir, rec, batch=32):
             streams.append(s)
         rec.decode_streams(streams)
         for c, s in zip(chunk, streams):
-            result[key(c)] = s.result.text.strip()
-    out_path.write_text(json.dumps(result, ensure_ascii=False, indent=1))
+            result[cue_key(c)] = s.result.text.strip()
+    write_json(out_path, result, ensure_ascii=False, indent=1)
     return result
 
 

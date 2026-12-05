@@ -1,139 +1,99 @@
 # Mandarin Corner → Anki
 
-Turns the burned-in subtitles of Mandarin Corner (@MandarinCorner2) videos into
-Anki decks, by OCR.
+Turns Mandarin Corner (@MandarinCorner2) videos (burned-in subtitles via OCR)
+and Peppa Pig videos (YouTube caption tracks) into Anki decks.
 
 ## Layout
 
-    run.py           entry point: process videos, build the decks
-    src/             one module per step (see Pipeline below); src/paths.py: all paths
-    resources/       static inputs: video lists, HSK lists, CC-CEDICT, models, API key
-    tests/           tests; tests/data/ holds their fixtures (frames, clips, cases)
-    docs/design.md   the original design
-    videos/mc/<id>/, videos/peppa/<id>/   per-video results (not in git):
-        audio.mka, status.json, sample.jpg     downloaded
-        cues.json → classified.json → cards.json
-        passes/   asr, review, cleanup, audio_check, grammar, split_times
-        clips/    deck clips
-    out/decks/ · out/reports/ · out/logs/ · out/state/ (batch resume files)
+    run.py           single entry point: raw videos -> Anki .apkg + reports
+    src/             pipeline modules (see Pipeline below)
+    resources/       static inputs: video lists, HSK 3.0 lists, CC-CEDICT, models, API key
+    tests/           unit, detection, regression, and golden OCR tests (fixtures in tests/data/)
+    docs/            design notes and evaluation reports
+    videos/<source>/<id>/    per-video artifacts (not in git; source = mc | peppa):
+        audio.mka, status.json, sample.jpg / subs/    downloaded
+        cues.json -> classified.json -> cards.json    stages
+        passes/   asr, cleanup, audio_check, grammar, split_times (.json)
+        clips/    deck clips (clips/check/: clips sent to audio_check)
+    out/decks/ · out/reports/ · out/logs/ · out/state/ (resumable batch files)
 
 ## Run
 
-    .venv/bin/python run.py            # process resources/videos.txt, build the deck
-    .venv/bin/python run.py --build-only
+    .venv/bin/python run.py                     # Mandarin Corner: full pipeline -> out/decks/mandarin_corner.apkg
+    .venv/bin/python run.py --source peppa      # Peppa Pig: full pipeline -> out/decks/peppa_pig.apkg
+    .venv/bin/python run.py --from cleanup      # skip fetch/classify/asr; run LLM passes + build
+    .venv/bin/python run.py --build-only        # finalize + build .apkg + reports only
+    .venv/bin/python run.py --no-llm            # fetch + classify + local ASR only
 
-Output: `out/decks/mandarin_corner.apkg` and `out/reports/report.tsv` (per video: format,
-cue count, cues per minute, errors). Re-running skips videos that are done or
-in no known format and retries errors. Delete `videos/mc/<id>/status.json` to redo
-a video.
+Every stage is resumable: already-downloaded videos, transcripts, and model
+overlays are skipped on re-runs. Delete `videos/<source>/<id>/status.json` to
+re-fetch a video.
+
+Any LLM pass can be tested on a sample before a full run using `--sample N` or
+`--keys FILE` (synchronous `claude:` is used automatically instead of batches):
+
+    .venv/bin/python src/cleanup.py videos/mc/<id> --sample 5
+    .venv/bin/python src/audio_check.py videos/mc/<id> --sample 5
+    .venv/bin/python src/grammar.py videos/mc/<id> --sample 5
+
+Keys:
+- Claude: `ANTHROPIC_API_KEY` env var, else `resources/api-key.txt`
+- Gemini: `GEMINI_API_KEY` env var, else `~/gemini-key.txt`
 
 ## Decks
 
-A sentence's level is the HSK 3.0 level of its hardest word (names excluded; a
-word in no HSK list counts as 5+).
+A sentence's level is the HSK 3.0 level of its hardest non-name word (words in
+no HSK list count as `HSK5+`).
 
-- `Listening::HSK2 / HSK3 / HSK4 / HSK5+`: audio front; hanzi, pinyin,
-  English and word breakdown on the back. Sentences with names are left out.
-- `Reading::HSK4 / HSK5+`: hanzi front (names in orange); pinyin, English,
-  breakdown and audio on the back.
+- **Mandarin Corner** (`out/decks/mandarin_corner.apkg`):
+  - `Listening::HSK2 / HSK3 / HSK4 / HSK5+`: audio front; hanzi, pinyin,
+    English, word breakdown, and optional grammar note on the back. Sentences
+    with non-HSK names are left out of Listening.
+  - `Reading::HSK4 / HSK5+`: hanzi front (names in orange); audio, pinyin,
+    English, breakdown, and grammar note on the back.
+- **Peppa Pig** (`out/decks/peppa_pig.apkg`):
+  - `Peppa Pig::Listening::HSK2 / HSK3-4 / HSK5+` and `Reading::HSK4 / HSK5+`.
+  - Character names in `resources/peppa_names.tsv` stay in Listening.
+
+Per-deck settings live in one place: `DECKS` in [src/paths.py](src/paths.py).
 
 ## Pipeline
 
-Per video (`src/process_video.py`): sample 24 frames from the stream →
-pick the format → download → extract cues → keep `audio.mka` → delete the video.
+1. **Fetch** — [src/process_video.py](src/process_video.py) (`mc`) or [src/captions.py](src/captions.py) (`peppa`):
+   - `mc`: sample 24 stream frames → detect subtitle layout ([src/formats/](src/formats/)) → download → extract cues via temporal-median OCR ([src/extract_cues.py](src/extract_cues.py), [src/ocr.py](src/ocr.py)) → keep `audio.mka` → delete video.
+   - `peppa`: download VTT caption tracks + `audio.mka` only and align hanzi/pinyin/English by overlap.
+2. **Classify** — [src/classify.py](src/classify.py):
+   - Filters `cues.json` (drops empty, low-confidence, <0.2s, hanzi/pinyin mismatches, and non-learnable cues) and attaches baseline jieba words, HSK levels, and pinyin → `classified.json`.
+3. **ASR** — [src/asr.py](src/asr.py):
+   - Transcribes each cue's clip locally with SenseVoice (`resources/models/`) → `passes/asr.json`.
+4. **Text cleanup** — [src/cleanup.py](src/cleanup.py) (Claude Haiku 5.5, Message Batches):
+   - Windows of ~6 cues with surrounding context, on-screen `ocr_pinyin`, ASR `heard`, and all CC-CEDICT entries.
+   - Merges/splits into study-sized complete sentences (~40-char guide, speaker turns kept apart, never alters characters), writes card pinyin and English, picks CC-CEDICT entries and 1–2 fitting glosses (or `"NAME"`), marks cards needing grammar notes, and flags OCR/audio doubts.
+   - Code checks every answer ([src/cards.py](src/cards.py)): text unchanged, no `|`, pinyin fits hanzi, words spell hanzi, valid entries & ≤3 glosses, readings match pinyin. Windows failing checks are re-asked once in a second batch. Stores raw answers → `passes/cleanup.json`.
+5. **Finalize** — [src/finalize.py](src/finalize.py):
+   - Deterministically folds `classified.json` + all `passes/*.json` → `cards.json` (measuring split cut times via SenseVoice timestamps in `passes/split_times.json`). Every card either checks out or gets `fail` and is excluded from the deck.
+6. **Audio check** — [src/audio_check.py](src/audio_check.py) (Gemini Flash + Claude Haiku 5.5):
+   - Flagged cards only: Gemini listens to the clip and returns `audio` verdict, corrected `hanzi`/`pinyin`, `fumbled`, and a concrete `reason`. Changed cards go back to Haiku (batched, persisted after each batch) for fresh English, words, and pinyin → `passes/audio_check.json`.
+7. **Grammar notes** — [src/grammar.py](src/grammar.py) (Claude Sonnet 5.5, Message Batches):
+   - Terse 1–3 line notes on marked cards explaining constructions not obvious from word glosses → `passes/grammar.json`.
+8. **Build** — [src/build_deck.py](src/build_deck.py):
+   - Slices sentence MP3s from `audio.mka` and writes `.apkg` from `cards.json`. Tags: `cleanup::merged / split / english / audio_fixed / grammar / no_audio`.
 
-- `src/formats/`: one class per on-screen subtitle layout (`region`,
-  `text_map`, `read`, `detect`); `formats/__init__.py` picks one per video.
-- `src/extract_cues.py`: format-agnostic segmentation (5 fps), temporal
-  median per subtitle, one OCR call each, merging of repeated cues.
-- `src/ocr.py`: OCR engine (RapidOCR, PP-OCRv6) and box handling.
-- `src/classify.py`: HSK levels, names, generated pinyin, breakdown; drops
-  low-confidence cues, cues whose hanzi disagree with the on-screen pinyin
-  (`src/qa.py`), and name/interjection-only sentences.
-- `src/asr.py`: transcribes each card's clip locally (SenseVoice,
-  `resources/models/`) → `passes/asr.json`.
-- `src/review.py`: every card goes to Claude Haiku (Message Batches,
-  effort low; key in `resources/api-key.txt`) with its OCR'd lines, its
-  transcript and its neighbours. Haiku returns a verdict on the text (ok, fix
-  or drop), on the audio (whether the clip holds that sentence) and a
-  correction of the generated pinyin if needed. Fixes are checked in code
-  (`classify.apply_review`, `classify.pinyin_fix`) before use. The verdicts
-  are stored in `passes/review.json`, applied by `classify.py` and
-  `build_deck.py`. `review_report.py` lists every fix, drop and audio
-  mismatch in `out/reports/review_report.md`; in Anki, changed notes are tagged
-  `review::fixed`, `review::pinyin` or `review::no_audio`.
-  Try it on a few cards first with `review.py videos/mc/<id> --sample 10`.
-- `src/build_deck.py`: audio clips and the `.apkg`.
-
-## Cleanup pass (second pass, 2026-12)
-
-Runs on top of the first pass's results (`classified.json`, `asr.json`,
-`review.json`), writing overlays only:
-
-1. `src/cleanup.py` (Claude Haiku, Message Batches): windows of about 6
-   cards. Joins cards that are parts of one sentence, cuts cards that hold two
-   (never leaving a part under 4 characters), rewrites the English to cover
-   exactly the card, picks the CC-CEDICT entry and glosses of each word, marks
-   cards that need a grammar note, and flags cards that don't hang together.
-   Code checks that the text is unchanged. → `cleanup.json`
-2. `src/audio_check.py` (Gemini): flagged cards only, with their clip:
-   corrected hanzi, pinyin, English and entries, applied with the first
-   review's guards. → `audio_check.json`
-3. `src/grammar.py` (Claude Sonnet, Message Batches): notes for the marked
-   cards. → `grammar.json`
-4. `src/finalize.py`: final cards → `cards.json` (each keeps its source
-   start keys; cut times from the recognizer's timestamps), read by
-   `build_deck.py`. Tags: `cleanup::merged / split / english / audio_fixed /
-   grammar`.
-
-Try any step on a few windows or cards first with `--sample N`; `--backend`
-picks the model (`src/llm.py`: `claude:`, `claude-batch:`, `openrouter:`,
-`gemini:`). Keys: `resources/api-key.txt` (Claude), `OPENROUTER_API_KEY` /
-`GEMINI_API_KEY` or `~/openrouter-key.txt` / `~/gemini-key.txt`.
-
-`review.py` is deprecated for new videos: it is to be folded into
-`cleanup.py`, so a new video set gets one model pass (see the TODO there).
-
-Data: `resources/` holds static inputs (HSK lists, CC-CEDICT, `videos.txt`);
-`videos/<source>/<id>/` holds each video's results.
-
-## Peppa Pig
-
-    .venv/bin/python run.py --source peppa
-
-Builds `out/decks/peppa_pig.apkg` (decks `Peppa Pig::Listening::HSK2 / HSK3-4 /
-HSK5+` and `Peppa Pig::Reading::HSK4 / HSK5+`) from the videos in
-`resources/peppa.txt`. These videos carry typed caption tracks, so there is no
-OCR: `src/captions.py` downloads the tracks and the audio only, and lines
-up hanzi (`zh-Hans`), pinyin (`zh-SG`) and English (`en-GB`) by time; some
-videos hold all three in one track. Differences from Mandarin Corner:
-
-- Character names are listed in `resources/peppa_names.tsv` (name, gloss), as
-  most aren't in CC-CEDICT. Add new ones there. Sentences with names stay in
-  Listening.
-- The card pinyin is the subtitler's pinyin line when it fits the hanzi
-  (`classify.py --caption-pinyin`); the library's only when it's missing.
-- The review (`review.py --captions`) checks for typos, translates lines that
-  have no English (tagged `review::translated`) and corrects the pinyin.
-  Reports: `out/reports/peppa_report.tsv`, `out/reports/peppa_review_report.md`.
+Core shared libraries: [src/paths.py](src/paths.py), [src/pinyin.py](src/pinyin.py), [src/dictionary.py](src/dictionary.py), [src/cards.py](src/cards.py), [src/llm.py](src/llm.py).
 
 ## Adding a format
 
-1. Find videos in no known format: `state` = `no_format` in `out/reports/report.tsv`;
-   `videos/mc/<id>/sample.jpg` shows the layout.
-2. Subclass `formats.base.Format` in `src/formats/<name>.py`, add it to
-   `FORMATS`.
-3. Add detection fixtures (`tests/data/detect/<name>/<id>/*.jpg`) and a clip with
-   expected output; check other layouts are still rejected.
-4. Delete those videos' `status.json` and re-run.
+1. Find `no_format` videos in `out/reports/report.tsv` and inspect `videos/mc/<id>/sample.jpg`.
+2. Subclass `formats.base.Format` in `src/formats/<name>.py` and register it in `FORMATS` ([src/formats/__init__.py](src/formats/__init__.py)).
+3. Add detection fixtures under `tests/data/detect/<name>/<id>/*.jpg` and a golden clip under `tests/data/clips/`.
+4. Delete those videos' `status.json` and re-run `run.py`.
 
 ## Tests
 
     .venv/bin/python -m pytest -n 4 tests
 
-- `test_cases.py`: short portions of real videos around every past problem
-  (`tests/data/cases.json`); one known failure is marked.
-- `test_golden.py`: exact extraction of six 90 s clips; after an intended
-  change, run `tests/update_golden.py` and review the diff.
-- `test_detection.py`: format selection on saved frames, including layouts
-  that must be rejected.
+- `test_cleanup_guards.py`: offline unit tests for pinyin, dictionary, piece mapping, cleanup validation, audio_check guards, finalize, and deck rendering.
+- `test_captions.py`, `test_merge_seams.py`: VTT parsing/alignment and OCR seam merging.
+- `test_cases.py`: real video regression clips (`tests/data/cases.json`; one known OCR failure marked xfail).
+- `test_golden.py`: exact extraction on six 90 s clips (update via `tests/update_golden.py`).
+- `test_detection.py`: format selection on saved frames.

@@ -23,10 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from extract_cues import extract  # noqa: E402
 from formats import select_format, spread_order  # noqa: E402
 from ocr import make_ocr  # noqa: E402
-from paths import video_dir
+from paths import YTDLP, video_dir, write_json
 
-ROOT = Path(__file__).resolve().parent.parent
-YTDLP = Path.home() / "yt-dlp" / "yt-dlp.sh"
 VIDEO_FMT = "bv*[height<=720]"
 N_SAMPLES = 24
 
@@ -91,7 +89,7 @@ def process(vid, threads):
              "mkv", "-o", str(video), f"https://www.youtube.com/watch?v={vid}"],
             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
         cues = extract(video, fmt, ocr)
-        (vdir / "cues.json").write_text(json.dumps(cues, ensure_ascii=False, indent=1))
+        write_json(vdir / "cues.json", cues, ensure_ascii=False, indent=1)
         subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-vn", "-c:a", "copy",
                         str(vdir / "audio.mka"), "-y"], check=True)
         video.unlink()
@@ -101,7 +99,7 @@ def process(vid, threads):
         status.update(state="error", error=f"{type(e).__name__}: {e}"[:500])
     finally:
         status["seconds"] = round(time.time() - t0)
-        status_path.write_text(json.dumps(status, indent=1))
+        write_json(status_path, status, indent=1)
         print(json.dumps(status), flush=True)
 
 

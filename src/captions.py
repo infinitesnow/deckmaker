@@ -22,21 +22,17 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from paths import video_dir
+from paths import CJK_RE, RESOURCES, YTDLP, video_dir, write_json
+from pinyin import BREVE_TO_CARON
 
-ROOT = Path(__file__).resolve().parent.parent
-YTDLP = Path.home() / "yt-dlp" / "yt-dlp.sh"
 LANGS = ["zh-Hans", "zh-CN", "zh", "zh-SG", "en-GB", "en"]
 HANZI_TRACKS = ["zh-Hans", "zh-CN", "zh"]
 PINYIN_TRACKS = ["zh-SG", "zh-CN", "zh"]
 ENGLISH_TRACKS = ["en-GB", "en", "zh", "zh-CN"]
-OFFSETS = ROOT / "resources" / "caption_offsets.tsv"  # id<TAB>seconds, for shifted uploads
+OFFSETS = RESOURCES / "caption_offsets.tsv"  # id<TAB>seconds, for shifted uploads
 MIN_OVERLAP = 0.5  # share of the hanzi cue's time another track's cue must cover
 
-CJK_RE = re.compile(r"[一-鿿]")
 TONE_RE = re.compile(r"[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]")
-# some tracks write the third tone with a breve (ă); pinyin uses a caron (ǎ)
-BREVE_TO_CARON = str.maketrans("ăĕĭŏŭĂĔĬŎŬ", "ǎěǐǒǔǍĚǏǑǓ")
 
 
 def line_kind(line):
@@ -161,7 +157,7 @@ def process(vid):
         if not cues:
             status["state"] = "no_format"
             return
-        (vdir / "cues.json").write_text(json.dumps(cues, ensure_ascii=False, indent=1))
+        write_json(vdir / "cues.json", cues, ensure_ascii=False, indent=1)
         status.update(state="done", tracks=sorted(tracks), cues=len(cues),
                       cues_per_min=round(len(cues) / duration * 60, 1),
                       no_pinyin=sum(not c["pinyin_ocr"] for c in cues),
@@ -170,7 +166,7 @@ def process(vid):
         status.update(state="error", error=f"{type(e).__name__}: {e}"[:500])
     finally:
         status["seconds"] = round(time.time() - t0)
-        status_path.write_text(json.dumps(status, indent=1))
+        write_json(status_path, status, indent=1)
         print(json.dumps(status), flush=True)
 
 

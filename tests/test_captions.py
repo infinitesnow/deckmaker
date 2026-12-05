@@ -1,11 +1,10 @@
-"""Cues from typed caption tracks (captions.py) and how classify.py treats
-their pinyin. Cases come from the Peppa Pig playlist."""
+"""Cues from typed caption tracks (captions.py) and how classify.py handles them."""
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from captions import merge, parse_vtt  # noqa: E402
-from classify import apply_review, pinyin_fix  # noqa: E402
+from classify import Classifier  # noqa: E402
 
 
 def vtt(tmp_path, name, body):
@@ -42,33 +41,11 @@ def test_vocabulary_note_and_breves(tmp_path):
     assert c["pinyin"] == "nǐ hǎo"
 
 
-def verdict(**kw):
-    return {"text": "ok", "fixed_hanzi": "", "audio": "match", "fixed_pinyin": "",
-            "reason": "", "english": ""} | kw
-
-
-def test_caption_pinyin_typo_fixed():
-    c = {"hanzi": "女生组成一个队，", "pinyin_ocr": "nǔshēng zǔchéng yí gè duì,",
-         "review": verdict(fixed_pinyin="nǚshēng zǔchéng yí gè duì，")}
-    assert pinyin_fix(c, "nǔshēng zǔchéng yí gè duì，", from_caption=True) == "nǚshēng zǔchéng yí gè duì，"
-
-
-def test_caption_pinyin_rewrite_rejected():
-    c = {"hanzi": "全都在这儿了。", "pinyin_ocr": "quán dōu zài zhèr le.",
-         "review": verdict(fixed_pinyin="quándōu zài zhèlǐ le。")}  # doesn't read 这儿
-    assert pinyin_fix(c, "quán dōu zài zhèr le。", from_caption=True) is None
-
-
-def test_missing_english_translated():
-    out = apply_review({"hanzi": "好吧", "english": ""}, verdict(english="All right."))
-    assert out["english"] == "All right." and out["english_translated"]
-    out = apply_review({"hanzi": "好吧", "english": "OK then."}, verdict(english="All right."))
-    assert out["english"] == "OK then."
-
-
-def test_audio_mismatch_overruled_by_transcript():
-    c = {"hanzi": "佩奇穿上了她的靴子。", "english": "x"}
-    out = apply_review(c, verdict(audio="mismatch"), "佩奇穿上了他的靴子。")
-    assert out["review"]["audio"] == "match (overruled)"
-    out = apply_review(c, verdict(audio="mismatch"), "我们去游泳了。")
-    assert out["review"]["audio"] == "mismatch"
+def test_caption_pinyin_used_when_consistent():
+    cl = Classifier(caption_pinyin=True)
+    c = cl.classify_cue({"start": 0.0, "end": 2.0, "hanzi": "我是学生。",
+                         "pinyin_ocr": "wǒ shì xuésheng.", "english": "I am a student."})
+    assert not c["skip"] and c["pinyin"] == "wǒ shì xuésheng。"
+    # Short ms stub cue is skipped
+    short = cl.classify_cue({"start": 0.0, "end": 0.05, "hanzi": "我是学生。", "pinyin_ocr": ""})
+    assert short["skip"] == "cue too short for a clip"

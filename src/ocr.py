@@ -1,7 +1,5 @@
 """OCR engine and format-independent handling of its output boxes."""
-import re
-
-CJK_RE = re.compile(r"[一-鿿]")
+from paths import CJK_RE
 
 
 def make_ocr(threads=8):
