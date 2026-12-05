@@ -32,10 +32,11 @@ def make_recognizer(threads=4):
         num_threads=threads, language="zh", use_itn=True)
 
 
-def load_audio(path):
-    """Whole track as 16 kHz mono float32."""
+def load_audio(path, start=None, end=None):
+    """The track (or start..end seconds of it) as 16 kHz mono float32."""
+    seek = ["-ss", f"{start:.3f}", "-to", f"{end:.3f}"] if start is not None else []
     pcm = subprocess.run(
-        ["ffmpeg", "-v", "error", "-i", str(path), "-vn", "-ac", "1", "-ar", str(RATE),
+        ["ffmpeg", "-v", "error", *seek, "-i", str(path), "-vn", "-ac", "1", "-ar", str(RATE),
          "-f", "f32le", "-"], check=True, capture_output=True).stdout
     return np.frombuffer(pcm, np.float32)
 

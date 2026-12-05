@@ -62,7 +62,7 @@ class Cutter:
         self.vdir = vdir
         self.path = pass_path(vdir, "split_times.json")
         self.cache = json.loads(self.path.read_text()) if self.path.exists() else {}
-        self.rec = self.audio = None
+        self.rec = None
 
     def time(self, cue, offset):
         """-> (seconds, estimated?) for a cut after `offset` significant chars."""
@@ -83,11 +83,11 @@ class Cutter:
             from build_deck import PAD_BEFORE
             if self.rec is None:
                 self.rec = asr.make_recognizer(2)
-                self.audio = asr.load_audio(self.vdir / "audio.mka")
             t0 = max(0, cue["start"] - PAD_BEFORE)
-            a, b = int(t0 * asr.RATE), int((cue["end"] + 0.35) * asr.RATE)
+            # only the card's stretch: decoding a whole 40-minute track per video was the slow part
+            clip = asr.load_audio(self.vdir / "audio.mka", t0, cue["end"] + 0.35)
             s = self.rec.create_stream()
-            s.accept_waveform(asr.RATE, self.audio[a:b])
+            s.accept_waveform(asr.RATE, clip)
             self.rec.decode_stream(s)
             toks, times = s.result.tokens, s.result.timestamps
         except Exception:  # noqa: BLE001 - no model or audio: estimate
@@ -307,19 +307,29 @@ def finalizer_for(vdir):
     return _FINALIZERS[d]
 
 
+def finalize_video(vdir):
+    """Write videos/<id>/cards.json; -> its summary line."""
+    cards = finalizer_for(vdir).video(vdir)
+    (vdir / "cards.json").write_text(json.dumps(cards, ensure_ascii=False, indent=1))
+    cnt = lambda f: sum(1 for c in cards if f(c))
+    return (f"{vdir.name}: {len(cards)} cards, {cnt(lambda c: c['merged'])} merged, "
+            f"{cnt(lambda c: c['split'])} split, {cnt(lambda c: c['flags'])} flagged, "
+            f"{cnt(lambda c: c.get('fail'))} fail, {cnt(lambda c: c['needs_grammar'])} need grammar")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("video_dirs", type=Path, nargs="+")
+    ap.add_argument("--jobs", type=int, default=6, help="videos at once (about 1 GB of memory each)")
     args = ap.parse_args()
-    for vdir in args.video_dirs:
-        fin = finalizer_for(vdir)
-        cards = fin.video(vdir)
-        (vdir / "cards.json").write_text(json.dumps(cards, ensure_ascii=False, indent=1))
-        n = len(cards)
-        cnt = lambda f: sum(1 for c in cards if f(c))
-        print(f"{vdir.name}: {n} cards, {cnt(lambda c: c['merged'])} merged, "
-              f"{cnt(lambda c: c['split'])} split, {cnt(lambda c: c['flags'])} flagged, "
-              f"{cnt(lambda c: c['needs_grammar'])} need grammar", flush=True)
+    if args.jobs <= 1 or len(args.video_dirs) == 1:
+        for vdir in args.video_dirs:
+            print(finalize_video(vdir), flush=True)
+        return
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(args.jobs) as pool:  # each process loads its own dictionaries
+        for line in pool.map(finalize_video, args.video_dirs):
+            print(line, flush=True)
 
 
 if __name__ == "__main__":

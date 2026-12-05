@@ -323,6 +323,8 @@ def main():
     ap.add_argument("--no-reask", action="store_true", help="don't re-ask windows whose picks fail the checks")
     ap.add_argument("--reask-backend", help="backend for re-asks (default: --backend)")
     ap.add_argument("--out", type=Path, help="with --sample: write results here, not to the videos")
+    ap.add_argument("--keys", type=Path, help='JSON {video: [source start keys]}: only those windows '
+                    '(a test: sent directly, not batched)')
     args = ap.parse_args()
 
     videos = {v.name: Video(v) for v in args.video_dirs}
@@ -338,12 +340,16 @@ def main():
     # every window, not just pending ones: a resumed batch may hold results
     # for windows sent by an earlier run
     wins = {f"{name}|{key(w[0])}": w for name, v in videos.items() for w in v.windows}
+    if args.keys:
+        only = json.loads(args.keys.read_text())
+        wins = {rid: w for rid, w in wins.items()
+                if {key(c) for c in w} <= set(only.get(rid.split("|")[0], ()))}
     # an older answer whose picks fail the checks is re-asked, not resent
     early = {} if args.redo or args.no_reask else {r.id: r for r in reask_requests(videos, wins, args, {})}
     for name, v in videos.items():
         for w in v.pending(args.redo):
             rid = f"{name}|{key(w[0])}"
-            if rid not in early:
+            if rid in wins and rid not in early:
                 reqs.append(llm.Request(rid, v.system, prompt(v, w, v.dic), SCHEMA))
     n_windows = sum(len(v.windows) for v in videos.values())
     print(f"{len(reqs)} of {n_windows} windows to send", file=sys.stderr)
@@ -397,7 +403,7 @@ def main():
 
     provider = args.backend.split(":")[0]
     backend = args.backend
-    if args.sample and provider == "claude-batch":
+    if (args.sample or args.keys) and provider == "claude-batch":
         backend = "claude:" + args.backend.split(":", 1)[1]  # a sample runs synchronously
     usage = llm.run(reqs, backend, save, effort=args.effort, jobs=args.jobs, verbose=bool(args.sample),
                     state=state_path("cleanup_batch.json"))
@@ -443,7 +449,7 @@ def reask(videos, wins, save, attempt, args, sample_out):
         return
     attempt[0] = 2
     backend = args.reask_backend or args.backend
-    if args.sample and backend.startswith("claude-batch:"):
+    if (args.sample or args.keys) and backend.startswith("claude-batch:"):
         backend = "claude:" + backend.split(":", 1)[1]
     llm.run(reqs, backend, save, effort=args.effort, jobs=args.jobs, verbose=bool(args.sample),
             state=state_path("cleanup_reask.json"))
