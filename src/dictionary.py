@@ -47,7 +47,7 @@ def load_hsk():
     return info
 
 
-_CEDICT_XREF = re.compile(r"[^\s\[|(,;]+?\|([^\s\[|]+)\[[^\]]+\]")
+_CEDICT_XREF = re.compile(r"[^\s\[|(,;:]+?\|([^\s\[|]+)\[[^\]]+\]")
 _CEDICT_PY = re.compile(r"\s*\[[A-Za-z0-9:, ]+\]")
 _VARIANT_REF = re.compile(r"^(?:erhua variant of|see) (?:[^|\[\s]+\|)?([^\[\s]+)")
 
@@ -67,9 +67,8 @@ def load_cedict():
         if not m:
             continue
         simp, pron, gloss = m.groups()
-        raw = [g for g in gloss.split("/") if g and not g.startswith("variant of")]
-        non_cl = [g for g in raw if not g.startswith("CL:")]
-        glosses = non_cl or raw
+        # Keep exact gloss positions (including CL:) so saved 1-based picks never shift.
+        glosses = [g for g in gloss.split("/") if g and not g.startswith("variant of")]
         if glosses:
             entries.setdefault(simp, []).append((pron, glosses, pron[:1].isupper()))
 
@@ -80,14 +79,17 @@ def load_cedict():
         base = next((x for x in cands if not x[2]), cands[0])
         out = []
         for g in base[1]:
+            if g.startswith("CL:"):
+                continue
             vm = _VARIANT_REF.match(g) if depth else None
             if vm and vm.group(1) in entries and vm.group(1) != word:
                 out.extend(follow(vm.group(1), depth - 1))
             else:
                 out.append(_clean_gloss(g))
-        return out
+        return [x for x in dict.fromkeys(out) if x]
 
-    # Resolve "erhua variant of X" / "see X" to real glosses and strip raw [pinyin]/trad|simp markup.
+    # Clean each gloss 1-to-1 in place (preserving every gloss's index):
+    # strip raw [pinyin]/trad|simp markup and resolve "erhua variant of"/"see" refs.
     resolved = {}
     for simp, cands in entries.items():
         out = []
@@ -96,14 +98,12 @@ def load_cedict():
             for g in glosses:
                 vm = _VARIANT_REF.match(g)
                 if vm and vm.group(1) in entries and vm.group(1) != simp:
-                    cleaned.extend(follow(vm.group(1)))
+                    repl = "; ".join(follow(vm.group(1))[:2])
+                    cleaned.append(repl or _clean_gloss(g))
                 else:
                     cleaned.append(_clean_gloss(g))
-            cleaned = [x for x in dict.fromkeys(cleaned) if x]
-            if cleaned:
-                out.append((pron, cleaned, proper))
-        if out:
-            resolved[simp] = out
+            out.append((pron, cleaned, proper))
+        resolved[simp] = out
     return resolved
 
 
@@ -240,7 +240,10 @@ class Dictionary:
             return f'{word}: (not in the dictionary; entry "")'
         parts = []
         for i, (pron, glosses) in enumerate(cands):
-            gl = " | ".join(f"{j} {g[:MAX_GLOSS_LEN]}" for j, g in enumerate(glosses, 1))
+            shown = [(j, g) for j, g in enumerate(glosses, 1) if not g.startswith("CL:")]
+            if not shown:
+                shown = list(enumerate(glosses, 1))
+            gl = " | ".join(f"{j} {g[:MAX_GLOSS_LEN]}" for j, g in shown)
             parts.append(f"{LETTERS[i]}) {pron}: {gl}")
         return f"{word}: " + "  ".join(parts)
 

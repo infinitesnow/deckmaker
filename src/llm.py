@@ -160,9 +160,13 @@ def run_claude_batch(reqs, model, save, effort, usage, state):
         print(f"submitted batch {batches[-1]['id']}: {len(breqs)} requests", flush=True)
 
     failed = 0
-    while batches:
+    idx = 0
+    while idx < len(batches):
         try:
-            failed += _collect_one(cl, batches, save, usage, state)
+            f, kept = _collect_one(cl, batches, idx, save, usage, state)
+            failed += f
+            if kept:
+                idx += 1
         except net_errors as e:
             print(f"  network error ({type(e).__name__}: {e}); retrying in 60 s", flush=True)
             time.sleep(60)
@@ -170,18 +174,22 @@ def run_claude_batch(reqs, model, save, effort, usage, state):
         print(f"{failed} requests failed: re-run to retry them", flush=True)
 
 
-def _collect_one(cl, batches, save, usage, state):
-    """Wait for the first batch, save its results, then drop it from state."""
+def _collect_one(cl, batches, idx, save, usage, state):
+    """Wait for batches[idx], save its results, and drop claimed ids from state.
+    If `save(got)` returns unclaimed request ids (e.g. a subset run encountering
+    a pending full-deck batch), those ids stay in state for a later run."""
     failed = 0
-    b = cl.messages.batches.retrieve(batches[0]["id"])
+    b = cl.messages.batches.retrieve(batches[idx]["id"])
     if b.processing_status != "ended":
         c = b.request_counts
         print(f"  {b.id}: {c.succeeded} done, {c.processing} processing "
-              f"({len(batches)} batches left)", flush=True)
+              f"({len(batches) - idx} batches left)", flush=True)
         time.sleep(60)
-        return 0
-    ids, got = batches[0]["ids"], {}
+        return 0, False
+    ids, got = batches[idx]["ids"], {}
     for r in cl.messages.batches.results(b.id):
+        if r.custom_id not in ids:
+            continue
         msg = r.result.message if r.result.type == "succeeded" else None
         if msg is not None:
             _claude_usage(usage, msg)
@@ -190,14 +198,19 @@ def _collect_one(cl, batches, save, usage, state):
             failed += 1
         else:
             got[ids[r.custom_id]] = v
-    save(got)
-    batches.pop(0)
+    unclaimed = set(save(got) or ())
+    if unclaimed:
+        batches[idx]["ids"] = {cid: rid for cid, rid in ids.items() if rid in unclaimed}
+        write_json(state, batches)
+        print(f"  {b.id}: {len(got) - len(unclaimed)} saved, {len(unclaimed)} kept in {state.name}", flush=True)
+        return failed, True
+    batches.pop(idx)
     if batches:
         write_json(state, batches)
     else:
         state.unlink()
     print(f"  {b.id}: {len(got)} results received", flush=True)
-    return failed
+    return failed, False
 
 
 # ---------------------------------------------------------------- Gemini

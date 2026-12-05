@@ -176,10 +176,10 @@ def main():
     attempt = [1]
 
     def save(results):
-        touched = set()
+        touched, unclaimed = set(), []
         for rid, res in results.items():
             if rid not in wins:
-                print(f"  skipped result for {rid}: no such window in this run", flush=True)
+                unclaimed.append(rid)
                 continue
             name, w = wins[rid]
             *_, path, saved = state[name]
@@ -191,6 +191,7 @@ def main():
         for name in touched:
             *_, path, saved = state[name]
             write_json(path, saved, ensure_ascii=False, indent=1, sort_keys=True)
+        return unclaimed
 
     backend = llm.sync_backend(args.backend) if (args.sample or args.keys) else args.backend
     llm.run(reqs, backend, save, effort=args.effort, jobs=args.jobs,

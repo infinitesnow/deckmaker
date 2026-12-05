@@ -99,16 +99,17 @@ def main():
         return
 
     def save(results):
-        by_video = {}
+        by_video, unclaimed = {}, []
         for rid, v in results.items():
             if rid not in info:
-                print(f"  skipped grammar result for {rid}: not in this run", flush=True)
+                unclaimed.append(rid)
                 continue
             vdir, c = info[rid]
             by_video.setdefault(vdir, {})[c["id"]] = {"hanzi": c["hanzi"], "note": v["note"].strip()}
         for vdir, vs in by_video.items():
             path = pass_path(vdir, "grammar.json")
             write_json(path, load_json(path) | vs, ensure_ascii=False, indent=1, sort_keys=True)
+        return unclaimed
 
     backend = llm.sync_backend(args.backend) if (args.sample or args.keys) else args.backend
     llm.run(reqs, backend, save, effort=args.effort, jobs=args.jobs,

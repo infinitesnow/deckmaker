@@ -88,13 +88,10 @@ def state_path(name):
 
 
 def batch_state_path(prefix, video_dirs):
-    """State filename scoped to the exact set of videos (so a subset run never
-    collects and discards a pending full-deck batch)."""
-    import hashlib
-    vids = sorted(Path(v).name for v in video_dirs)
+    """State filename scoped by deck ('mc', 'peppa', or 'mc_peppa').
+    Unclaimed results from subset runs stay in the state file (see llm.py)."""
     decks = "_".join(sorted({deck_of(v) for v in video_dirs}))
-    h = hashlib.sha1(",".join(vids).encode()).hexdigest()[:8]
-    return state_path(f"{prefix}_{decks}_{h}.json")
+    return state_path(f"{prefix}_{decks}.json")
 
 
 def cue_key(cue):

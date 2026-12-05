@@ -92,10 +92,10 @@ def recheck(args, video_dirs, only=None):
     attempt = [1]
 
     def save_text(results):
-        by_video = {}
+        by_video, unclaimed = {}, []
         for rid, ans in results.items():
             if rid not in todo:
-                print(f"  skipped recheck result for {rid}: not in this run", flush=True)
+                unclaimed.append(rid)
                 continue
             vdir, c, w, _, dic, _, _ = todo[rid]
             cards_out = ans.get("cards") or []
@@ -115,6 +115,7 @@ def recheck(args, video_dirs, only=None):
                 if cid in done:
                     done[cid]["text"] = t
             write_json(path, done, ensure_ascii=False, indent=1, sort_keys=True)
+        return unclaimed
 
     backend = llm.sync_backend(args.text_backend) if (args.sample or args.keys) else args.text_backend
     reqs = [llm.Request(rid, sys_p, first, TEXT_SCHEMA)

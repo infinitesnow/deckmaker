@@ -100,11 +100,14 @@ def test_dictionary_entries_blank_and_name(dic):
     # NAME works even on a CC-CEDICT word (油管 -> YouTube)
     brand = dic.word("油管", "NAME", [])
     assert brand["is_name"] and brand["level"] == 0 and brand["gloss"] == "(name)"
-    # Erhua cross-references resolve to English glosses and raw [pinyin]/CL: markup is stripped
+    # Erhua/see refs resolve in-place (preserving gloss count & numbering); CL: hidden in describe()
     kd = dic.candidates("快点儿")[0][1]
     assert kd and not any("erhua variant" in g for g in kd)
-    apple = dic.candidates("苹果")[0][1]
-    assert apple and not any(g.startswith("CL:") or "[" in g for g in apple)
+    assert "CL:" not in dic.describe("苹果") and "[" not in dic.describe("苹果")
+    # 带: CL: stays at index 9 so gloss 11 stays 'to carry' / 12 stays 'to take along'
+    dai_gl = dic.candidates("带")[0][1]
+    assert dai_gl[8].startswith("CL:") and "take along" in dai_gl[11]
+    assert "9 " not in dic.describe("带") and "12 to take along" in dic.describe("带")
 
 
 def test_filter_cue_names_and_erhua(dic):
@@ -226,3 +229,39 @@ def test_mark_names_does_not_nest_spans():
     card = {"hanzi": "小猪佩奇和佩奇",
             "words": [{"word": "小猪佩奇", "is_name": True}, {"word": "佩奇", "is_name": True}]}
     assert BD.mark_names(card) == "<span class='name'>小猪佩奇</span>和<span class='name'>佩奇</span>"
+
+
+def test_claude_batch_keeps_unclaimed_results(tmp_path):
+    import json
+    from types import SimpleNamespace
+    import llm
+
+    state = tmp_path / "batch.json"
+    batches = [{"id": "b1", "ids": {"r0": "vidA|1.00", "r1": "vidB|2.00"}}]
+    msg = lambda d: SimpleNamespace(stop_reason="end_turn",
+                                    content=[SimpleNamespace(type="text", text=json.dumps(d))],
+                                    usage=SimpleNamespace(input_tokens=1, output_tokens=1,
+                                                          cache_read_input_tokens=0,
+                                                          cache_creation_input_tokens=0))
+    rows = [SimpleNamespace(custom_id="r0", result=SimpleNamespace(type="succeeded", message=msg({"ok": 1}))),
+            SimpleNamespace(custom_id="r1", result=SimpleNamespace(type="succeeded", message=msg({"ok": 2})))]
+    cl = SimpleNamespace(messages=SimpleNamespace(batches=SimpleNamespace(
+        retrieve=lambda bid: SimpleNamespace(id=bid, processing_status="ended"),
+        results=lambda bid: rows,
+    )))
+    saved = {}
+
+    def save_subset(got):
+        unclaimed = []
+        for k, v in got.items():
+            if k.startswith("vidA|"):
+                saved[k] = v
+            else:
+                unclaimed.append(k)
+        return unclaimed
+
+    failed, kept = llm._collect_one(cl, batches, 0, save_subset, llm.Usage(), state)
+    assert failed == 0 and kept is True and saved == {"vidA|1.00": {"ok": 1}}
+    # vidB's unclaimed result stays in the state file for a later run
+    remaining = json.loads(state.read_text())
+    assert remaining == [{"id": "b1", "ids": {"r1": "vidB|2.00"}}]
