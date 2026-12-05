@@ -17,6 +17,7 @@ from pathlib import Path
 import llm
 from classify import load_names
 from finalize import Finalizer
+from paths import pass_path, state_path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_BACKEND = "claude-batch:claude-opus-5-5"
@@ -62,7 +63,7 @@ def main():
     fin = Finalizer(load_names(args.names) if args.names else None)
     reqs, info = [], {}
     for vdir in args.video_dirs:
-        path = vdir / "grammar.json"
+        path = pass_path(vdir, "grammar.json")
         done = json.loads(path.read_text()) if path.exists() else {}
         cards = fin.video(vdir)
         for i, c in enumerate(cards):
@@ -85,12 +86,12 @@ def main():
             vdir, c = info[rid]
             by_video.setdefault(vdir, {})[c["id"]] = {"hanzi": c["hanzi"], "note": v["note"].strip()}
         for vdir, vs in by_video.items():
-            path = vdir / "grammar.json"
+            path = pass_path(vdir, "grammar.json")
             old = json.loads(path.read_text()) if path.exists() else {}
             llm.write_json(path, old | vs, ensure_ascii=False, indent=1, sort_keys=True)
 
     llm.run(reqs, backend, save, effort=args.effort, jobs=args.jobs, verbose=bool(args.sample),
-            state=ROOT / "out" / "grammar_batch.json")
+            state=state_path("grammar_batch.json"))
 
 
 if __name__ == "__main__":

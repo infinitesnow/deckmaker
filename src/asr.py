@@ -18,6 +18,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_deck import PAD_AFTER, PAD_BEFORE  # noqa: E402
+from paths import pass_path  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL = ROOT / "resources" / "models" / "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17"
@@ -44,7 +45,7 @@ def key(cue):
 
 
 def transcribe_video(vdir, rec, batch=32):
-    out_path = vdir / "asr.json"
+    out_path = pass_path(vdir, "asr.json")
     if out_path.exists():
         return json.loads(out_path.read_text())
     cues = [c for c in json.loads((vdir / "classified.json").read_text()) if not c["skip"]]

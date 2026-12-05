@@ -38,6 +38,7 @@ from cards import (CJK_RE, Dictionary, cjk, generated_pinyin, piece_text, readin
 from classify import UNKNOWN, Classifier, fullwidth, load_names, only_homophone_swaps
 from qa import pinyin_agreement, pinyin_fits
 from review import coverage
+from paths import pass_path
 
 ROOT = Path(__file__).resolve().parent.parent
 COVERAGE_MIN = 0.5     # below this share of the card in the transcript: 'heard' flag
@@ -61,7 +62,7 @@ class Cutter:
 
     def __init__(self, vdir):
         self.vdir = vdir
-        self.path = vdir / "split_times.json"
+        self.path = pass_path(vdir, "split_times.json")
         self.cache = json.loads(self.path.read_text()) if self.path.exists() else {}
         self.rec = self.audio = None
 
@@ -130,7 +131,7 @@ class Finalizer:
     def video(self, vdir):
         src = [c for c in json.loads((vdir / "classified.json").read_text()) if not c["skip"]]
         by_key = {key(c): c for c in src}
-        load = lambda n: json.loads((vdir / n).read_text()) if (vdir / n).exists() else {}
+        load = lambda n: json.loads(pass_path(vdir, n).read_text()) if pass_path(vdir, n).exists() else {}
         clean, audio, grammar, asr = (load("cleanup.json"), load("audio_check.json"),
                                       load("grammar.json"), load("asr.json"))
         cutter = Cutter(vdir)

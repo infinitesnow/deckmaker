@@ -26,8 +26,7 @@ from pypinyin import pinyin as py, Style
 from qa import letters_similarity, pinyin_agreement, pinyin_fits
 from review import coverage
 
-ROOT = Path(__file__).resolve().parent.parent
-RESOURCES = ROOT / "resources"
+from paths import RESOURCES, ROOT, pass_path
 CJK_RE = re.compile(r"[一-鿿]")
 # conversational interjections/fillers: never gate a sentence's level
 # (呃欸呐耶嘘啾汪: seen in Peppa, in no HSK list, so they pushed cards to 5+)
@@ -334,9 +333,9 @@ def main():
     cl = Classifier(load_names(args.names) if args.names else None, args.caption_pinyin)
     for vdir in args.video_dirs:
         cues = json.loads((vdir / "cues.json").read_text())
-        review_path = vdir / "review.json"  # written by review.py
+        review_path = pass_path(vdir, "review.json")  # written by review.py
         review = json.loads(review_path.read_text()) if review_path.exists() else {}
-        asr = json.loads((vdir / "asr.json").read_text()) if (vdir / "asr.json").exists() else {}
+        asr = json.loads(pass_path(vdir, "asr.json").read_text()) if pass_path(vdir, "asr.json").exists() else {}
         enriched = [cl.classify_cue(apply_review(c, review.get(f"{c['start']:.2f}"),
                                                  asr.get(f"{c['start']:.2f}")))
                     for c in cues]

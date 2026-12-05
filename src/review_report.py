@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarise the review overlay into out/review_report.md:
+"""Summarise the review overlay into out/reports/review_report.md:
   verified   the reviewer found the text correct
   fixed      OCR errors corrected in review (before -> after, reason)
   dropped    sentences the reviewer could not trust
@@ -13,6 +13,7 @@ usage: review_report.py VIDEO_DIR... [--out PATH]
 import argparse
 import json
 from pathlib import Path
+from paths import REPORTS
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -72,6 +73,6 @@ def main(dirs, path):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("video_dirs", nargs="+")
-    ap.add_argument("--out", type=Path, default=ROOT / "out" / "review_report.md")
+    ap.add_argument("--out", type=Path, default=REPORTS / "review_report.md")
     args = ap.parse_args()
     main(args.video_dirs, args.out)

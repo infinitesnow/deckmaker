@@ -33,6 +33,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import genanki
+from paths import DECKS
 
 ROOT = Path(__file__).resolve().parent.parent
 PAD_BEFORE = 0.20
@@ -148,7 +149,7 @@ def breakdown_table(cue):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("video_dirs", type=Path, nargs="+")
-    ap.add_argument("--out", type=Path, default=ROOT / "out" / "mandarin_corner.apkg")
+    ap.add_argument("--out", type=Path, default=DECKS / "mandarin_corner.apkg")
     ap.add_argument("--jobs", type=int, default=8, help="clips cut at once")
     ap.add_argument("--deck", default="Mandarin Corner", help="parent deck name")
     ap.add_argument("--single-level", action="store_true", help="no HSK level subdecks")

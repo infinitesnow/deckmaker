@@ -26,6 +26,7 @@ import llm
 from build_deck import slice_audio
 from finalize import Finalizer
 from classify import load_names
+from paths import pass_path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_BACKEND = "gemini:gemini-3.8-flash"
@@ -88,7 +89,7 @@ def main():
     fin = Finalizer(load_names(args.names) if args.names else None)
     reqs, info = [], {}
     for vdir in args.video_dirs:
-        path = vdir / "audio_check.json"
+        path = pass_path(vdir, "audio_check.json")
         done = json.loads(path.read_text()) if path.exists() else {}
         cards = fin.video(vdir)
         for i, c in enumerate(cards):
@@ -122,7 +123,7 @@ def main():
             v["flags"] = c["flags"]
             by_video.setdefault(vdir, {})[c["id"]] = v
         for vdir, vs in by_video.items():
-            path = vdir / "audio_check.json"
+            path = pass_path(vdir, "audio_check.json")
             old = json.loads(path.read_text()) if path.exists() else {}
             llm.write_json(path, old | vs, ensure_ascii=False, indent=1, sort_keys=True)
 

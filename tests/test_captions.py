@@ -3,7 +3,7 @@ their pinyin. Cases come from the Peppa Pig playlist."""
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pipeline"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from captions import merge, parse_vtt  # noqa: E402
 from classify import apply_review, pinyin_fix  # noqa: E402
 

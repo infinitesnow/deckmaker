@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "pipeline"))
+sys.path.insert(0, str(ROOT / "src"))
 from extract_cues import extract  # noqa: E402
 from formats import BY_NAME  # noqa: E402
 from ocr import make_ocr  # noqa: E402

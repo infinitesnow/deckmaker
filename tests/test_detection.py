@@ -7,7 +7,7 @@ import cv2
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "pipeline"))
+sys.path.insert(0, str(ROOT / "src"))
 from formats import select_format, spread_order  # noqa: E402
 from ocr import make_ocr  # noqa: E402
 

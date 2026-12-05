@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from extract_cues import extract  # noqa: E402
 from formats import select_format, spread_order  # noqa: E402
 from ocr import make_ocr  # noqa: E402
+from paths import video_dir
 
 ROOT = Path(__file__).resolve().parent.parent
 YTDLP = Path.home() / "yt-dlp" / "yt-dlp.sh"
@@ -52,7 +53,7 @@ def grab_frame(url, t, tries=2):
 
 
 def process(vid, threads):
-    vdir = ROOT / "videos" / vid
+    vdir = video_dir(vid, "mc")
     vdir.mkdir(parents=True, exist_ok=True)
     status_path = vdir / "status.json"
     if status_path.exists() and json.loads(status_path.read_text())["state"] in ("done", "no_format"):

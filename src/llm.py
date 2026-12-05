@@ -4,7 +4,7 @@
 A job is a list of Request(id, system, user, schema). `run(job, backend, save)`
 sends the ones not done yet and calls save({id: parsed_json}) as results come
 in; callers keep results in their overlay files, so a re-run only sends what
-is missing. Claude batches are remembered in out/<state>.json, so an
+is missing. Claude batches are remembered in out/state/<name>.json, so an
 interrupted run picks up batches already submitted instead of paying twice.
 
 Backends ("<provider>:<model>"):
@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import requests
+from paths import state_path
 
 ROOT = Path(__file__).resolve().parent.parent
 BATCH_SIZE = 5000
@@ -283,7 +284,7 @@ def run(reqs, backend, save, *, effort="low", jobs=8, state=None, verbose=False)
         cl = _claude_client()
         run_parallel(reqs, lambda r: claude_call(cl, model, r, effort), save, usage, jobs, verbose)
     elif provider == "claude-batch":
-        run_claude_batch(reqs, model, save, effort, usage, state or ROOT / "out" / "batch_state.json")
+        run_claude_batch(reqs, model, save, effort, usage, state or state_path("batch_state.json"))
     elif provider == "openrouter":
         run_parallel(reqs, lambda r: openrouter_call(model, r, effort), save, usage, jobs, verbose)
     elif provider == "gemini":

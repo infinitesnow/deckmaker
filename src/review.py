@@ -26,7 +26,7 @@ mismatches out of the Listening decks and their audio off the Reading card.
 usage:
   review.py VIDEO_DIR... --sample N   review N random cards now, print verdicts
   review.py VIDEO_DIR...              review all pending cards (Message Batches;
-                                      resumable: the batch id is kept in out/)
+                                      resumable: the batch id is kept in out/state/)
 """
 import argparse
 import difflib
@@ -40,13 +40,14 @@ from pathlib import Path
 
 import anthropic
 from pypinyin import Style, lazy_pinyin
+from paths import STATE, pass_path, video_dir
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL = "claude-haiku-5-5"
 # "off" disables thinking (allowed on Haiku 5.5 at effort high or below)
 # low: same verdicts as medium on the test cards, fewer tokens; off invented errors
 EFFORT = os.environ.get("REVIEW_EFFORT", "low")  # off | low | medium | high
-BATCH_STATE = ROOT / "out" / "review_batch.json"  # submitted batches, for resuming
+BATCH_STATE = STATE / "review_batch.json"  # submitted batches, for resuming
 BATCH_SIZE = 10000
 CJK_RE = re.compile(r"[一-鿿]")
 # the subtitle font's third tone is OCR'd as a breve (ă); pinyin uses a caron (ǎ)
@@ -136,8 +137,8 @@ def client():
 def pending(vdir):
     """-> [(custom_id, prompt)] for cards of this video needing a review."""
     cues = json.loads((vdir / "classified.json").read_text())
-    asr = json.loads((vdir / "asr.json").read_text())
-    done = json.loads((vdir / "review.json").read_text()) if (vdir / "review.json").exists() else {}
+    asr = json.loads(pass_path(vdir, "asr.json").read_text())
+    done = json.loads(pass_path(vdir, "review.json").read_text()) if pass_path(vdir, "review.json").exists() else {}
     out = []
     for i, c in enumerate(cues):
         k = key(c)
@@ -182,7 +183,7 @@ def save(verdicts):
         vid, k = cid.split("|")
         by_video.setdefault(vid, {})[k] = v
     for vid, vs in by_video.items():
-        p = ROOT / "videos" / vid / "review.json"
+        p = pass_path(video_dir(vid), "review.json")
         old = json.loads(p.read_text()) if p.exists() else {}
         p.write_text(json.dumps(old | vs, ensure_ascii=False, indent=1, sort_keys=True))
 
@@ -261,7 +262,7 @@ def main():
     if args.captions:
         global SYSTEM, SCHEMA, LABELS, BATCH_STATE
         SYSTEM, SCHEMA, LABELS = SYSTEM_CAPTIONS, SCHEMA_CAPTIONS, LABELS_CAPTIONS
-        BATCH_STATE = ROOT / "out" / "review_batch_captions.json"
+        BATCH_STATE = STATE / "review_batch_captions.json"
     items = [it for v in args.video_dirs for it in pending(v)]
     print(f"{len(items)} cards to review", file=sys.stderr)
     if args.sample:

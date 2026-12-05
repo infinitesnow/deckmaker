@@ -22,6 +22,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from paths import video_dir
 
 ROOT = Path(__file__).resolve().parent.parent
 YTDLP = Path.home() / "yt-dlp" / "yt-dlp.sh"
@@ -143,7 +144,7 @@ def download(vid, vdir):
 
 
 def process(vid):
-    vdir = ROOT / "videos" / vid
+    vdir = video_dir(vid, "peppa")
     vdir.mkdir(parents=True, exist_ok=True)
     status_path = vdir / "status.json"
     if status_path.exists() and json.loads(status_path.read_text())["state"] in ("done", "no_format"):

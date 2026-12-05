@@ -45,6 +45,7 @@ import jieba
 import llm
 from cards import CJK_RE, Dictionary, cjk, map_pieces, piece_text, short_cuts, windows
 from classify import Classifier, load_names
+from paths import pass_path, state_path
 
 ROOT = Path(__file__).resolve().parent.parent
 PROMPT_VERSION = 2
@@ -112,9 +113,9 @@ class Video:
         self.dir = vdir
         self.cards = [c for c in json.loads((vdir / "classified.json").read_text()) if not c["skip"]]
         self.by_key = {key(c): c for c in self.cards}
-        asr = vdir / "asr.json"
+        asr = pass_path(vdir, "asr.json")
         self.asr = json.loads(asr.read_text()) if asr.exists() else {}
-        self.path = vdir / "cleanup.json"
+        self.path = pass_path(vdir, "cleanup.json")
         self.saved = json.loads(self.path.read_text()) if self.path.exists() else {}
         self.windows = windows(self.cards)
 
@@ -286,7 +287,7 @@ def main():
     if args.sample and provider == "claude-batch":
         backend = "claude:" + args.backend.split(":", 1)[1]  # a sample runs synchronously
     usage = llm.run(reqs, backend, save, effort=args.effort, jobs=args.jobs, verbose=bool(args.sample),
-                    state=ROOT / "out" / f"cleanup_batch{'_captions' if args.captions else ''}.json")
+                    state=state_path(f"cleanup_batch{'_captions' if args.captions else ''}.json"))
     if args.sample and usage.calls:
         print(f"per window: {usage.input / usage.calls:.0f} in, {usage.output / usage.calls:.0f} out"
               + (f", ${usage.cost / usage.calls:.5f}" if usage.cost else "")
