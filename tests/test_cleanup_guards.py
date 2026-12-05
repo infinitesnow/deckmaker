@@ -132,7 +132,7 @@ def test_pick_problems(dic):
     # a letter / gloss that doesn't exist, "" for a listed word, changed text
     assert "no entry F" in pick_problems(w, _answer("我要走。", [dict(ok[0], entry="F"), *ok[1:]]), dic)[0]
     assert "glosses 1-" in pick_problems(w, _answer("我要走。", [dict(ok[0], glosses=[40]), *ok[1:]]), dic)[0]
-    assert "pick an entry" in pick_problems(w, _answer("我要走。", [dict(ok[0], entry=""), *ok[1:]]), dic)[0]
+    assert "no entry chosen" in pick_problems(w, _answer("我要走。", [dict(ok[0], entry=""), *ok[1:]]), dic)[0]
     assert "unchanged" in pick_problems(w, _answer("我想走。", ok), dic)[0]
     # still invalid after the re-ask: the card is flagged, never silently fixed
     specs, _ = check_window(w, _answer("我要走。", [dict(ok[0], entry="F"), *ok[1:]]), dic,

@@ -254,8 +254,10 @@ def pick_problems(w, result, dic):
             last = LETTERS[len(cands) - 1]
             if not e:
                 listed = any(x["w"] == y["word"] for c in w for y in c["words"])
-                out.append(f"{x['w']}: is in the dictionary; pick an entry (A-{last})"
-                           + ("." if listed else ": its entries are listed below."))
+                out.append(f"{x['w']}: no entry chosen. Pick the entry (A-{last}) and gloss that fit here"
+                           + ("" if listed else " (its entries are listed below)")
+                           + "; if none fits, split it into smaller words, or keep \"\" if it"
+                           " isn't a word here (a sound, a made-up name).")
                 continue
             i = LETTERS.find(e[:1]) if len(e) == 1 else -1
             if not 0 <= i < len(cands):
@@ -384,7 +386,7 @@ def reask(videos, wins, dic, system, save, attempt, args, sample_out):
     reqs = []
     for rid, w in wins.items():
         name, wid = rid.split("|")
-        saved = sample_out.get(rid) if args.out else videos[name].saved.get(wid)
+        saved = (sample_out.get(rid) if args.out else None) or videos[name].saved.get(wid)
         if not saved or saved.get("attempt", 1) >= 2 or saved["keys"] != [key(c) for c in w]:
             continue
         problems = pick_problems(w, saved["raw"], dic)
@@ -392,6 +394,8 @@ def reask(videos, wins, dic, system, save, attempt, args, sample_out):
             reqs.append(llm.Request(rid, system, reask_prompt(prompt(videos[name], w, dic), w,
                                                               saved["raw"], problems, dic), SCHEMA))
     print(f"{len(reqs)} windows to ask again", file=sys.stderr)
+    if args.sample:
+        reqs = random.Random(args.seed).sample(reqs, min(args.sample, len(reqs)))
     if args.dry_run:
         for r in reqs[:args.sample or 2]:
             print(f"--- re-ask {r.id}\n{r.user}")

@@ -19,7 +19,7 @@ from pypinyin import Style, lazy_pinyin
 from classify import INTERJECTIONS, numeric_to_marks, word_pinyin
 
 CJK_RE = re.compile(r"[一-鿿]")
-MAX_GLOSSES = 8      # glosses shown per entry
+MAX_GLOSSES = 60     # glosses shown per entry: all of them in practice
 MAX_GLOSS_LEN = 60
 MAX_ENTRIES = 6
 MIN_SPLIT_CJK = 4
