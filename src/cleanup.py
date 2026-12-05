@@ -43,7 +43,8 @@ from pathlib import Path
 import jieba
 
 import llm
-from cards import CJK_RE, Dictionary, cjk, map_pieces, piece_text, short_cuts, windows
+from cards import (CJK_RE, LETTERS, Dictionary, cjk, map_pieces, piece_text, reading_mismatches,
+                   short_cuts, windows)
 from classify import Classifier, load_names
 from paths import pass_path, state_path
 
@@ -200,10 +201,18 @@ def check_window(w, result, dic, by_key):
         cnotes = []
         ws = [[x["w"], *dic.parse_choice(x["entry"], x["glosses"])]
               for x in g["words"] if CJK_RE.search(x["w"])]
+        bad_picks = []  # left after the re-ask: shown with the default entry, and flagged
         if "".join(x[0] for x in ws) != cjk(text):
             if g["words"]:
                 cnotes.append("words don't spell the card: default split")
+                bad_picks.append("words don't spell the card")
             ws = default_words(text, dic)
+        else:
+            for word, e, gl in ws:
+                cands = dic.candidates(word)
+                if cands and word not in dic.cl.names and not (
+                        0 <= e < len(cands) and gl and all(0 <= k < len(cands[e][1]) for k in gl)):
+                    bad_picks.append(f"no valid dictionary pick for {word}")
         english = g["english"].strip()
         if not english:
             english = " ".join(by_key[k].get("english", "") for k, _, _ in p).strip()
@@ -211,10 +220,73 @@ def check_window(w, result, dic, by_key):
         specs.append({"pieces": [list(x) for x in p], "english": english, "words": ws,
                       "needs_grammar": bool(g["needs_grammar"]),
                       "grammar_focus": g["grammar_focus"].strip(),
-                      "flag": g["flag"].strip(),
-                      "flag_fields": [f for f in g["flag_fields"] if f in FIELDS],
+                      "flag": "; ".join(filter(None, [g["flag"].strip(), *bad_picks])),
+                      "flag_fields": sorted({f for f in g["flag_fields"] if f in FIELDS}
+                                            | ({"words"} if bad_picks else set())),
                       "notes": cnotes})
     return specs, notes
+
+
+def pick_problems(w, result, dic):
+    """What doesn't make sense in a model answer for window w, as lines to
+    send back to the model: text changed, words that don't spell a card, an
+    entry letter or gloss number that doesn't exist, "" for a listed word,
+    and an entry whose reading isn't the card's pinyin. [] if none. Code never
+    corrects these itself; the window is asked again once (see main)."""
+    got = result.get("cards") or []
+    if not got or map_pieces([(key(c), c["hanzi"]) for c in w], [c["hanzi"] for c in got]) is None:
+        return ["The cards' hanzi must be the window's text, in order and unchanged "
+                "(only punctuation may differ)."]
+    out, rows = [], []
+    for n, g in enumerate(got, 1):
+        ws = [x for x in g["words"] if CJK_RE.search(x["w"])]
+        if "".join(x["w"] for x in ws) != cjk(g["hanzi"]):
+            out.append(f"Card {n}: the words must spell the card's hanzi, in order.")
+            rows = None
+            continue
+        for x in ws:
+            cands = dic.candidates(x["w"])
+            e = x["entry"].strip().upper()
+            if not cands:
+                if e:
+                    out.append(f"{x['w']}: not in the dictionary, so entry must be \"\".")
+                continue
+            last = LETTERS[len(cands) - 1]
+            if not e:
+                listed = any(x["w"] == y["word"] for c in w for y in c["words"])
+                out.append(f"{x['w']}: is in the dictionary; pick an entry (A-{last})"
+                           + ("." if listed else ": its entries are listed below."))
+                continue
+            i = LETTERS.find(e[:1]) if len(e) == 1 else -1
+            if not 0 <= i < len(cands):
+                out.append(f"{x['w']}: there is no entry {e}; its entries are A-{last}.")
+                continue
+            n_gl = len(cands[i][1])
+            if not x["glosses"] or any(not 1 <= k <= n_gl for k in x["glosses"]):
+                out.append(f"{x['w']}: entry {e} has glosses 1-{n_gl}; you gave {x['glosses']}.")
+                continue
+            if rows is not None:
+                rows.append(dic.word(x["w"], i, [k - 1 for k in x["glosses"]]))
+    if rows and not out:
+        pinyin = " ".join(c.get("pinyin", "") for c in w)
+        for ch, card, entry in reading_mismatches(pinyin, rows):
+            out.append(f"{ch}: the card's pinyin reads {card}, but the entry you chose reads {entry}. "
+                       "Pick the entry meant; keep this one only if the card's pinyin is wrong.")
+    return out
+
+
+def reask_prompt(first_prompt, w, answer, problems, dic):
+    """The first prompt, the answer, its problems, and the dictionary entries of
+    words the answer introduced by re-segmenting (the first prompt listed only
+    the given split's words, so the model had nothing to pick from)."""
+    shown = {y["word"] for c in w for y in c["words"]}
+    new = [x["w"] for g in answer.get("cards") or [] for x in g["words"]
+           if CJK_RE.search(x["w"]) and x["w"] not in shown and dic.candidates(x["w"])]
+    extra = (["", "Dictionary, words of your split:"] + [dic.describe(x) for x in dict.fromkeys(new)]
+             if new else [])
+    return "\n".join([first_prompt, "", "Your previous answer:", json.dumps(answer, ensure_ascii=False),
+                      "", "It has these problems:", *[f"- {x}" for x in problems], *extra,
+                      "", "Answer again for the whole window, fixing them."])
 
 
 def cjk_sig(s):
@@ -234,6 +306,8 @@ def main():
     ap.add_argument("--captions", action="store_true", help="cards from typed captions (Peppa)")
     ap.add_argument("--names", type=Path, help="name<TAB>gloss file (as classify.py)")
     ap.add_argument("--dry-run", action="store_true", help="print the prompts only")
+    ap.add_argument("--no-reask", action="store_true", help="don't re-ask windows whose picks fail the checks")
+    ap.add_argument("--reask-backend", help="backend for re-asks (default: --backend)")
     ap.add_argument("--out", type=Path, help="with --sample: write results here, not to the videos")
     args = ap.parse_args()
 
@@ -255,9 +329,12 @@ def main():
         print(system)
         for r in reqs:
             print(f"--- {r.id}\n{r.user}")
+        if not args.no_reask:
+            reask(videos, wins, dic, system, None, [1], args, {})
         return
 
     sample_out = {}
+    attempt = [1]  # 2 while saving re-asked windows
 
     def save(results):
         touched = set()
@@ -273,7 +350,7 @@ def main():
             except Exception as e:  # noqa: BLE001 - one bad window must not lose the batch
                 print(f"  {rid}: not saved ({type(e).__name__}: {e}); it stays pending", flush=True)
                 continue
-            entry = {"keys": [key(c) for c in w], "version": PROMPT_VERSION,
+            entry = {"keys": [key(c) for c in w], "version": PROMPT_VERSION, "attempt": attempt[0],
                      "model": args.backend, "cards": specs, "notes": notes, "raw": res}
             if args.out:
                 sample_out[rid] = entry
@@ -292,10 +369,42 @@ def main():
         backend = "claude:" + args.backend.split(":", 1)[1]  # a sample runs synchronously
     usage = llm.run(reqs, backend, save, effort=args.effort, jobs=args.jobs, verbose=bool(args.sample),
                     state=state_path(f"cleanup_batch{'_captions' if args.captions else ''}.json"))
+    if not args.no_reask:
+        reask(videos, wins, dic, system, save, attempt, args, sample_out)
     if args.sample and usage.calls:
         print(f"per window: {usage.input / usage.calls:.0f} in, {usage.output / usage.calls:.0f} out"
               + (f", ${usage.cost / usage.calls:.5f}" if usage.cost else "")
               + f"; {n_windows} windows in these videos")
+
+
+def reask(videos, wins, dic, system, save, attempt, args, sample_out):
+    """Ask each saved first answer with problems (pick_problems) once more,
+    with the problems listed. The second answer is saved whatever it holds:
+    what still fails is fixed by finalize's defaults and flags, not asked again."""
+    reqs = []
+    for rid, w in wins.items():
+        name, wid = rid.split("|")
+        saved = sample_out.get(rid) if args.out else videos[name].saved.get(wid)
+        if not saved or saved.get("attempt", 1) >= 2 or saved["keys"] != [key(c) for c in w]:
+            continue
+        problems = pick_problems(w, saved["raw"], dic)
+        if problems:
+            reqs.append(llm.Request(rid, system, reask_prompt(prompt(videos[name], w, dic), w,
+                                                              saved["raw"], problems, dic), SCHEMA))
+    print(f"{len(reqs)} windows to ask again", file=sys.stderr)
+    if args.dry_run:
+        for r in reqs[:args.sample or 2]:
+            print(f"--- re-ask {r.id}\n{r.user}")
+        return
+    if not reqs:
+        return
+    attempt[0] = 2
+    backend = args.reask_backend or args.backend
+    if args.sample and backend.startswith("claude-batch:"):
+        backend = "claude:" + backend.split(":", 1)[1]
+    llm.run(reqs, backend, save, effort=args.effort, jobs=args.jobs, verbose=bool(args.sample),
+            state=state_path(f"cleanup_reask{'_captions' if args.captions else ''}.json"))
+    attempt[0] = 1
 
 
 if __name__ == "__main__":

@@ -108,15 +108,33 @@ def test_homophone_classify_names(cl):
     assert out["level"] < 99
 
 
-def test_spoken_variants_and_entry_rematch(dic):
-    # 这个 read zhèige (caption spelling) is not a mismatch
+def test_spoken_variants(dic):
+    # 这个 read zhèige (caption spelling) is the same reading, not a mismatch
     assert C.reading_mismatches("zhèige", [dic.word("这个", 0, [0])]) == []
-    # 要 with the yāo entry, card reads yào: finalize switches to the yào entry
-    import finalize
-    fin = finalize.Finalizer.__new__(finalize.Finalizer)
-    fin.dic = dic
-    cands = dic.candidates("要")
-    yao1 = next(i for i, (p, _) in enumerate(cands) if p == "yāo")
-    card = {"notes": []}
-    words = fin.match_entries("wǒ yào", [dic.word("我", 0, [0]), dic.word("要", yao1, [0])], card)
-    assert words[1]["pinyin"] == "yào" and card["notes"]
+
+
+def _answer(hanzi, words):
+    return {"cards": [{"hanzi": hanzi, "english": "x", "words": words, "needs_grammar": False,
+                       "grammar_focus": "", "flag": "", "flag_fields": []}]}
+
+
+def test_pick_problems(dic):
+    from cleanup import pick_problems, check_window, key
+    w = src("我要走。")
+    w[0]["pinyin"] = "wǒ yào zǒu。"
+    letter = lambda word, pron: C.LETTERS[[p for p, _ in dic.candidates(word)].index(pron)]
+    ok = [{"w": "我", "entry": "A", "glosses": [1]}, {"w": "要", "entry": letter("要", "yào"), "glosses": [1]},
+          {"w": "走", "entry": "A", "glosses": [1]}]
+    assert pick_problems(w, _answer("我要走。", ok), dic) == []
+    # the yāo entry for a card read yào: asked again, not corrected in code
+    yao = [dict(ok[1], entry=letter("要", "yāo"))]
+    assert "reads yào" in pick_problems(w, _answer("我要走。", [ok[0], *yao, ok[2]]), dic)[0]
+    # a letter / gloss that doesn't exist, "" for a listed word, changed text
+    assert "no entry F" in pick_problems(w, _answer("我要走。", [dict(ok[0], entry="F"), *ok[1:]]), dic)[0]
+    assert "glosses 1-" in pick_problems(w, _answer("我要走。", [dict(ok[0], glosses=[40]), *ok[1:]]), dic)[0]
+    assert "pick an entry" in pick_problems(w, _answer("我要走。", [dict(ok[0], entry=""), *ok[1:]]), dic)[0]
+    assert "unchanged" in pick_problems(w, _answer("我想走。", ok), dic)[0]
+    # still invalid after the re-ask: the card is flagged, never silently fixed
+    specs, _ = check_window(w, _answer("我要走。", [dict(ok[0], entry="F"), *ok[1:]]), dic,
+                            {key(c): c for c in w})
+    assert "no valid dictionary pick for 我" in specs[0]["flag"] and "words" in specs[0]["flag_fields"]

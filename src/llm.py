@@ -147,32 +147,54 @@ def run_claude_batch(reqs, model, save, effort, usage, state):
         print(f"submitted batch {batches[-1]['id']}: {len(breqs)} requests", flush=True)
     failed = 0
     while batches:
-        b = cl.messages.batches.retrieve(batches[0]["id"])
-        if b.processing_status != "ended":
-            c = b.request_counts
-            print(f"  {b.id}: {c.succeeded} done, {c.processing} processing "
-                  f"({len(batches)} batches left)", flush=True)
+        try:
+            failed += _collect_one(cl, batches, save, usage, state)
+        except NETWORK_ERRORS as e:  # e.g. a dropped connection mid-download: wait, retry
+            print(f"  network error ({type(e).__name__}: {e}); retrying in 60 s", flush=True)
             time.sleep(60)
-            continue
-        ids, got = batches[0]["ids"], {}
-        for r in cl.messages.batches.results(b.id):
-            msg = r.result.message if r.result.type == "succeeded" else None
-            if msg is not None:
-                _claude_usage(usage, msg)
-            v = _claude_parse(msg)
-            if v is None:
-                failed += 1
-            else:
-                got[ids[r.custom_id]] = v
-        save(got)
-        batches.pop(0)
-        if batches:
-            write_json(state, batches)
-        else:
-            state.unlink()
-        print(f"  {b.id}: {len(got)} results received", flush=True)
     if failed:
         print(f"{failed} requests failed: re-run to retry them", flush=True)
+
+
+def _network_errors():
+    import anthropic
+    import httpx2
+    return (anthropic.APIConnectionError, anthropic.APITimeoutError, httpx2.HTTPError, OSError)
+
+
+NETWORK_ERRORS = _network_errors()
+
+
+def _collect_one(cl, batches, save, usage, state):
+    """Wait for the first batch, save its results, drop it from the state.
+    -> number of failed requests. Nothing is dropped from the state before its
+    results are saved, so an error here only means trying again."""
+    failed = 0
+    b = cl.messages.batches.retrieve(batches[0]["id"])
+    if b.processing_status != "ended":
+        c = b.request_counts
+        print(f"  {b.id}: {c.succeeded} done, {c.processing} processing "
+              f"({len(batches)} batches left)", flush=True)
+        time.sleep(60)
+        return 0
+    ids, got = batches[0]["ids"], {}
+    for r in cl.messages.batches.results(b.id):
+        msg = r.result.message if r.result.type == "succeeded" else None
+        if msg is not None:
+            _claude_usage(usage, msg)
+        v = _claude_parse(msg)
+        if v is None:
+            failed += 1
+        else:
+            got[ids[r.custom_id]] = v
+    save(got)
+    batches.pop(0)
+    if batches:
+        write_json(state, batches)
+    else:
+        state.unlink()
+    print(f"  {b.id}: {len(got)} results received", flush=True)
+    return failed
 
 
 # ---------------------------------------------------------------- OpenRouter

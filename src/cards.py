@@ -212,20 +212,6 @@ def split_pinyin(hanzi, pinyin, k):
     return pinyin[:cut].strip(), pinyin[cut:].strip()
 
 
-def card_syllables(card_pinyin, words):
-    """-> [syllables of the card pinyin for each word] or None if unaligned."""
-    hanzi = "".join(w["word"] for w in words)
-    al = align(hanzi, card_pinyin)
-    if al is None:
-        return None
-    out, i = [], 0
-    for w in words:
-        n = len(CJK_RE.findall(w["word"]))
-        out.append([s for _, s in al[i:i + n] if s])
-        i += n
-    return out
-
-
 def reading_mismatches(card_pinyin, words):
     """Characters whose syllable in the card pinyin differs from the reading of
     the chosen dictionary entry: [(char, card, entry)]. Tones are compared
@@ -259,20 +245,6 @@ def reading_mismatches(card_pinyin, words):
 # colloquial readings written in caption pinyin (这个 zhèige, 那 nèi, 哪 něi):
 # not a different word, so not a mismatch
 SPOKEN_VARIANTS = [{"zhei", "zhe"}, {"nei", "na"}, {"nei", "nai"}, {"na", "nai"}]
-
-
-def best_entry(dic, word, card_pinyin_syllables):
-    """Index of the entry of `word` whose reading matches the card's syllables
-    for it (letters and full tones), or None. Used when the chosen entry
-    disagrees with the card: the card's pinyin was typed by the subtitler or
-    checked in review, so an entry that reads like it is the one meant."""
-    for i, (pron, _) in enumerate(dic.candidates(word)):
-        own = syllables(pron)
-        if len(own) == len(card_pinyin_syllables) and all(
-                a[2] == b[2] and (a[3] == b[3] or 5 in (a[3], b[3]))
-                for a, b in zip(own, card_pinyin_syllables)):
-            return i
-    return None
 
 
 def generated_pinyin(text):

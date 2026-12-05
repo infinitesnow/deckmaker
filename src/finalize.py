@@ -33,8 +33,8 @@ from pathlib import Path
 
 import jieba
 
-from cards import (CJK_RE, Dictionary, best_entry, card_syllables, cjk, generated_pinyin,
-                   piece_text, reading_mismatches, significant, split_pinyin, syllables, windows)
+from cards import (CJK_RE, Dictionary, cjk, generated_pinyin,
+                   piece_text, reading_mismatches, significant, split_pinyin, windows)
 from classify import UNKNOWN, Classifier, fullwidth, load_names, only_homophone_swaps
 from qa import pinyin_agreement, pinyin_fits
 from review import coverage
@@ -48,23 +48,6 @@ DIGITS = str.maketrans("0123456789", "零一二三四五六七八九")
 
 def key(c):
     return f"{c['start']:.2f}"
-
-
-def reading_mismatches_word(w, own):
-    """True if the word's entry reading differs from its card syllables `own`."""
-    return reading_mismatches_pair(syllables(w["pinyin"]), own, w["word"])
-
-
-def reading_mismatches_pair(entry_sylls, card_sylls, word):
-    from cards import SPOKEN_VARIANTS
-    if len(entry_sylls) != len(card_sylls):
-        return False
-    for e, s, c in zip(entry_sylls, card_sylls, CJK_RE.findall(word)):
-        same_letters = s[2] == e[2] or {s[2], e[2]} in SPOKEN_VARIANTS
-        same_tone = s[3] == e[3] or 5 in (s[3], e[3]) or c in "一不"
-        if not (same_letters and same_tone):
-            return True
-    return False
 
 
 def card_id(pieces, by_key):
@@ -215,8 +198,6 @@ class Finalizer:
         card["review"] = {"audio": "mismatch" if "mismatch" in audios else "match"}
         if spec.get("flag"):
             flags["model"] = spec["flag"]
-        if spec.get("words") is not None:
-            words = self.match_entries(pinyin, words, card)
         mism = reading_mismatches(pinyin, words) if spec.get("words") is not None else []
         if mism:
             flags["reading"] = "; ".join(f"{ch}: card {p}, entry {e}" for ch, p, e in mism)
@@ -246,24 +227,6 @@ class Finalizer:
         if note and grammar[cid].get("hanzi") == card["hanzi"]:
             card["grammar"] = note
         return card
-
-    def match_entries(self, pinyin, words, card):
-        """Where the chosen dictionary entry reads differently from the card
-        pinyin and another entry of the word reads like it, use that entry
-        (its first two glosses): the model picked a wrong sense (要 yāo for
-        yào), not a wrong reading."""
-        sylls = card_syllables(pinyin, words)
-        if sylls is None:
-            return words
-        out = []
-        for w, own in zip(words, sylls):
-            if w.get("entry", -1) >= 0 and reading_mismatches_word(w, own):
-                i = best_entry(self.dic, w["word"], own)
-                if i is not None and i != w["entry"]:
-                    card["notes"].append(f"entry of {w['word']} matched to the card pinyin")
-                    w = self.dic.word(w["word"], i, [0, 1])
-            out.append(w)
-        return out
 
     def apply_audio(self, card, fix, hanzi, pinyin, english, words, ocr_pinyin):
         """Corrections from the audio pass, with the first review's guards."""
