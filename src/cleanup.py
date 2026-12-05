@@ -49,7 +49,7 @@ from classify import Classifier, load_names
 from paths import pass_path, state_path
 
 ROOT = Path(__file__).resolve().parent.parent
-PROMPT_VERSION = 2
+PROMPT_VERSION = 3  # 3: every gloss listed (2 cut entries at 8)
 DEFAULT_BACKEND = "claude-batch:claude-haiku-5-5"
 CONTEXT = 2  # neighbouring lines shown on each side
 
@@ -320,13 +320,20 @@ def main():
     # every window, not just pending ones: a resumed batch may hold results
     # for windows sent by an earlier run
     wins = {f"{name}|{key(w[0])}": w for name, v in videos.items() for w in v.windows}
+    # an older answer whose picks fail the checks is re-asked, not resent
+    early = {} if args.redo or args.no_reask else {r.id: r for r in reask_requests(videos, wins, dic, system, args, {})}
     for name, v in videos.items():
         for w in v.pending(args.redo):
-            reqs.append(llm.Request(f"{name}|{key(w[0])}", system, prompt(v, w, dic), SCHEMA))
+            rid = f"{name}|{key(w[0])}"
+            if rid not in early:
+                reqs.append(llm.Request(rid, system, prompt(v, w, dic), SCHEMA))
     n_windows = sum(len(v.windows) for v in videos.values())
     print(f"{len(reqs)} of {n_windows} windows to send", file=sys.stderr)
     if args.sample:
         reqs = random.Random(args.seed).sample(reqs, min(args.sample, len(reqs)))
+    elif not args.dry_run:
+        print(f"{len(early)} earlier answers asked again in the same run", file=sys.stderr)
+        reqs += early.values()
     if args.dry_run:
         print(system)
         for r in reqs:
@@ -352,7 +359,8 @@ def main():
             except Exception as e:  # noqa: BLE001 - one bad window must not lose the batch
                 print(f"  {rid}: not saved ({type(e).__name__}: {e}); it stays pending", flush=True)
                 continue
-            entry = {"keys": [key(c) for c in w], "version": PROMPT_VERSION, "attempt": attempt[0],
+            entry = {"keys": [key(c) for c in w], "version": PROMPT_VERSION,
+                     "attempt": 2 if rid in early else attempt[0],
                      "model": args.backend, "cards": specs, "notes": notes, "raw": res}
             if args.out:
                 sample_out[rid] = entry
@@ -379,10 +387,8 @@ def main():
               + f"; {n_windows} windows in these videos")
 
 
-def reask(videos, wins, dic, system, save, attempt, args, sample_out):
-    """Ask each saved first answer with problems (pick_problems) once more,
-    with the problems listed. The second answer is saved whatever it holds:
-    what still fails is fixed by finalize's defaults and flags, not asked again."""
+def reask_requests(videos, wins, dic, system, args, sample_out):
+    """A request per saved first answer with problems (pick_problems)."""
     reqs = []
     for rid, w in wins.items():
         name, wid = rid.split("|")
@@ -393,6 +399,14 @@ def reask(videos, wins, dic, system, save, attempt, args, sample_out):
         if problems:
             reqs.append(llm.Request(rid, system, reask_prompt(prompt(videos[name], w, dic), w,
                                                               saved["raw"], problems, dic), SCHEMA))
+    return reqs
+
+
+def reask(videos, wins, dic, system, save, attempt, args, sample_out):
+    """Ask each saved first answer with problems once more, with the problems
+    listed. The second answer is saved whatever it holds: what still fails is
+    fixed by finalize's defaults and flags, not asked again."""
+    reqs = reask_requests(videos, wins, dic, system, args, sample_out)
     print(f"{len(reqs)} windows to ask again", file=sys.stderr)
     if args.sample:
         reqs = random.Random(args.seed).sample(reqs, min(args.sample, len(reqs)))
