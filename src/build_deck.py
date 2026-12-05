@@ -8,9 +8,9 @@ Each sentence appears at most once per kind (Listening / Reading) across all
 videos. Sentence clips are sliced directly from the continuous audio.mka into
 videos/<source>/<id>/clips/.
 
-Also builds a separate 0.5x-speed Listening deck (<out>_listening_0.5x.apkg)
-using ffmpeg's rubberband filter (pitch and formant preserved), unless --no-slow
-is passed.
+Builds two complete decks (Listening + Reading) per show unless --no-slow is set:
+  <out>.apkg        normal 1.0x speed
+  <out>_0.5x.apkg   0.5x speed (ffmpeg rubberband, pitch and formant preserved)
 
 usage: build_deck.py VIDEO_DIR... [--source mc|peppa] [--out PATH] [--jobs N] [--no-slow]
 """
@@ -64,18 +64,16 @@ MC_DECK_IDS = {
     ("listen", "HSK4"): 2059400203, ("listen", "HSK5+"): 2059400204,
     ("read", "HSK4"): 2059400211, ("read", "HSK5+"): 2059400212,
 }
-KIND_NAME = {"listen": "Listening", "listen_0.5x": "Listening 0.5x", "read": "Reading"}
+KIND_NAME = {"listen": "Listening", "read": "Reading"}
 
 
-def make_decks(name, merge_34=False, listen_kind="listen", include_read=True):
-    listen_bands = ["HSK2", "HSK3-4", "HSK5+"] if merge_34 else ["HSK2", "HSK3", "HSK4", "HSK5+"]
-    keys = [(listen_kind, b) for b in listen_bands]
-    if include_read:
-        keys += [("read", "HSK4"), ("read", "HSK5+")]
+def make_decks(name, merge_34=False):
+    keys = ([("listen", "HSK2"), ("listen", "HSK3-4"), ("listen", "HSK5+"),
+             ("read", "HSK4"), ("read", "HSK5+")] if merge_34 else list(MC_DECK_IDS))
     decks = {}
     for kind, band in keys:
         full = f"{name}::{KIND_NAME[kind]}::{band}"
-        deck_id = (MC_DECK_IDS[(kind, band)] if name == "Mandarin Corner" and (kind, band) in MC_DECK_IDS else
+        deck_id = (MC_DECK_IDS[(kind, band)] if name == "Mandarin Corner" else
                    int(hashlib.sha1(full.encode()).hexdigest()[:12], 16))
         decks[(kind, band)] = genanki.Deck(deck_id, full)
     return decks
@@ -131,29 +129,17 @@ def breakdown_table(card):
     return table
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("video_dirs", type=Path, nargs="+")
-    ap.add_argument("--source", choices=DECKS, help="deck settings (default: inferred from folder)")
-    ap.add_argument("--out", type=Path, help="override output .apkg path")
-    ap.add_argument("--jobs", type=int, default=8, help="clips cut at once")
-    ap.add_argument("--no-slow", action="store_true", help="skip building the 0.5x Listening deck")
-    args = ap.parse_args()
-
-    source = args.source or deck_of(args.video_dirs[0])
+def build_package(video_dirs, source, out_path, speed=1.0, jobs=8):
     cfg = DECKS[source]
-    out_path = args.out or cfg["out"]
+    slow = speed != 1.0
+    deck_name = f"{cfg['deck_name']} {speed:g}x" if slow else cfg["deck_name"]
+    clip_suffix = f"_{str(speed).replace('.', '')}x" if slow else ""
     mc = source == "mc"
-    decks = make_decks(cfg["deck_name"], cfg["merge_34"])
-    slow_decks = None if args.no_slow else make_decks(
-        cfg["deck_name"], cfg["merge_34"], listen_kind="listen_0.5x", include_read=False)
+    decks = make_decks(deck_name, cfg["merge_34"])
 
-    media, slow_media, clips = [], [], []
-    seen = {"listen": set(), "read": set()}
+    media, clips, seen = [], [], {"listen": set(), "read": set()}
     counts = {k: 0 for k in decks}
-    slow_counts = {k: 0 for k in (slow_decks or {})}
-
-    for vdir in args.video_dirs:
+    for vdir in video_dirs:
         vid = vdir.name
         for c in load_json(vdir / "cards.json", []):
             if c.get("skip") or c.get("fail"):
@@ -164,28 +150,21 @@ def main():
             if not targets:
                 continue
             sound = ""
-            slow_sound = ""
             audio_ok = c.get("audio_ok", True)
             if audio_ok:
                 name = f"{vid}_{int(c['start'] * 100):07d}"
                 if c.get("merged") or c.get("split"):
                     name += f"_{int(c['end'] * 100):07d}"
-                clip = vdir / "clips" / f"{name}.mp3"
-                clips.append((vdir / "audio.mka", c["start"], c["end"], clip, 1.0))
+                clip = vdir / "clips" / f"{name}{clip_suffix}.mp3"
+                clips.append((vdir / "audio.mka", c["start"], c["end"], clip, speed))
                 media.append(str(clip))
                 sound = f"[sound:{clip.name}]"
-                if slow_decks is not None and any(kind == "listen" for kind, _ in targets):
-                    slow_clip = vdir / "clips" / f"{name}_05x.mp3"
-                    clips.append((vdir / "audio.mka", c["start"], c["end"], slow_clip, 0.5))
-                    slow_media.append(str(slow_clip))
-                    slow_sound = f"[sound:{slow_clip.name}]"
             at = " ".join(f"@{float(k):.0f}s" for k, _, _ in c["sources"])
             source_line = f"{'MandarinCorner' if mc else cfg['deck_name']} {vid} {at}"
             if "hanzi_orig" in c:
                 source_line += f"<br>Original: {html.escape(c['hanzi_orig'])}"
-            hanzi_html = mark_names(c)
-            py_html, en_html, br_html = html.escape(c["pinyin"]), html.escape(c["english"]), breakdown_table(c)
-            fields = [hanzi_html, py_html, en_html, br_html, sound, source_line]
+            fields = [mark_names(c), html.escape(c["pinyin"]), html.escape(c["english"]),
+                      breakdown_table(c), sound, source_line]
             card_tags = (
                 ["cleanup::merged"] * bool(c.get("merged"))
                 + ["cleanup::split"] * bool(c.get("split"))
@@ -193,26 +172,20 @@ def main():
                 + ["cleanup::audio_fixed"] * bool(c.get("audio_fixed"))
                 + ["cleanup::grammar"] * bool(c.get("grammar"))
                 + ["cleanup::no_audio"] * (not audio_ok)
+                + ([f"speed::{speed:g}x"] if slow else [])
             )
             for kind, band in targets:
                 seen[kind].add(key)
                 model = LISTEN_MODEL if kind == "listen" else READ_MODEL
-                guid = (genanki.guid_for(kind, key) if mc
-                        else genanki.guid_for(cfg["deck_name"], kind, key))
-                tags = [f"{cfg['tag']}::{vid}", f"level::{band}", *card_tags]
+                guid_kind = f"{kind}_{speed:g}x" if slow else kind
+                guid = (genanki.guid_for(guid_kind, key) if mc
+                        else genanki.guid_for(cfg["deck_name"], guid_kind, key))
                 decks[(kind, band)].add_note(genanki.Note(
-                    model=model, fields=fields, guid=guid, tags=tags))
+                    model=model, fields=fields, guid=guid,
+                    tags=[f"{cfg['tag']}::{vid}", f"level::{band}", *card_tags]))
                 counts[(kind, band)] += 1
-                if kind == "listen" and slow_decks is not None:
-                    slow_guid = (genanki.guid_for("listen_0.5x", key) if mc
-                                 else genanki.guid_for(cfg["deck_name"], "listen_0.5x", key))
-                    slow_fields = [hanzi_html, py_html, en_html, br_html, slow_sound, source_line]
-                    slow_decks[("listen_0.5x", band)].add_note(genanki.Note(
-                        model=LISTEN_MODEL, fields=slow_fields, guid=slow_guid,
-                        tags=[*tags, "speed::0.5x"]))
-                    slow_counts[("listen_0.5x", band)] += 1
 
-    with ThreadPoolExecutor(args.jobs) as pool:
+    with ThreadPoolExecutor(jobs) as pool:
         list(pool.map(lambda job: slice_audio(*job), clips))
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -223,14 +196,22 @@ def main():
     for (kind, band), n in counts.items():
         print(f"  {KIND_NAME[kind]} {band}: {n}")
 
-    if slow_decks is not None:
-        slow_out = out_path.with_name(f"{out_path.stem}_listening_0.5x{out_path.suffix}")
-        slow_pkg = genanki.Package(list(slow_decks.values()))
-        slow_pkg.media_files = sorted(set(slow_media))
-        slow_pkg.write_to_file(str(slow_out))
-        print(f"wrote {slow_out}")
-        for (kind, band), n in slow_counts.items():
-            print(f"  {KIND_NAME[kind]} {band}: {n}")
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("video_dirs", type=Path, nargs="+")
+    ap.add_argument("--source", choices=DECKS, help="deck settings (default: inferred from folder)")
+    ap.add_argument("--out", type=Path, help="override output .apkg path")
+    ap.add_argument("--jobs", type=int, default=8, help="clips cut at once")
+    ap.add_argument("--no-slow", action="store_true", help="skip building the 0.5x deck")
+    args = ap.parse_args()
+
+    source = args.source or deck_of(args.video_dirs[0])
+    out_path = args.out or DECKS[source]["out"]
+    build_package(args.video_dirs, source, out_path, speed=1.0, jobs=args.jobs)
+    if not args.no_slow:
+        slow_out = out_path.with_name(f"{out_path.stem}_0.5x{out_path.suffix}")
+        build_package(args.video_dirs, source, slow_out, speed=0.5, jobs=args.jobs)
 
 
 if __name__ == "__main__":

@@ -76,7 +76,7 @@ Per-deck settings live in one place: `DECKS` in [src/paths.py](src/paths.py).
 6. **Grammar notes** — [src/grammar.py](src/grammar.py) (Claude Sonnet 5.5, Message Batches):
    - Terse 1–3 line notes on marked cards explaining constructions not obvious from word glosses → `passes/grammar.json`.
 7. **Build** — [src/build_deck.py](src/build_deck.py):
-   - Slices sentence MP3s directly from continuous `audio.mka` and writes `.apkg` from `cards.json`, plus a separate pitch- and formant-preserved 0.5× Listening deck (`*_listening_0.5x.apkg`, `rubberband`, skip with `--no-slow`). Tags: `cleanup::merged / split / english / audio_fixed / grammar / no_audio`, `speed::0.5x`.
+   - Slices sentence MP3s directly from continuous `audio.mka` and writes two complete `.apkg` decks per show (Listening + Reading): normal speed (`<deck>.apkg`) and pitch-/formant-preserved 0.5× speed (`<deck>_0.5x.apkg`, via `rubberband`; skip with `--no-slow`). Tags: `cleanup::merged / split / english / audio_fixed / grammar / no_audio`, `speed::0.5x`.
 
 Core shared libraries: [src/paths.py](src/paths.py), [src/pinyin.py](src/pinyin.py), [src/dictionary.py](src/dictionary.py), [src/llm.py](src/llm.py).
 
