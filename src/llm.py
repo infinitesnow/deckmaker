@@ -17,6 +17,7 @@ Keys:
   Gemini: GEMINI_API_KEY env var, else ~/gemini-key.txt
 """
 import base64
+import hashlib
 import json
 import os
 import random
@@ -142,20 +143,36 @@ def run_claude_batch(reqs, model, save, effort, usage, state):
     cl = _claude_client()
     net_errors = _network_errors()
     batches = load_json(state, [])
+    # A pending result is reused only if it answers the request as it is now: drop
+    # ids whose prompt, schema or model changed since submission, so they are re-sent.
+    want = {r.id: _request_hash(model, r, effort) for r in reqs}
+    stale = 0
+    for b in batches:
+        hashes = b.get("hashes", {})
+        for cid, rid in list(b["ids"].items()):
+            if rid in want and cid in hashes and hashes[cid] != want[rid]:
+                del b["ids"][cid]
+                del hashes[cid]
+                stale += 1
+    if stale:
+        print(f"{stale} pending results are for an older prompt: sending those again", flush=True)
+        batches[:] = [b for b in batches if b["ids"]]
+        _write_state(state, batches)
     submitted = {rid for b in batches for rid in b["ids"].values()}
     if batches:
         print(f"resuming {len(batches)} submitted batches ({state.name})", flush=True)
     todo = [r for r in reqs if r.id not in submitted]
     n0 = sum(len(b["ids"]) for b in batches)
     for start in range(0, len(todo), BATCH_SIZE):
-        ids, breqs = {}, []
+        ids, hashes, breqs = {}, {}, []
         for i, r in enumerate(todo[start:start + BATCH_SIZE], n0 + start):
             ids[f"r{i}"] = r.id  # custom_id allows only [a-zA-Z0-9_-]
+            hashes[f"r{i}"] = want[r.id]
             breqs.append(BReq(
                 custom_id=f"r{i}",
                 params=MessageCreateParamsNonStreaming(**claude_params(model, r, effort)),
             ))
-        batches.append({"id": cl.messages.batches.create(requests=breqs).id, "ids": ids})
+        batches.append({"id": cl.messages.batches.create(requests=breqs).id, "ids": ids, "hashes": hashes})
         write_json(state, batches)
         print(f"submitted batch {batches[-1]['id']}: {len(breqs)} requests", flush=True)
 
@@ -174,12 +191,35 @@ def run_claude_batch(reqs, model, save, effort, usage, state):
         print(f"{failed} requests failed: re-run to retry them", flush=True)
 
 
+def _request_hash(model, req, effort):
+    params = json.dumps(claude_params(model, req, effort), sort_keys=True, ensure_ascii=False)
+    return hashlib.sha1(params.encode()).hexdigest()[:12]
+
+
+def _write_state(state, batches):
+    if batches:
+        write_json(state, batches)
+    else:
+        Path(state).unlink(missing_ok=True)
+
+
 def _collect_one(cl, batches, idx, save, usage, state):
     """Wait for batches[idx], save its results, and drop claimed ids from state.
     If `save(got)` returns unclaimed request ids (e.g. a subset run encountering
     a pending full-deck batch), those ids stay in state for a later run."""
+    import anthropic
     failed = 0
-    b = cl.messages.batches.retrieve(batches[idx]["id"])
+    try:
+        b = cl.messages.batches.retrieve(batches[idx]["id"])
+    except anthropic.NotFoundError:
+        b = None
+    if b is None or (b.processing_status == "ended" and (b.archived_at or not b.results_url)):
+        # Results are only kept for about a month: nothing left to collect.
+        gone = batches.pop(idx)
+        _write_state(state, batches)
+        print(f"  {gone['id']}: results no longer available; dropped {len(gone['ids'])} "
+              f"uncollected requests (re-run to send them again)", flush=True)
+        return 0, False
     if b.processing_status != "ended":
         c = b.request_counts
         print(f"  {b.id}: {c.succeeded} done, {c.processing} processing "
@@ -201,14 +241,14 @@ def _collect_one(cl, batches, idx, save, usage, state):
     unclaimed = set(save(got) or ())
     if unclaimed:
         batches[idx]["ids"] = {cid: rid for cid, rid in ids.items() if rid in unclaimed}
+        if "hashes" in batches[idx]:
+            batches[idx]["hashes"] = {cid: h for cid, h in batches[idx]["hashes"].items()
+                                      if cid in batches[idx]["ids"]}
         write_json(state, batches)
         print(f"  {b.id}: {len(got) - len(unclaimed)} saved, {len(unclaimed)} kept in {state.name}", flush=True)
         return failed, True
     batches.pop(idx)
-    if batches:
-        write_json(state, batches)
-    else:
-        state.unlink()
+    _write_state(state, batches)
     print(f"  {b.id}: {len(got)} results received", flush=True)
     return failed, False
 

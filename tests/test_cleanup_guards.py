@@ -246,7 +246,8 @@ def test_claude_batch_keeps_unclaimed_results(tmp_path):
     rows = [SimpleNamespace(custom_id="r0", result=SimpleNamespace(type="succeeded", message=msg({"ok": 1}))),
             SimpleNamespace(custom_id="r1", result=SimpleNamespace(type="succeeded", message=msg({"ok": 2})))]
     cl = SimpleNamespace(messages=SimpleNamespace(batches=SimpleNamespace(
-        retrieve=lambda bid: SimpleNamespace(id=bid, processing_status="ended"),
+        retrieve=lambda bid: SimpleNamespace(id=bid, processing_status="ended", archived_at=None,
+                                             results_url="https://example.invalid/r"),
         results=lambda bid: rows,
     )))
     saved = {}
@@ -265,3 +266,39 @@ def test_claude_batch_keeps_unclaimed_results(tmp_path):
     # vidB's unclaimed result stays in the state file for a later run
     remaining = json.loads(state.read_text())
     assert remaining == [{"id": "b1", "ids": {"r1": "vidB|2.00"}}]
+
+
+def test_claude_batch_drops_expired_and_stale(tmp_path, monkeypatch):
+    import json
+    from types import SimpleNamespace
+    import llm
+
+    # Results gone (archived): the batch is dropped instead of crashing every run
+    state = tmp_path / "batch.json"
+    batches = [{"id": "b1", "ids": {"r0": "vidA|1.00"}}]
+    state.write_text(json.dumps(batches))
+    cl = SimpleNamespace(messages=SimpleNamespace(batches=SimpleNamespace(
+        retrieve=lambda bid: SimpleNamespace(id=bid, processing_status="ended", archived_at="2026-01-01",
+                                             results_url=None),
+        results=lambda bid: pytest.fail("must not fetch results of an archived batch"),
+    )))
+    assert llm._collect_one(cl, batches, 0, lambda got: None, llm.Usage(), state) == (0, False)
+    assert batches == [] and not state.exists()
+
+    # A pending result for an older prompt is not reused: its id is re-sent
+    req = llm.Request("vidA|1.00", "sys", "new prompt", {"type": "object"})
+    same = llm._request_hash("m", req, "low")
+    state.write_text(json.dumps([{"id": "b1", "ids": {"r0": "vidA|1.00", "r1": "vidB|2.00"},
+                                  "hashes": {"r0": "0" * 12, "r1": same}}]))
+    created = []
+
+    def create(requests):
+        created.append([r["custom_id"] for r in requests])
+        raise KeyboardInterrupt  # stop before polling
+
+    monkeypatch.setattr(llm, "_claude_client", lambda: SimpleNamespace(
+        messages=SimpleNamespace(batches=SimpleNamespace(create=create))))
+    with pytest.raises(KeyboardInterrupt):
+        llm.run_claude_batch([req], "m", lambda got: None, "low", llm.Usage(), state)
+    assert len(created) == 1 and len(created[0]) == 1
+    assert json.loads(state.read_text()) == [{"id": "b1", "ids": {"r1": "vidB|2.00"}, "hashes": {"r1": same}}]
