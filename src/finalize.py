@@ -32,11 +32,13 @@ def cjk(s):
 
 def piece_text(hanzi, a, b):
     """Raw text of significant-character offsets a..b of `hanzi`, including
-    trailing punctuation. Trims a trailing '|' at internal split boundaries."""
+    leading punctuation at a == 0 and trailing punctuation. Trims a trailing
+    '|' at internal split boundaries."""
     pos = [i for i, c in enumerate(hanzi) if CJK_RE.match(c) or (c.isalnum() and c.isascii())]
     if a >= len(pos):
         return ""
-    text = hanzi[pos[a]:(pos[b] if b < len(pos) else len(hanzi))].strip()
+    start = 0 if a == 0 else pos[a]
+    text = hanzi[start:(pos[b] if b < len(pos) else len(hanzi))].strip()
     return text.rstrip("| ").rstrip() if b < len(pos) else text
 
 
@@ -125,33 +127,47 @@ def _check_words(ws, dic, listed_words=None, allow_blank=False):
     return problems, rows
 
 
-def pick_problems(w, result, dic):
+MIN_SPLIT_CJK = 4
+
+
+def pick_problems(w, result, dic, single_card=False):
     """Problems in a raw Haiku window answer (for the single re-ask); [] if clean."""
     got = result.get("cards") or []
+    if single_card and len(got) != 1:
+        return ["Return exactly 1 card with the given hanzi unchanged."]
     sources = [(cue_key(c), c["hanzi"]) for c in w]
-    if not got or map_pieces(sources, [c["hanzi"] for c in got]) is None:
+    by_key = {cue_key(c): c for c in w}
+    pieces_list = map_pieces(sources, [c["hanzi"] for c in got]) if got else None
+    if pieces_list is None:
         return ["The cards' hanzi must be the window's text, in order and unchanged (only punctuation may differ)."]
     listed = {y["word"] for c in w for y in c.get("words", [])}
     out = []
-    for n, g in enumerate(got, 1):
+    for n, (g, pieces) in enumerate(zip(got, pieces_list), 1):
+        rebuilt = "".join(piece_text(by_key[k]["hanzi"], a, b) for k, a, b in pieces)
         hanzi, english = g["hanzi"], g.get("english", "").strip()
         py = fullwidth(g.get("pinyin", "").strip())
-        if "|" in hanzi or "|" in english:
-            out.append(f"Card {n}: contains '|', a speaker-turn separator. Split speakers or remove it.")
+        if "|" in rebuilt or "|" in hanzi or "|" in english:
+            out.append(f"Card {n}: contains '|', a speaker-turn separator. Split the card at '|' or remove it.")
+        for k, a, b in pieces:
+            src_h = by_key[k]["hanzi"]
+            n_sig = len(significant(src_h))
+            if (a > 0 or b < n_sig) and len(cjk(piece_text(src_h, a, b))) < MIN_SPLIT_CJK:
+                out.append(f"Card {n}: splitting a cue left a fragment under {MIN_SPLIT_CJK} characters; keep it joined.")
+                break
         if not english:
             out.append(f"Card {n}: english must not be empty.")
         if not py:
             out.append(f"Card {n}: pinyin must not be empty.")
-        elif not pinyin_fits(hanzi, py):
+        elif not pinyin_fits(rebuilt, py):
             out.append(f"Card {n}: pinyin {py!r} doesn't read the hanzi syllable by syllable.")
         ws = [x for x in g.get("words", []) if CJK_RE.search(x["w"])]
-        if "".join(x["w"] for x in ws) != cjk(hanzi):
+        if "".join(x["w"] for x in ws) != cjk(rebuilt):
             out.append(f"Card {n}: the words must spell the card's hanzi, in order.")
             continue
         wprobs, rows = _check_words(ws, dic, listed)
         out.extend(wprobs)
-        if not wprobs and py and pinyin_fits(hanzi, py):
-            for ch, card_s, entry_s in reading_mismatches(py, rows, hanzi):
+        if not wprobs and py and pinyin_fits(rebuilt, py):
+            for ch, card_s, entry_s in reading_mismatches(py, rows, rebuilt):
                 out.append(f"Card {n} ({ch}): pinyin reads {card_s}, but chosen entry reads {entry_s}.")
     return out
 
@@ -289,6 +305,8 @@ class Finalizer:
         }
 
         fix = audio.get(cid)
+        if fix and fix.get("input_hanzi") not in (None, card["hanzi"]):
+            fix = None  # stale audio_check for a different merge/split
         if fix:
             self.apply_audio(card, fix)
         card["fail"] = "; ".join(self.problems(card, fix, failed)) or None
@@ -319,13 +337,22 @@ class Finalizer:
             return
 
         applied = []
-        if new_h and new_h != hanzi and (not new_py or pinyin_fits(new_h, new_py)):
+        if new_h and new_h != hanzi:
+            if new_py and not pinyin_fits(new_h, new_py):
+                card["audio_bad_fix"] = True
+                card["audio_fixed"] = []
+                return
             card["hanzi_orig"] = hanzi
             hanzi = new_h
             applied.append("hanzi")
-        if new_py and new_py != pinyin and pinyin_fits(hanzi, new_py):
-            pinyin = new_py
-            applied.append("pinyin")
+        if new_py and new_py != pinyin:
+            if pinyin_fits(hanzi, new_py):
+                pinyin = new_py
+                applied.append("pinyin")
+            else:
+                card["audio_bad_fix"] = True
+                card["audio_fixed"] = applied
+                return
         elif "hanzi" in applied and not pinyin_fits(hanzi, pinyin):
             pinyin = generated_pinyin(hanzi)
 
@@ -362,6 +389,8 @@ class Finalizer:
             out.append(f"the audio pass gave up: {fix.get('reason', '')}")
         if card.get("audio_bad_reason"):
             out.append("audio change without a reason")
+        if card.get("audio_bad_fix"):
+            out.append("audio fix pinyin doesn't fit hanzi")
         if card["flags"] and not fix:
             out.append("flagged, not checked against the audio yet (" + ", ".join(card["flags"]) + ")")
         if card.get("needs_recheck"):

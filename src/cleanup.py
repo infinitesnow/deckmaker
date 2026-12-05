@@ -164,6 +164,7 @@ def main():
     print(f"{len(reqs)} of {len(wins)} windows to send", file=sys.stderr)
     if args.sample:
         reqs = random.Random(args.seed).sample(reqs, min(args.sample, len(reqs)))
+    sent_ids = {r.id for r in reqs} if args.sample else None
     if args.dry_run:
         for _, _, s, *_ in state.values():
             print(s)
@@ -178,6 +179,7 @@ def main():
         touched = set()
         for rid, res in results.items():
             if rid not in wins:
+                print(f"  skipped result for {rid}: no such window in this run", flush=True)
                 continue
             name, w = wins[rid]
             *_, path, saved = state[name]
@@ -190,16 +192,20 @@ def main():
             *_, path, saved = state[name]
             write_json(path, saved, ensure_ascii=False, indent=1, sort_keys=True)
 
+    deck_tag = "_".join(sorted({deck_of(vdir) for vdir in args.video_dirs}))
     backend = llm.sync_backend(args.backend) if (args.sample or args.keys) else args.backend
     llm.run(reqs, backend, save, effort=args.effort, jobs=args.jobs,
-            verbose=bool(args.sample), state=state_path("cleanup_batch.json"))
+            verbose=bool(args.sample), state=state_path(f"cleanup_batch_{deck_tag}.json"))
 
     if not args.no_reask:
         reask_reqs = []
         for rid, (name, w) in wins.items():
+            if sent_ids is not None and rid not in sent_ids:
+                continue
             _, dic, sys_prompt, cards, asr, _, saved = state[name]
             s = saved.get(cue_key(w[0]))
-            if not s or s.get("version") != PROMPT_VERSION or s.get("attempt", 1) >= 2:
+            if (not s or s.get("keys") != [cue_key(c) for c in w]
+                    or s.get("version") != PROMPT_VERSION or s.get("attempt", 1) >= 2):
                 continue
             if probs := pick_problems(w, s["raw"], dic):
                 first = window_prompt(cards, asr, dic, w)
@@ -208,7 +214,7 @@ def main():
         if reask_reqs:
             attempt[0] = 2
             llm.run(reask_reqs, backend, save, effort=args.effort, jobs=args.jobs,
-                    verbose=bool(args.sample), state=state_path("cleanup_reask.json"))
+                    verbose=bool(args.sample), state=state_path(f"cleanup_reask_{deck_tag}.json"))
 
 
 if __name__ == "__main__":

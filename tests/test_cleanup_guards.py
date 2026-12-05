@@ -77,6 +77,7 @@ def test_map_pieces_and_pipe_trimming():
     assert F.piece_text("你喜欢吃什么？|我喜欢吃面条。", 0, 6) == "你喜欢吃什么？"
     assert F.piece_text("你喜欢吃什么？|我喜欢吃面条。", 6, 12) == "我喜欢吃面条。"
     assert F.piece_text("对|我！", 0, 2) == "对|我！"
+    assert F.piece_text("《红楼梦》很好", 0, 5) == "《红楼梦》很好"
 
 
 def test_windows_cut_on_scene_and_max():
@@ -128,6 +129,21 @@ def test_pick_problems_all_v2_checks(dic):
     w_de = src("我的。")
     de_ok = [{"w": "我", "entry": "A", "glosses": [1]}, {"w": "的", "entry": "A", "glosses": [1, 2, 3, 4]}]
     assert "1-2 senses" in F.pick_problems(w_de, _answer("我的。", de_ok, pinyin="wǒ de。"), dic)[0]
+    # Fix #1: '|' in source cue still caught even if model stripped it without splitting
+    w_pipe = src("你喜欢吗？|喜欢。")
+    pipe_ok = [{"w": "你", "entry": "A", "glosses": [1]}, {"w": "喜欢", "entry": "A", "glosses": [1]},
+               {"w": "吗", "entry": "A", "glosses": [1]}, {"w": "喜欢", "entry": "A", "glosses": [1]}]
+    assert "'|'" in F.pick_problems(w_pipe, _answer("你喜欢吗？喜欢。", pipe_ok,
+                                                    pinyin="nǐ xǐhuan ma？ xǐhuan。"), dic)[0]
+    # Fix #2: single_card=True rejects multi-card recheck answer
+    two = {"cards": [_answer("我要", ok[:2], pinyin="wǒ yào")["cards"][0],
+                     _answer("走。", ok[2:], pinyin="zǒu。")["cards"][0]]}
+    assert "exactly 1 card" in F.pick_problems(w, two, dic, single_card=True)[0]
+    # Fix #5: internal split leaving <4 CJK chars is re-asked
+    w_short = src("我觉得还可以，对。")
+    short_split = {"cards": [_answer("我觉得还可以，", [], pinyin="wǒ juéde hái kěyǐ，")["cards"][0],
+                             _answer("对。", [], pinyin="duì。")["cards"][0]]}
+    assert any("fragment under 4" in p for p in F.pick_problems(w_short, short_split, dic))
 
 
 def test_glued_words_and_unlisted_names(dic):
@@ -173,7 +189,7 @@ def test_card_checks_out_or_fails(dic):
 def test_apply_audio_guards(dic):
     fin = F.Finalizer(dic)
     base = lambda: {"hanzi": "我要走。", "pinyin": "wǒ yào zǒu。", "english": "x",
-                    "words": dic.default_words("我要走。"), "flag_fields": [], "audio_ok": True}
+                    "words": dic.default_words("我要走。"), "flags": {}, "flag_fields": [], "audio_ok": True}
 
     # Change with reason "ok" or "" is rejected
     c = base()
@@ -184,6 +200,12 @@ def test_apply_audio_guards(dic):
     c = base()
     fin.apply_audio(c, {"audio": "mismatch", "hanzi": "我想走。", "pinyin": "", "fumbled": True, "reason": "other"})
     assert not c.get("needs_recheck") and not c["audio_ok"]
+
+    # Bad audio fix (Gemini pinyin doesn't fit its corrected hanzi) fails instead of passing silently
+    c = base()
+    fin.apply_audio(c, {"audio": "match", "hanzi": "我想走。", "pinyin": "wǒ zǒu。",
+                        "fumbled": False, "reason": "misheard"})
+    assert c["audio_bad_fix"] and "doesn't fit" in F.Finalizer.problems(c)[0]
 
     # Valid hanzi fix with empty pinyin regenerates temporary pinyin and triggers Haiku recheck
     c = base()

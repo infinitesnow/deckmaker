@@ -16,7 +16,7 @@ from build_deck import slice_audio
 from cleanup import SCHEMA as TEXT_SCHEMA, reask_prompt, system_for
 from dictionary import dict_for
 from finalize import finalize_video, pick_problems
-from paths import load_json, pass_path, state_path, write_json
+from paths import deck_of, load_json, pass_path, state_path, write_json
 
 DEFAULT_BACKEND = "gemini:gemini-3.8-flash"
 TEXT_BACKEND = "claude-batch:claude-haiku-5-5"
@@ -69,7 +69,7 @@ def _recheck_prompt(c, before, after, dic, locked_py):
     ])
 
 
-def recheck(args, video_dirs):
+def recheck(args, video_dirs, only=None):
     """Run Haiku (with 1 re-ask) for cards changed by audio_check, persisting after each batch."""
     todo = {}
     for vdir in video_dirs:
@@ -77,6 +77,8 @@ def recheck(args, video_dirs):
         cards, done = _load_cards(vdir), load_json(pass_path(vdir, "audio_check.json"))
         for i, c in enumerate(cards):
             if not c.get("needs_recheck") or c.get("skip"):
+                continue
+            if only is not None and not {k for k, _, _ in c["sources"]} <= set(only.get(vdir.name, ())):
                 continue
             w = [{"start": c["start"], "hanzi": c["hanzi"], "words": dic.default_words(c["hanzi"])}]
             first = _recheck_prompt(c, cards[i - 1]["hanzi"] if i else "",
@@ -93,15 +95,17 @@ def recheck(args, video_dirs):
         by_video = {}
         for rid, ans in results.items():
             if rid not in todo:
+                print(f"  skipped recheck result for {rid}: not in this run", flush=True)
                 continue
             vdir, c, w, _, dic, _, _ = todo[rid]
-            got = (ans.get("cards") or [{}])[0]
+            cards_out = ans.get("cards") or []
+            got = cards_out[0] if len(cards_out) == 1 else {}
             by_video.setdefault(vdir, {})[c["id"]] = {
-                "hanzi": c["hanzi"], "pinyin": got.get("pinyin", "").strip() or c["pinyin"],
+                "hanzi": got.get("hanzi", ""), "pinyin": got.get("pinyin", "").strip() or c["pinyin"],
                 "english": got.get("english", "").strip(), "words": got.get("words", []),
                 "needs_grammar": bool(got.get("needs_grammar")),
                 "grammar_focus": got.get("grammar_focus", "").strip(),
-                "problems": pick_problems(w, ans, dic), "attempt": attempt[0], "raw": ans,
+                "problems": pick_problems(w, ans, dic, single_card=True), "attempt": attempt[0], "raw": ans,
             }
         for vdir, vs in by_video.items():
             path = pass_path(vdir, "audio_check.json")
@@ -111,13 +115,14 @@ def recheck(args, video_dirs):
                     done[cid]["text"] = t
             write_json(path, done, ensure_ascii=False, indent=1, sort_keys=True)
 
+    deck_tag = "_".join(sorted({deck_of(vdir) for vdir in video_dirs}))
     backend = llm.sync_backend(args.text_backend) if (args.sample or args.keys) else args.text_backend
     reqs = [llm.Request(rid, sys_p, first, TEXT_SCHEMA)
             for rid, (_, c, _, first, _, sys_p, fix) in todo.items()
             if not ((fix.get("text") or {}).get("hanzi") == c["hanzi"]
                     and (fix.get("text") or {}).get("attempt", 0) >= 1)]
     llm.run(reqs, backend, save_text, effort="low", jobs=args.jobs,
-            verbose=bool(args.sample), state=state_path("audio_recheck.json"))
+            verbose=bool(args.sample), state=state_path(f"audio_recheck_{deck_tag}.json"))
 
     reask_reqs = []
     for rid, (vdir, c, w, first, dic, sys_p, _) in todo.items():
@@ -128,7 +133,7 @@ def recheck(args, video_dirs):
     if reask_reqs:
         attempt[0] = 2
         llm.run(reask_reqs, backend, save_text, effort="low", jobs=args.jobs,
-                verbose=bool(args.sample), state=state_path("audio_recheck_again.json"))
+                verbose=bool(args.sample), state=state_path(f"audio_recheck_again_{deck_tag}.json"))
 
 
 def main():
@@ -164,7 +169,9 @@ def main():
 
     requests_ = []
     for vdir, i, c, cards in reqs:
-        clip = vdir / "clips" / "check" / f"{vdir.name}_{c['id'].replace(':', '_').replace('+', 'p')}.mp3"
+        cid_safe = c["id"].replace(":", "_").replace("+", "p")
+        clip = (vdir / "clips" / "check"
+                / f"{vdir.name}_{cid_safe}_{int(c['start'] * 100)}_{int(c['end'] * 100)}.mp3")
         slice_audio(vdir / "audio.mka", c["start"], c["end"], clip)
         rid = f"{vdir.name}|{c['id']}"
         info[rid] = (vdir, c)
@@ -193,7 +200,7 @@ def main():
     llm.run(requests_, args.backend, save, effort=args.thinking, jobs=args.jobs, verbose=bool(args.sample))
     for vdir in touched:
         finalize_video(vdir)
-    recheck(args, sorted(touched) if args.sample else list(args.video_dirs))
+    recheck(args, sorted(touched) if args.sample else list(args.video_dirs), only=only)
 
 
 if __name__ == "__main__":

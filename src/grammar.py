@@ -12,7 +12,7 @@ from pathlib import Path
 
 import llm
 from finalize import finalize_video
-from paths import load_json, pass_path, state_path, write_json
+from paths import deck_of, load_json, pass_path, state_path, write_json
 
 DEFAULT_BACKEND = "claude-batch:claude-sonnet-5-5"
 
@@ -101,16 +101,19 @@ def main():
     def save(results):
         by_video = {}
         for rid, v in results.items():
-            if rid in info:
-                vdir, c = info[rid]
-                by_video.setdefault(vdir, {})[c["id"]] = {"hanzi": c["hanzi"], "note": v["note"].strip()}
+            if rid not in info:
+                print(f"  skipped grammar result for {rid}: not in this run", flush=True)
+                continue
+            vdir, c = info[rid]
+            by_video.setdefault(vdir, {})[c["id"]] = {"hanzi": c["hanzi"], "note": v["note"].strip()}
         for vdir, vs in by_video.items():
             path = pass_path(vdir, "grammar.json")
             write_json(path, load_json(path) | vs, ensure_ascii=False, indent=1, sort_keys=True)
 
+    deck_tag = "_".join(sorted({deck_of(vdir) for vdir in args.video_dirs}))
     backend = llm.sync_backend(args.backend) if (args.sample or args.keys) else args.backend
     llm.run(reqs, backend, save, effort=args.effort, jobs=args.jobs,
-            verbose=bool(args.sample), state=state_path("grammar_batch.json"))
+            verbose=bool(args.sample), state=state_path(f"grammar_batch_{deck_tag}.json"))
 
 
 if __name__ == "__main__":
