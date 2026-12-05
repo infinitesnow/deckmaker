@@ -35,6 +35,9 @@ LEVELS = ["1", "2", "3", "4", "5", "6", "7-9"]
 LEVEL_NUM = {"1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7-9": 7}
 UNKNOWN = 99
 MIN_CONF = 0.6
+# a cue shorter than this can't hold its line: typed captions have
+# zero-length cues (a few ms) next to the real one (seen in Peppa)
+MIN_CUE_SECONDS = 0.2
 # below this, the hanzi and the on-screen pinyin disagree: junk read from the
 # background, or a subtitle glitched in the video itself (qa.py)
 MIN_AGREEMENT = 0.6
@@ -210,6 +213,7 @@ class Classifier:
         skip = ("dropped in review" if cue.get("review", {}).get("text") == "drop" else
                 "no hanzi" if not CJK_RE.search(hanzi) else
                 "low OCR confidence" if cue.get("conf", 1.0) < MIN_CONF else
+                "cue too short for a clip" if cue["end"] - cue["start"] < MIN_CUE_SECONDS else
                 "hanzi/pinyin mismatch" if agreement is not None and agreement < MIN_AGREEMENT
                 else None)
         out.update(skip=skip, agreement=None if agreement is None else round(agreement, 3))

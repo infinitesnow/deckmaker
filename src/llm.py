@@ -170,7 +170,7 @@ def run_claude_batch(reqs, model, save, effort, usage, state):
             write_json(state, batches)
         else:
             state.unlink()
-        print(f"  {b.id}: saved {len(got)}", flush=True)
+        print(f"  {b.id}: {len(got)} results received", flush=True)
     if failed:
         print(f"{failed} requests failed: re-run to retry them", flush=True)
 

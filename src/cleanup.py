@@ -268,7 +268,11 @@ def main():
                 continue
             v = videos[name]
             w = wins[rid]
-            specs, notes = check_window(w, res, dic, v.by_key)
+            try:
+                specs, notes = check_window(w, res, dic, v.by_key)
+            except Exception as e:  # noqa: BLE001 - one bad window must not lose the batch
+                print(f"  {rid}: not saved ({type(e).__name__}: {e}); it stays pending", flush=True)
+                continue
             entry = {"keys": [key(c) for c in w], "version": PROMPT_VERSION,
                      "model": args.backend, "cards": specs, "notes": notes, "raw": res}
             if args.out:

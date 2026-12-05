@@ -22,21 +22,18 @@ from paths import pass_path, state_path
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_BACKEND = "claude-batch:claude-sonnet-5-5"  # chosen 2026-12-05 over Opus, Kimi, Gemini
 
-SYSTEM = """You write the grammar note of a Mandarin sentence flashcard for an English-speaking learner. The card already shows the hanzi, pinyin, an English translation and a word-by-word dictionary breakdown; the note explains what those don't: how the constructions in focus make the sentence mean what it means.
+SYSTEM = """You write the grammar note of a Mandarin sentence flashcard for an English-speaking learner. The card already shows the hanzi, pinyin, an English translation and a word-by-word dictionary breakdown; the note explains only what those don't: how the constructions in focus make the sentence mean what it means.
 
-Format, plain text:
-- First line: the meaning of the whole sentence in quotes, adjusted from the given English only if it misses a nuance the note explains.
-- Then one line per construction: "X = explanation." Say what it does here, in a sentence or two, with an English parallel where one helps. Mention a common misreading when there is one (是 that is emphatic rather than "to be", 去 before a verb that isn't physical going).
-- Only what this sentence needs: 2-5 lines after the first, no headings, no pinyin for words the breakdown already has, no general lessons.
+Format, plain text, terse:
+- One line per construction in focus: "X = explanation." One or two short sentences on what it does here; an English parallel or a common misreading (是 that is emphatic rather than "to be", 去 before a verb that isn't physical going) only when it helps.
+- 1-3 lines in all. No restated translation, no headings, no pinyin, nothing the breakdown already says, no general lessons.
 
 Example
 Sentence: 但是我本来就是很喜欢独立地去学
 Note:
-"But I've always liked learning independently anyway."
-本来就 = "originally / by nature / already to begin with": this was true before and regardless of anything else. Here it's "I've always been like this."
-是 is emphatic, not "to be": it stresses the statement, like "I do like…".
-独立地 = independently. 地 (de) turns an adjective into an adverb before a verb, like English "-ly".
-去学 = "go about learning". 去 before a verb often isn't physical going: it marks taking an action, roughly "go and"."""
+本来就 = "already, by nature": it was true all along, so "I've always been like this".
+是 is emphatic, not "to be": like stressing "I *do* like…".
+独立地 = "independently": 地 turns an adjective into an adverb before a verb, like "-ly". 去学 = "go about learning": 去 before a verb marks taking action, not physical going."""
 
 SCHEMA = {"type": "object", "properties": {"note": {"type": "string"}},
           "required": ["note"], "additionalProperties": False}
