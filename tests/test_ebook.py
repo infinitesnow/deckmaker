@@ -98,3 +98,16 @@ def test_prefetch_pinyin_and_fixed_pinyin_flow(tmp_path, dic):
                  {"ch01_0001": {"keys": ["ch01_0001"], "version": 1, "attempt": 1, "raw": legacy}})
     cards_v1 = E.finalize_book(bdir, w, dic)
     assert cards_v1[0]["fail"] is None and cards_v1[0]["pinyin"] == "Fúguì zǒu le。"
+
+    # Leftover glued non-dictionary word on attempt 2 is cleanly split in finalize_book
+    w2 = [{"id": "ch01_0002", "chapter_index": 1, "chapter": "第一章",
+           "hanzi": "那一天。", "pinyin": E.prefetch_pinyin("那一天。", dic),
+           "level": 1, "words": dic.default_words("那一天。")}]
+    glued_raw = {"cards": [{"i": 1, "fixed_pinyin": "", "english": "That day.",
+                            "words": [{"w": "那", "entry": "A", "glosses": [1]},
+                                      {"w": "一天", "entry": "", "glosses": []}],
+                            "needs_grammar": False, "grammar_focus": ""}]}
+    E.write_json(bdir / "passes" / "cleanup.json",
+                 {"ch01_0002": {"keys": ["ch01_0002"], "version": E.PROMPT_VERSION, "attempt": 2, "raw": glued_raw}})
+    cards_g = E.finalize_book(bdir, w2, dic)
+    assert cards_g[0]["fail"] is None and [x["word"] for x in cards_g[0]["words"]] == ["那", "一", "天"]

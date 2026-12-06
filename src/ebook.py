@@ -36,11 +36,11 @@ from pypinyin import Style, pinyin as py
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import llm
 from build_deck import CSS, breakdown_table, mark_names
-from dictionary import Dictionary, dict_for, level_name, sentence_level
+from dictionary import Dictionary, LETTERS, dict_for, level_name, sentence_level
 from finalize import _check_words, cjk
 from grammar import SCHEMA as GRAMMAR_SCHEMA, SYSTEM as GRAMMAR_SYSTEM, prompt as grammar_prompt
 from paths import CJK_RE, DECKS_DIR, ROOT, load_json, state_path, write_json
-from pinyin import fullwidth, pinyin_fits, reading_mismatches
+from pinyin import fullwidth, pinyin_fits, reading_mismatches, word_pinyin
 
 BOOKS_DIR = ROOT / "books"
 HAIKU_BACKEND = "claude-batch:claude-haiku-5-5"
@@ -431,6 +431,24 @@ def window_problems(w, result, dic):
     return out
 
 
+def _split_glued(w, dic):
+    """Fallback for finalize_book: split a leftover non-dictionary compound into
+    longest CC-CEDICT subwords, picking the entry matching pypinyin's reading."""
+    out, i, n = [], 0, len(w)
+    while i < n:
+        hit = next((w[i:j] for j in range(n, i, -1) if (i, j) != (0, n) and dic.candidates(w[i:j])), None)
+        piece = hit or w[i]
+        cands = dic.candidates(piece) if hit else []
+        if cands:
+            want = word_pinyin(piece)
+            idx = next((k for k, (pron, _) in enumerate(cands) if pron == want), 0)
+            out.append({"w": piece, "entry": LETTERS[idx], "glosses": [1]})
+        else:
+            out.append({"w": piece, "entry": "", "glosses": []})
+        i += len(piece)
+    return out
+
+
 # ---------------------------------------------------------------- finalize & build
 def finalize_book(bdir, items, dic):
     clean = load_json(bdir / "passes" / "cleanup.json")
@@ -449,6 +467,14 @@ def finalize_book(bdir, items, dic):
             py = _resolve_pinyin(src, g)
             english = g.get("english", "").strip()
             ws = _norm_words(g.get("words", []))
+            if allow_blank and ws and "".join(x["w"] for x in ws) == cjk(hanzi):
+                expanded = []
+                for x in ws:
+                    if x.get("entry") != "NAME" and not dic.candidates(x["w"]) and dic.glued(x["w"]):
+                        expanded.extend(_split_glued(x["w"], dic))
+                    else:
+                        expanded.append(x)
+                ws = expanded
             wprobs = []
             if ws and "".join(x["w"] for x in ws) == cjk(hanzi):
                 wprobs, words = _check_words(ws, dic, allow_blank=allow_blank)
