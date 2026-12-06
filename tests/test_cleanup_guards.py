@@ -302,3 +302,25 @@ def test_claude_batch_drops_expired_and_stale(tmp_path, monkeypatch):
         llm.run_claude_batch([req], "m", lambda got: None, "low", llm.Usage(), state)
     assert len(created) == 1 and len(created[0]) == 1
     assert json.loads(state.read_text()) == [{"id": "b1", "ids": {"r1": "vidB|2.00"}, "hashes": {"r1": same}}]
+
+
+def test_fatal_api_error_stops_immediately(monkeypatch):
+    from types import SimpleNamespace
+    import llm
+
+    calls = 0
+
+    def fake_post(*a, **kw):
+        nonlocal calls
+        calls += 1
+        return SimpleNamespace(status_code=429, text='{"error": {"message": "generate_requests_per_model_per_day"}}')
+
+    monkeypatch.setattr(llm.requests, "post", fake_post)
+    with pytest.raises(llm.FatalAPIError, match="HTTP 429"):
+        llm._post("https://example.invalid", {}, {})
+    assert calls == 1
+
+    reqs = [llm.Request(f"r{i}", "s", "u", {}) for i in range(5)]
+    with pytest.raises(SystemExit):
+        llm.run_parallel(reqs, lambda r: (_ for _ in ()).throw(llm.FatalAPIError("quota")),
+                         lambda d: None, llm.Usage(), jobs=2, verbose=False)

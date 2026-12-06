@@ -117,7 +117,11 @@ def _claude_usage(usage, msg):
 
 
 def claude_call(cl, model, req, effort="low"):
-    msg = cl.messages.create(**claude_params(model, req, effort))
+    import anthropic
+    try:
+        msg = cl.messages.create(**claude_params(model, req, effort))
+    except (anthropic.BadRequestError, anthropic.AuthenticationError, anthropic.PermissionDeniedError) as e:
+        raise FatalAPIError(str(e)) from None
     u = msg.usage
     cached = u.cache_read_input_tokens or 0
     return _claude_parse(msg), {
@@ -253,19 +257,29 @@ def _collect_one(cl, batches, idx, save, usage, state):
     return failed, False
 
 
+class FatalAPIError(RuntimeError):
+    """Non-retryable API error (e.g. bad request, auth, daily quota exhausted)."""
+
+
 # ---------------------------------------------------------------- Gemini
 def _post(url, headers, body, tries=6):
+    last = "no response"
     for attempt in range(tries):
         try:
             r = requests.post(url, headers=headers, json=body, timeout=300)
-        except requests.RequestException:
+        except requests.RequestException as e:
+            last = f"{type(e).__name__}: {e}"
             r = None
         if r is not None and r.status_code == 200:
             return r.json()
-        if r is not None and r.status_code < 500 and r.status_code not in (408, 409, 429):
-            raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
+        if r is not None:
+            last = f"HTTP {r.status_code}: {r.text[:300]}"
+            if r.status_code == 429 and any(k in r.text for k in ("per_day", "PerDay", "billing")):
+                raise FatalAPIError(last)
+            if r.status_code < 500 and r.status_code not in (408, 409, 429):
+                raise FatalAPIError(last)
         time.sleep(min(60, 2 ** attempt + random.random()))
-    raise RuntimeError(f"gave up after {tries} tries: {url}")
+    raise RuntimeError(f"gave up after {tries} tries ({last}): {url}")
 
 
 def gemini_schema(schema):
@@ -314,12 +328,19 @@ def gemini_call(model, req, thinking="low"):
 # ---------------------------------------------------------------- parallel + entry
 def run_parallel(reqs, call, save, usage, jobs, verbose):
     done = 0
+    fatal = None
     with ThreadPoolExecutor(jobs) as pool:
         futs = {pool.submit(call, r): r for r in reqs}
         for f in as_completed(futs):
             r = futs[f]
             try:
                 v, u = f.result()
+            except FatalAPIError as e:
+                fatal = e
+                print(f"fatal API error ({r.id}): {e}", file=sys.stderr, flush=True)
+                for other in futs:
+                    other.cancel()
+                break
             except Exception as e:  # noqa: BLE001 - logged, retried on next run
                 print(f"  {r.id}: {e}", flush=True)
                 continue
@@ -333,6 +354,8 @@ def run_parallel(reqs, call, save, usage, jobs, verbose):
             done += 1
             if not verbose and done % 200 == 0:
                 print(f"  {done}/{len(reqs)}  {usage}", flush=True)
+    if fatal is not None:
+        raise SystemExit(1)
 
 
 def run(reqs, backend, save, *, effort="low", jobs=8, state=None, verbose=False):
