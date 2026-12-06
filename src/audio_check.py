@@ -49,7 +49,8 @@ SCHEMA = {
 
 def _load_cards(vdir):
     p = vdir / "cards.json"
-    if not p.exists():
+    ac = pass_path(vdir, "audio_check.json")
+    if not p.exists() or (ac.exists() and ac.stat().st_mtime > p.stat().st_mtime):
         finalize_video(vdir)
     return load_json(p, [])
 
