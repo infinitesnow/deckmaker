@@ -5,6 +5,7 @@ resources/api-key.txt
 
 # large or generated data: kept on disk, not in git
 videos/
+books/
 out/
 resources/models/
 
