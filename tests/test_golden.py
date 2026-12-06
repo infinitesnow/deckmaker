@@ -23,6 +23,9 @@ def ocr():
 
 @pytest.mark.parametrize("clip", CLIPS, ids=lambda p: p.name)
 def test_golden(clip, ocr):
-    got = extract(clip / "video.mkv", BY_NAME["bottom_band"], ocr)
+    mkv = clip / "video.mkv"
+    if not mkv.exists():
+        pytest.skip("missing test media; run tests/fetch_data.py")
+    got = extract(mkv, BY_NAME["bottom_band"], ocr)
     want = json.loads((clip / "expected_cues.json").read_text())
     assert got == want

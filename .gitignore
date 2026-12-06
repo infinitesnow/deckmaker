@@ -9,6 +9,15 @@ books/
 out/
 resources/models/
 
+# copyrighted / binary test media (redownload via tests/fetch_data.py)
+tests/data/**/*.mkv
+tests/data/**/*.jpg
+*.mkv
+*.mp4
+*.webm
+*.epub
+*.apkg
+
 # tooling
 .venv/
 __pycache__/

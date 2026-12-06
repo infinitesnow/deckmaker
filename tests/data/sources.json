@@ -1,0 +1,46 @@
+{
+  "clips": {
+    "cases/dropped_guang": {"id": "Io9iLFWEcaE", "start": 627, "duration": 15.1},
+    "cases/glitch_duplicated_line": {"id": "m-ic7EMP_0A", "start": 172, "duration": 13.4},
+    "cases/glitch_pinyin_mismatch": {"id": "1jXigVspleU", "start": 42, "duration": 22.8},
+    "cases/hallucinated_wang": {"id": "PsfLDrvfj1I", "start": 886, "duration": 12.7},
+    "cases/intro_fragments_bracket": {"id": "sEzhUHgm6y0", "start": 10, "duration": 55.0},
+    "cases/junk_blobs": {"id": "Rju97nYZi1w", "start": 243, "duration": 45.2},
+    "cases/junk_chang_erhu": {"id": "Io9iLFWEcaE", "start": 1026, "duration": 16.0},
+    "cases/junk_li": {"id": "KTCzAh8OiP0", "start": 198, "duration": 12.7},
+    "cases/junk_ri_1": {"id": "Rju97nYZi1w", "start": 12, "duration": 15.5},
+    "cases/junk_ri_2": {"id": "Rju97nYZi1w", "start": 122, "duration": 18.9},
+    "cases/junk_xin": {"id": "uLGlfqZf-ws", "start": 409, "duration": 15.8},
+    "cases/quote_shuai": {"id": "m-ic7EMP_0A", "start": 128, "duration": 15.5},
+    "cases/sayonara_paren": {"id": "sEzhUHgm6y0", "start": 183, "duration": 17.1},
+    "cases/source_missing_words": {"id": "PsfLDrvfj1I", "start": 114, "duration": 14.1},
+    "clips/box_no_english": {"id": "m-ic7EMP_0A", "start": 126, "duration": 93.9},
+    "clips/narrow_box_letterbox": {"id": "dJ2C94C1uxg", "start": 271, "duration": 94.8},
+    "clips/new_street": {"id": "Ao4DU5yfCco", "start": 200, "duration": 70.0},
+    "clips/new_white_studio": {"id": "8EXHCbzYHq0", "start": 200, "duration": 130.0},
+    "clips/old_full_box": {"id": "sEzhUHgm6y0", "start": 42.4, "duration": 90.7},
+    "clips/outdoor_sparse": {"id": "Io9iLFWEcaE", "start": 731, "duration": 90.5}
+  },
+  "detect": {
+    "bottom_band": [
+      "1NxvQ2Puam0",
+      "2idX7w0gs4k",
+      "ERPf3TbiK0E",
+      "Io9iLFWEcaE",
+      "VH7aC2lbg1c",
+      "WA9CCC1Apys",
+      "ZJjq7UKWwZE",
+      "dJ2C94C1uxg",
+      "iNJD14ak0J0",
+      "wQxmK1CZwik"
+    ],
+    "none": [
+      "GBCR-k5PJXU",
+      "H6W2uNuIm9o",
+      "JOI6naLEpMI",
+      "OapHOYtNY9w",
+      "fwvouxo2Srw",
+      "rMde75UM98M"
+    ]
+  }
+}

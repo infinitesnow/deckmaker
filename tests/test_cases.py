@@ -40,7 +40,10 @@ def params():
 
 @pytest.mark.parametrize("case", list(params()))
 def test_case(case, ocr, dic):
-    cues = extract(TESTDATA / case["clip"] / "video.mkv", BY_NAME["bottom_band"], ocr)
+    mkv = TESTDATA / case["clip"] / "video.mkv"
+    if not mkv.exists():
+        pytest.skip("missing test media; run tests/fetch_data.py")
+    cues = extract(mkv, BY_NAME["bottom_band"], ocr)
     kept = [c for c in map(dic.filter_cue, cues) if not c["skip"]]
     hanzi = [c["hanzi"] for c in kept]
     english = [c["english"] for c in kept]
