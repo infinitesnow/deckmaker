@@ -310,6 +310,18 @@ def reask_prompt(first_prompt, w, answer, problems, dic):
     ])
 
 
+def _norm_words(ws):
+    """Accept 'A) wǒ' as 'A' when Haiku copies the dictionary header into entry."""
+    out = []
+    for x in ws:
+        if not CJK_RE.search(x["w"]):
+            continue
+        e = (x.get("entry") or "").strip()
+        m = re.match(r"^([A-Fa-f])\)", e)
+        out.append({**x, "entry": m.group(1).upper()} if m else x)
+    return out
+
+
 def window_problems(w, result, dic):
     got = result.get("cards") or []
     if len(got) != len(w) or [g.get("i") for g in got] != list(range(1, len(w) + 1)):
@@ -326,7 +338,7 @@ def window_problems(w, result, dic):
             out.append(f"Card {n}: pinyin must not be empty.")
         elif not pinyin_fits(hanzi, py):
             out.append(f"Card {n}: pinyin {py!r} doesn't read the hanzi syllable by syllable.")
-        ws = [x for x in g.get("words", []) if CJK_RE.search(x["w"])]
+        ws = _norm_words(g.get("words", []))
         if "".join(x["w"] for x in ws) != cjk(hanzi):
             out.append(f"Card {n}: the words must spell {hanzi!r} in order.")
             continue
@@ -355,7 +367,7 @@ def finalize_book(bdir, items, dic):
             hanzi = src["hanzi"]
             py = fullwidth(g.get("pinyin", "").strip())
             english = g.get("english", "").strip()
-            ws = [x for x in g.get("words", []) if CJK_RE.search(x["w"])]
+            ws = _norm_words(g.get("words", []))
             wprobs = []
             if ws and "".join(x["w"] for x in ws) == cjk(hanzi):
                 wprobs, words = _check_words(ws, dic, allow_blank=allow_blank)
