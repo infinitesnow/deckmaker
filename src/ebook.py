@@ -30,6 +30,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 import genanki
+import jieba
+from pypinyin import Style, pinyin as py
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import llm
@@ -43,7 +45,7 @@ from pinyin import fullwidth, pinyin_fits, reading_mismatches
 BOOKS_DIR = ROOT / "books"
 HAIKU_BACKEND = "claude-batch:claude-haiku-5-5"
 SONNET_BACKEND = "claude-batch:claude-sonnet-5-5"
-PROMPT_VERSION = 1
+PROMPT_VERSION = 2
 WINDOW_SIZE = 6
 CONTEXT = 2
 MAX_SENT_CJK = 48
@@ -52,6 +54,10 @@ MIN_SPLIT_CJK = 12
 # Conservative traditional->simplified fixes for EPUBs converted from Traditional Chinese
 # (leaves ambiguous characters like 沈/宁 untouched).
 _TRAD_CHAR = str.maketrans("麽後牠夥於屍紮扞", "么后它伙于尸扎捍")
+_CJK_OR_PUNCT = r"[\u4e00-\u9fff，。！？；：、“”‘’（）《》【】—…]"
+_SECTION_RE = re.compile(r"^(?:[一二三四五六七八九十百零]+|第[一二三四五六七八九十百零\d]+[章节回部])$")
+_OPEN_PUNCT = set("“‘「『（【《([")
+_CLOSE_PUNCT = set("，。！？；：、…”’」』）】》—.,?!:;)]")
 _FRONT_TITLES = {"封面", "版权", "版权信息", "目录", "作者简介", "内容简介", "出版说明", "序", "序言", "前言", "引子", "致谢", "后记"}
 
 READ_FIELDS = [{"name": n} for n in ("Hanzi", "Pinyin", "English", "Breakdown", "Source")]
@@ -71,9 +77,9 @@ You receive a window of consecutive numbered sentences (#1..#N) from a chapter, 
 
 For each sentence:
 - i: the sentence's number (1..N).
-- pinyin: the sentence's pinyin line, spaced by word, with proper neutral tones (shíhou, dōngxi, bàba), capitalised names and sentence starts, 一/不 tone sandhi, and numbers read as spoken. Must match every character of hanzi and agree with your chosen dictionary entries.
+- fixed_pinyin: "" when the given prefetched `pinyin` is already accurate. Otherwise write the full corrected pinyin line — fix wrong polyphone readings (e.g. 地 dì->de, 得 dé->de, 长 cháng->zhǎng, 还 hái->huán, 行 xíng->háng, 着 zhe->zháo, 了 le->liǎo), spoken numbers (1. -> Yī.), wrong neutral tones, proper-name capitalization (e.g. 陈清扬 -> Chén Qīngyáng), or broken word splits; do NOT rewrite the line for trivial spacing differences. Must match every character of hanzi and agree with your chosen dictionary entries.
 - english: a natural English translation of EXACTLY this sentence (use context to resolve pronouns and tone, but never include content from neighbouring sentences).
-- words: the sentence's Chinese words in order, spelling its Chinese characters exactly. Keep the given split where convincing and re-segment where not: split glued non-dictionary phrases (几张 -> 几 + 张) and compounds whose dictionary sense doesn't fit here (有用 -> 有 + 用). Use entry "NAME" for characters, surnames, places, or brands (e.g. 福贵, 家珍, 王二). Otherwise pick the CC-CEDICT entry letter matching this sentence's reading and meaning, and ONLY the 1-2 gloss numbers that fit this sentence. Use entry "" when the word isn't in the dictionary.
+- words: the sentence's Chinese words in order, spelling its Chinese characters exactly. Keep the given split where convincing and re-segment where not: split glued non-dictionary phrases (几张 -> 几 + 张) and compounds whose dictionary sense doesn't fit here (有用 -> 有 + 用). Use entry "NAME" for characters, surnames, places, or brands (e.g. 福贵, 家珍, 王二, 陈清扬). Otherwise pick the CC-CEDICT entry letter matching this sentence's reading and meaning, and ONLY the 1-2 gloss numbers that fit this sentence. Use entry "" when the word isn't in the dictionary.
 - needs_grammar: true when a learner at this sentence's level couldn't work out how the sentence means what the English says from the word glosses alone (constructions like 本来就, 把/被, result/potential complements, 是…的, 连…都, 越…越, 倒, 却, etc.). A plain 了 or question particle alone is not enough.
 - grammar_focus: those constructions in a few words, else ""."""
 
@@ -83,7 +89,7 @@ SCHEMA = {
         "type": "object",
         "properties": {
             "i": {"type": "integer"},
-            "pinyin": {"type": "string"},
+            "fixed_pinyin": {"type": "string"},
             "english": {"type": "string"},
             "words": {"type": "array", "items": {
                 "type": "object",
@@ -98,7 +104,7 @@ SCHEMA = {
             "needs_grammar": {"type": "boolean"},
             "grammar_focus": {"type": "string"},
         },
-        "required": ["i", "pinyin", "english", "words", "needs_grammar", "grammar_focus"],
+        "required": ["i", "fixed_pinyin", "english", "words", "needs_grammar", "grammar_focus"],
         "additionalProperties": False,
     }}},
     "required": ["cards"],
@@ -143,7 +149,52 @@ def normalize_text(s):
     s = s.translate(_TRAD_CHAR)
     s = re.sub(r"乾(?!坤|隆)", "干", s)
     s = s.replace("藉着", "借着").replace("彷佛", "仿佛")
+    s = re.sub(rf"(?<={_CJK_OR_PUNCT})\s+(?={_CJK_OR_PUNCT})", "", s)
     return s.strip()
+
+
+def _cap_first(s):
+    m = re.search(r"[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]", s)
+    if not m:
+        return s
+    i = m.start()
+    return s[:i] + s[i].upper() + s[i + 1:]
+
+
+def _token_pinyin(tok, dic):
+    """Pinyin for one jieba CJK token: prefer unambiguous CC-CEDICT multi-char reading
+    (preserves neutral tones and syllable apostrophes), else pypinyin."""
+    if len(tok) >= 2:
+        cands = dic.candidates(tok)
+        if cands and len({c[0] for c in cands}) == 1:
+            p = cands[0][0]
+            ced = dic.cedict.get(tok, [])
+            is_proper = bool(ced) and all(e[2] for e in ced) and not any("surname" in g for e in ced for g in e[1])
+            return _cap_first(p) if is_proper else p
+    parts = [s[0] for s in py(tok, style=Style.TONE)]
+    return "".join(("'" + s if i and s[:1] in "aeoāáǎàēéěèōóǒò" else s) for i, s in enumerate(parts))
+
+
+def prefetch_pinyin(hanzi, dic):
+    """Generate baseline word-spaced pinyin via jieba + CC-CEDICT/pypinyin so the LLM
+    only has to emit `fixed_pinyin` when a correction is actually needed."""
+    out = []
+    for tok in jieba.cut(hanzi):
+        if not tok.strip():
+            continue
+        if CJK_RE.search(tok):
+            p = _token_pinyin(tok, dic)
+            out.append((" " if out and out[-1][-1] not in _OPEN_PUNCT else "") + p)
+        else:
+            for ch in tok:
+                if ch in _CLOSE_PUNCT:
+                    out.append(ch)
+                elif ch in _OPEN_PUNCT:
+                    out.append((" " if out and out[-1][-1] not in _OPEN_PUNCT else "") + ch)
+                elif ch.strip():
+                    need_sp = bool(out) and out[-1][-1] not in _OPEN_PUNCT and not out[-1][-1].isalnum()
+                    out.append((" " if need_sp else "") + ch)
+    return _cap_first(fullwidth("".join(out).strip()))
 
 
 def _split_long_clause(sent):
@@ -199,9 +250,25 @@ def split_paragraph(para):
     return final
 
 
-def parse_epub(epub_path, include_front=False):
+def _split_sections(title, body):
+    """Split a chapter's body paragraphs on standalone section headings (一, 二, ..., 第一节)."""
+    marks = [i for i, b in enumerate(body) if _SECTION_RE.match(b)]
+    if len(marks) < 2:
+        return [(title, body)]
+    out = []
+    if marks[0] > 0:
+        out.append((title, body[:marks[0]]))
+    for k, start in enumerate(marks):
+        end = marks[k + 1] if k + 1 < len(marks) else len(body)
+        sec_body = body[start + 1:end]
+        if sec_body:
+            out.append((body[start], sec_body))
+    return out
+
+
+def parse_epub(epub_path, include_front=False, select=None, split_sections=False):
     """Parse an EPUB into [{'index': int, 'title': str, 'sentences': [str]}]."""
-    chapters = []
+    chapters, spine_idx = [], 0
     with zipfile.ZipFile(epub_path) as z:
         container = ET.fromstring(z.read("META-INF/container.xml"))
         opf_path = container.find(".//{*}rootfile").attrib["full-path"]
@@ -226,19 +293,26 @@ def parse_epub(epub_path, include_front=False):
             if not include_front and (cjk_total < 400 or heading in _FRONT_TITLES):
                 continue
             body = paras[1:] if heading else paras
-            sents = [s for para in body for s in split_paragraph(para)]
-            if sents:
-                chapters.append({
-                    "index": len(chapters) + 1,
-                    "title": heading or f"Chapter {len(chapters) + 1}",
-                    "sentences": sents,
-                })
+            spine_idx += 1
+            if select is not None and spine_idx not in select:
+                continue
+            parts = _split_sections(heading or f"Chapter {spine_idx}", body) if split_sections else [
+                (heading or f"Chapter {spine_idx}", body)
+            ]
+            for sec_title, sec_body in parts:
+                sents = [s for para in sec_body for s in split_paragraph(para)]
+                if sents:
+                    chapters.append({
+                        "index": len(chapters) + 1,
+                        "title": sec_title,
+                        "sentences": sents,
+                    })
     return book_title, chapters
 
 
 # ---------------------------------------------------------------- windows & validation
 def build_items(chapters, dic):
-    """-> flat list of learnable sentences with stable IDs."""
+    """-> flat list of learnable sentences with stable IDs and prefetched jieba pinyin."""
     items = []
     for ch in chapters:
         seq = 0
@@ -252,6 +326,7 @@ def build_items(chapters, dic):
                 "chapter_index": ch["index"],
                 "chapter": ch["title"],
                 "hanzi": s,
+                "pinyin": prefetch_pinyin(s, dic),
                 "level": info["level"],
                 "words": info["words"],
             })
@@ -288,6 +363,7 @@ def window_prompt(all_items, w, dic, book_title):
     for n, c in enumerate(w, 1):
         lines += [
             f"#{n} {c['hanzi']}",
+            f"   pinyin: {c.get('pinyin', '')}",
             f"   level: {level_name(c['level'])}   words: {' '.join(x['word'] for x in c['words'])}",
         ]
     if after:
@@ -322,6 +398,11 @@ def _norm_words(ws):
     return out
 
 
+def _resolve_pinyin(src, g):
+    override = (g.get("fixed_pinyin") or g.get("pinyin") or "").strip()
+    return fullwidth(override) if override else fullwidth(src.get("pinyin", "").strip())
+
+
 def window_problems(w, result, dic):
     got = result.get("cards") or []
     if len(got) != len(w) or [g.get("i") for g in got] != list(range(1, len(w) + 1)):
@@ -331,13 +412,13 @@ def window_problems(w, result, dic):
     for n, (src, g) in enumerate(zip(w, got), 1):
         hanzi = src["hanzi"]
         english = g.get("english", "").strip()
-        py = fullwidth(g.get("pinyin", "").strip())
+        py = _resolve_pinyin(src, g)
         if not english:
             out.append(f"Card {n}: english must not be empty.")
         if not py:
             out.append(f"Card {n}: pinyin must not be empty.")
         elif not pinyin_fits(hanzi, py):
-            out.append(f"Card {n}: pinyin {py!r} doesn't read the hanzi syllable by syllable.")
+            out.append(f"Card {n}: pinyin {py!r} doesn't read the hanzi syllable by syllable (set fixed_pinyin).")
         ws = _norm_words(g.get("words", []))
         if "".join(x["w"] for x in ws) != cjk(hanzi):
             out.append(f"Card {n}: the words must spell {hanzi!r} in order.")
@@ -346,7 +427,7 @@ def window_problems(w, result, dic):
         out.extend(wprobs)
         if not wprobs and py and pinyin_fits(hanzi, py):
             for ch, card_s, entry_s in reading_mismatches(py, rows, hanzi):
-                out.append(f"Card {n} ({ch}): pinyin reads {card_s}, but chosen entry reads {entry_s}.")
+                out.append(f"Card {n} ({ch}): pinyin reads {card_s}, but chosen entry reads {entry_s} (fix fixed_pinyin or entry).")
     return out
 
 
@@ -365,7 +446,7 @@ def finalize_book(bdir, items, dic):
         for idx, src in enumerate(w):
             g = raw_cards[idx] if valid_len else {}
             hanzi = src["hanzi"]
-            py = fullwidth(g.get("pinyin", "").strip())
+            py = _resolve_pinyin(src, g)
             english = g.get("english", "").strip()
             ws = _norm_words(g.get("words", []))
             wprobs = []
@@ -490,6 +571,8 @@ def main():
     ap.add_argument("--slug", help="folder/output slug (default: derived from filename)")
     ap.add_argument("--title", help="override book title")
     ap.add_argument("--chapters", help="1-based chapter selection, e.g. '1' or '1-3'")
+    ap.add_argument("--split-sections", action="store_true",
+                    help="split chapters on standalone section headings (一, 二, ...)")
     ap.add_argument("--include-front", action="store_true", help="include preface/front matter")
     ap.add_argument("--limit", type=int, help="process only the first N sentences (runs synchronously)")
     ap.add_argument("--jobs", type=int, default=8)
@@ -501,12 +584,11 @@ def main():
     ap.add_argument("--out-dir", type=Path, default=DECKS_DIR)
     args = ap.parse_args()
 
-    book_title, chapters = parse_epub(args.epub, include_front=args.include_front)
+    select = _parse_range(args.chapters) if args.chapters else None
+    book_title, chapters = parse_epub(args.epub, include_front=args.include_front,
+                                      select=select, split_sections=args.split_sections)
     if args.title:
         book_title = args.title
-    if args.chapters:
-        wanted = _parse_range(args.chapters)
-        chapters = [ch for ch in chapters if ch["index"] in wanted]
     slug = args.slug or re.sub(r"[^\w\u4e00-\u9fff]+", "_", book_title).strip("_")
     bdir = BOOKS_DIR / slug
     (bdir / "passes").mkdir(parents=True, exist_ok=True)
