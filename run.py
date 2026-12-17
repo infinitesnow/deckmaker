@@ -5,6 +5,7 @@ Stages (all resumable):
   fetch    download + OCR (mc) or VTT captions (peppa) -> cues.json, audio.mka
   asr      local SenseVoice transcript per cue -> passes/asr.json
   cleanup  Claude Haiku 5.5 (Message Batches) -> passes/cleanup.json
+  grade    Gemini Decision 2 card grading (0 output tokens) -> passes/decision.json
   audio    Gemini Flash on flagged cards + Haiku recheck -> passes/audio_check.json
   grammar  Claude Sonnet 5.5 (Message Batches) -> passes/grammar.json
   build    finalize -> cards.json, slice clips, package .apkg + reports
@@ -25,7 +26,7 @@ from paths import DECKS, DECKS_DIR, LOGS, REPORTS, ROOT, load_json, video_dir  #
 
 PY = ROOT / ".venv" / "bin" / "python"
 LOW_CUES_PER_MIN = 3
-STAGES = ("fetch", "asr", "cleanup", "audio", "grammar", "build")
+STAGES = ("fetch", "asr", "cleanup", "grade", "audio", "grammar", "build")
 
 
 def videos(source):
@@ -154,6 +155,11 @@ def main():
         if start_idx <= STAGES.index("cleanup"):
             print("== cleanup (Claude Haiku 5.5)", flush=True)
             run_step("cleanup.py", done)
+            run_step("finalize.py", done, "--jobs", str(args.jobs), quiet=True)
+
+        if start_idx <= STAGES.index("grade"):
+            print("== grade (Gemini Decision 2)", flush=True)
+            run_step("decision_grade.py", done)
             run_step("finalize.py", done, "--jobs", str(args.jobs), quiet=True)
 
         if start_idx <= STAGES.index("audio") and not args.no_audio:

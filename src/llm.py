@@ -8,9 +8,10 @@ re-run only sends what is missing. Submitted Claude batches are recorded in
 out/state/<name>.json so an interrupted run collects them instead of paying twice.
 
 Backends ("<provider>:<model>"):
-  claude:<model>        Messages API, parallel (samples, --keys, tests)
-  claude-batch:<model>  Message Batches (half price, cached system prompt)
-  gemini:<model>        Gemini generateContent, parallel (supports audio)
+  claude:<model>           Messages API, parallel (samples, --keys, tests)
+  claude-batch:<model>     Message Batches (half price, cached system prompt)
+  gemini:<model>           Gemini generateContent, parallel (supports audio)
+  gemini-decision:<model>  Gemini Decisions API (v1beta/decisions, 0 output tokens)
 
 Keys:
   Claude: ANTHROPIC_API_KEY env var, else resources/api-key.txt
@@ -41,6 +42,13 @@ class Request:
     user: str
     schema: dict
     audio: list = field(default_factory=list)  # [(mime, bytes)], Gemini only
+
+
+@dataclass
+class DecisionRequest:
+    id: str
+    input: object  # str or list of multimodal content parts
+    questions: dict  # {qid: {"type": "noul"|"choice"|"score", "instructions": ..., "criteria"?: ...}}
 
 
 def sync_backend(backend):
@@ -323,6 +331,43 @@ def gemini_call(model, req, thinking="low"):
         "completion_tokens": m.get("candidatesTokenCount", 0) + m.get("thoughtsTokenCount", 0),
         "cached_tokens": m.get("cachedContentTokenCount", 0),
     }
+
+
+def decision_call(model, req):
+    """Call Gemini Decisions API (v1beta/decisions, 0 output tokens, up to 1000 questions/call)."""
+    body = {
+        "model": model,
+        "input": req.input,
+        "questions": req.questions,
+    }
+    data = _post(
+        "https://generativelanguage.googleapis.com/v1beta/decisions",
+        {"x-goog-api-key": api_key("GEMINI_API_KEY", Path.home() / "gemini-key.txt")},
+        body,
+    )
+    answers = data.get("answers")
+    if not isinstance(answers, dict):
+        raise RuntimeError(f"missing answers in decision response: {str(data)[:250]}")
+    m = data.get("usageMetadata") or data.get("usage") or {}
+    prompt_tok = (m.get("promptTokenCount") or m.get("inputTokenCount")
+                  or m.get("input_tokens") or m.get("prompt_tokens") or 0)
+    cached_tok = m.get("cachedContentTokenCount") or m.get("cached_tokens") or 0
+    return answers, {
+        "prompt_tokens": prompt_tok,
+        "completion_tokens": 0,
+        "cached_tokens": cached_tok,
+    }
+
+
+def run_decisions(reqs, save, *, model="gemini-decision-2", jobs=4, verbose=False):
+    """Send DecisionRequest list to Gemini Decisions API; call save({id: answers}) per result."""
+    usage = Usage()
+    if not reqs:
+        print("nothing to send")
+        return usage
+    run_parallel(reqs, lambda r: decision_call(model, r), save, usage, jobs, verbose)
+    print(f"usage: {usage}", flush=True)
+    return usage
 
 
 # ---------------------------------------------------------------- parallel + entry

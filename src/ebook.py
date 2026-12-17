@@ -154,7 +154,7 @@ def normalize_text(s):
 
 
 def _cap_first(s):
-    m = re.search(r"[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]", s)
+    m = re.search(r"[A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜĀÁǍÀĒÉĚÈĪÍǏÌŌÓǑÒŪÚǓÙǕǗǙǛ]", s)
     if not m:
         return s
     i = m.start()
@@ -452,6 +452,7 @@ def _split_glued(w, dic):
 # ---------------------------------------------------------------- finalize & build
 def finalize_book(bdir, items, dic):
     clean = load_json(bdir / "passes" / "cleanup.json")
+    decision = load_json(bdir / "passes" / "decision.json")
     grammar = load_json(bdir / "passes" / "grammar.json")
     cards = []
     for w in chunk_windows(items):
@@ -500,6 +501,13 @@ def finalize_book(bdir, items, dic):
                 fail.append("readings differ from pinyin: " + ", ".join(f"{ch} {p}/{e}" for ch, p, e in mism))
 
             lv, has_name, learnable = sentence_level(words)
+            dec = decision.get(src["id"])
+            needs_gram = bool(g.get("needs_grammar"))
+            skip_reason = None if learnable else "nothing to learn"
+            if dec and dec.get("hanzi") == hanzi:
+                needs_gram = bool(dec.get("needs_grammar"))
+                if dec.get("is_junk"):
+                    skip_reason = "decision: boilerplate/unlearnable"
             card = {
                 "id": src["id"],
                 "chapter_index": src["chapter_index"],
@@ -510,9 +518,9 @@ def finalize_book(bdir, items, dic):
                 "words": words,
                 "level": lv,
                 "has_name": has_name,
-                "needs_grammar": bool(g.get("needs_grammar")),
+                "needs_grammar": needs_gram,
                 "grammar_focus": g.get("grammar_focus", "").strip(),
-                "skip": None if learnable else "nothing to learn",
+                "skip": skip_reason,
                 "fail": "; ".join(fail) or None,
             }
             gram = grammar.get(src["id"])

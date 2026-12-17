@@ -225,6 +225,7 @@ class Finalizer:
         src = source_cues(vdir, self.dic)
         by_key = {cue_key(c): c for c in src}
         clean = load_json(pass_path(vdir, "cleanup.json"))
+        decision = load_json(pass_path(vdir, "decision.json"))
         audio = load_json(pass_path(vdir, "audio_check.json"))
         grammar = load_json(pass_path(vdir, "grammar.json"))
         asr = load_json(pass_path(vdir, "asr.json"))
@@ -241,19 +242,19 @@ class Finalizer:
                     for c in w:
                         out.append(self._build_card(
                             [(cue_key(c), 0, len(significant(c["hanzi"])))], {}, by_key,
-                            cutter, asr, audio, grammar, failed="the text model kept changing the text"))
+                            cutter, asr, decision, audio, grammar, failed="the text model kept changing the text"))
                 else:
                     for g, p in zip(raw_cards, pieces):
-                        out.append(self._build_card(p, g, by_key, cutter, asr, audio, grammar,
+                        out.append(self._build_card(p, g, by_key, cutter, asr, decision, audio, grammar,
                                                     allow_blank=allow_blank))
             else:
                 for c in w:
                     out.append(self._build_card(
                         [(cue_key(c), 0, len(significant(c["hanzi"])))], {}, by_key,
-                        cutter, asr, audio, grammar, failed="not cleaned up yet"))
+                        cutter, asr, decision, audio, grammar, failed="not cleaned up yet"))
         return out
 
-    def _build_card(self, pieces, g, by_key, cutter, asr, audio, grammar, *,
+    def _build_card(self, pieces, g, by_key, cutter, asr, decision, audio, grammar, *,
                     allow_blank=False, failed=""):
         srcs = [by_key[k] for k, _, _ in pieces]
         cid = card_id(pieces)
@@ -310,6 +311,19 @@ class Finalizer:
             "skip": None,
         }
 
+        dec = decision.get(cid)
+        if dec and dec.get("hanzi") == card["hanzi"]:
+            card["decision"] = {k: dec[k] for k in ("audio_prob", "grammar_prob", "junk_prob") if k in dec}
+            card["needs_grammar"] = bool(dec.get("needs_grammar"))
+            if "needs_audio_check" in dec:
+                # Replace Haiku's freeform flag with Gemini Decision 2 (keep structural bad_picks)
+                if not bad_picks:
+                    card["flags"].pop("model", None)
+                if dec["needs_audio_check"]:
+                    card["flags"]["decision"] = f"audio check prob {dec.get('audio_prob', 0.0):.2f}"
+            if dec.get("is_junk"):
+                card["skip"] = "decision: boilerplate/unlearnable"
+
         fix = audio.get(cid)
         if fix and fix.get("input_hanzi") not in (None, card["hanzi"]):
             fix = None  # stale audio_check for a different merge/split
@@ -317,7 +331,7 @@ class Finalizer:
             self.apply_audio(card, fix)
         card["fail"] = "; ".join(self.problems(card, fix, failed)) or None
         card["level"], card["has_name"], learnable = sentence_level(card["words"])
-        if not learnable:
+        if not learnable and not card["skip"]:
             card["skip"] = "nothing to learn"
         gram = grammar.get(cid)
         if gram and gram.get("note") and gram.get("hanzi") == card["hanzi"]:
