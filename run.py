@@ -160,6 +160,7 @@ def main():
         if start_idx <= STAGES.index("grade"):
             print("== grade (Gemini Decision 2)", flush=True)
             run_step("decision_grade.py", done)
+            run_step("decision_grade.py", done, "--non-hsk")
             run_step("finalize.py", done, "--jobs", str(args.jobs), quiet=True)
 
         if start_idx <= STAGES.index("audio") and not args.no_audio:

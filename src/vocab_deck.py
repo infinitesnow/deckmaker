@@ -101,6 +101,8 @@ ANNOTATE_VERSION = 1
 
 ZH_LANGS = ("zh-Hans", "zh-CN", "zh")
 DEFAULT_MAX_EXAMPLES = 5
+DEFAULT_MIN_EXAMPLES = 2
+MIN_OCC_SPACING = 5.0
 OCC_POOL_EXTRA = 2
 OCC_THRESH = 0.55
 WINDOW_RADIUS = 3
@@ -118,7 +120,7 @@ VOCAB_CSS = CSS + """
 .target-meta { font-size: 19px; color: #3a6ea5; margin-bottom: 10px; }
 .target-meta .gloss { color: #333; }
 .target-meta .lv { color: #888; font-size: 15px; margin-left: 6px; }
-.hl { background: #fff0a8; border-radius: 3px; padding: 0 2px; }
+.hl { background: #fff0a8; color: #1a1a1a; border-radius: 3px; padding: 0 2px; }
 .examples-front { text-align: left; max-width: 28em; margin: 10px auto 0; }
 .ex-front { font-size: 28px; line-height: 1.5; padding: 7px 0; border-bottom: 1px solid #eee; }
 .ex-front:last-child { border-bottom: none; }
@@ -132,8 +134,21 @@ VOCAB_CSS = CSS + """
 details.bd { margin-top: 6px; font-size: 15px; color: #666; }
 details.bd summary { cursor: pointer; }
 table.breakdown { margin: 6px 0 0; font-size: 15px; }
-table.breakdown tr.target { background: #fff4cc; font-weight: bold; }
+table.breakdown tr.target { background: #fff4cc; color: #1a1a1a; font-weight: bold; }
 .listen-count { font-size: 16px; color: #777; margin-top: 6px; }
+
+.nightMode .target-word { color: #f5f5f5; }
+.nightMode .target-meta { color: #7eb6ff; }
+.nightMode .target-meta .gloss { color: #dcdcdc; }
+.nightMode .target-meta .lv { color: #a0a0a0; }
+.nightMode .hl { background: #5a4400; color: #fff0a8; }
+.nightMode .ex-front { border-bottom-color: #3a3a3a; }
+.nightMode .ex-block { border-bottom-color: #3a3a3a; }
+.nightMode .ex-pinyin { color: #7eb6ff; }
+.nightMode .ex-english { color: #dcdcdc; }
+.nightMode details.bd { color: #aaa; }
+.nightMode table.breakdown tr.target { background: #4a3800; color: #fff0a8; }
+.nightMode .listen-count { color: #aaa; }
 """
 
 VOCAB_FIELDS = [
@@ -473,15 +488,50 @@ def run_asr(vdir, cues, threads=4, batch=32):
 
 
 # ---------------------------------------------------------------- Pass 1: word frequency & curation
-def count_candidate_words(cues, dic, min_count=2):
-    """Count multi-char segmented words and collect up to 3 sample cues per word."""
+def is_dict_word(word, dic):
+    """True when `word` is an actual CC-CEDICT or HSK 3.0 headword (not a glued fragment)."""
+    return word in dic.cedict or word in dic.hsk
+
+
+def _dict_subwords(word, dic):
+    """Split a glued non-dictionary compound (e.g. 事务部 -> 事务, 部; 合同条款 -> 合同, 条款)
+    into longest-match CC-CEDICT/HSK subwords."""
+    out, i, n = [], 0, len(word)
+    while i < n:
+        hit = next((word[i:j] for j in range(n, i, -1)
+                    if (i, j) != (0, n) and is_dict_word(word[i:j], dic)), None)
+        if hit:
+            out.append(hit)
+            i += len(hit)
+        else:
+            i += 1
+    return out
+
+
+def count_candidate_words(cues, dic, min_count=2, dict_only=True, min_gap=MIN_OCC_SPACING):
+    """Count distinct well-separated occurrences (>= min_gap seconds apart) of multi-char
+    words and collect up to 3 sample cues per word. Repeats inside the same sentence count once;
+    glued non-dictionary jieba compounds are decomposed into real dictionary subwords."""
     counts = Counter()
+    last_t = {}
     samples = {}
     for c in cues:
         h = c["hanzi"]
-        for w in dic.segment(h):
+        t = c.get("start", 0.0)
+        tokens = []
+        for raw_w in dic.segment(h):
+            if dict_only and len(raw_w) >= 2 and not is_dict_word(raw_w, dic):
+                tokens.extend(_dict_subwords(raw_w, dic))
+            else:
+                tokens.append(raw_w)
+        for w in dict.fromkeys(tokens):
             if len(w) < 2:
                 continue
+            if dict_only and not is_dict_word(w, dic):
+                continue
+            if w in last_t and abs(t - last_t[w]) < min_gap:
+                continue
+            last_t[w] = t
             counts[w] += 1
             lst = samples.setdefault(w, [])
             if len(lst) < 3 and h not in lst:
@@ -517,10 +567,10 @@ def build_filter_decision_req(rid, chunk, samples):
     return llm.DecisionRequest(rid, "\n".join(lines), questions)
 
 
-def curate_words(vdir, cues, dic, *, top=300, min_count=2, min_hsk=0,
-                 decision_model=DECISION_MODEL, jobs=4):
+def curate_words(vdir, cues, dic, *, top=300, min_count=2, min_hsk=0, dict_only=True,
+                 decision_model=DECISION_MODEL, jobs=4, allow_api=True):
     """Rank frequent words and classify keep/name/skip via Gemini Decision 2 -> (top_words, drama_names)."""
-    ranked, samples = count_candidate_words(cues, dic, min_count=min_count)
+    ranked, samples = count_candidate_words(cues, dic, min_count=min_count, dict_only=dict_only)
     pool_limit = len(ranked) if top <= 0 else min(len(ranked), max(top * 2 + 120, 800))
     pool = ranked[:pool_limit]
 
@@ -529,7 +579,7 @@ def curate_words(vdir, cues, dic, *, top=300, min_count=2, min_hsk=0,
     word_map = saved.get("words", {}) if saved.get("version") == FILTER_VERSION else {}
 
     todo = [(w, cnt) for w, cnt in pool if w not in word_map]
-    if todo:
+    if todo and allow_api:
         reqs, chunks = [], {}
         for i in range(0, len(todo), DECISION_FILTER_CHUNK):
             chunk = todo[i:i + DECISION_FILTER_CHUNK]
@@ -601,7 +651,7 @@ def build_occ_grade_req(rid, batch, asr):
 
 
 def grade_occurrences(vdir, top_words, cues, asr, *, max_examples=DEFAULT_MAX_EXAMPLES,
-                      occ_thresh=OCC_THRESH, decision_model=DECISION_MODEL, jobs=4):
+                      occ_thresh=OCC_THRESH, decision_model=DECISION_MODEL, jobs=4, allow_api=True):
     """Grade candidate occurrences with Gemini Decision 2 -> {word: [clean_occs]}."""
     pool_k = max_examples + OCC_POOL_EXTRA
     raw_by_word = {w: find_occurrences(w, cues, asr, max_occs=pool_k) for w, _ in top_words}
@@ -617,7 +667,7 @@ def grade_occurrences(vdir, top_words, cues, asr, *, max_examples=DEFAULT_MAX_EX
             if oid not in grades:
                 todo.append((w, occ))
 
-    if todo:
+    if todo and allow_api:
         reqs, chunks = [], {}
         for i in range(0, len(todo), DECISION_OCC_CHUNK):
             chunk = todo[i:i + DECISION_OCC_CHUNK]
@@ -847,79 +897,93 @@ def annotate_window_prompt(w, dic, title):
     return "\n".join(lines)
 
 
+def index_saved_annotations(ann_saved):
+    """Flatten passes/annotate.json windows -> {sent_id: (card_dict, attempt)} so
+    already-annotated sentences survive window re-chunking when words are added/dropped."""
+    by_sid = {}
+    for saved in ann_saved.values():
+        keys = saved.get("keys") or []
+        cards = (saved.get("raw") or {}).get("cards") or []
+        if len(keys) != len(cards):
+            continue
+        attempt = saved.get("attempt", 1)
+        for sid, g in zip(keys, cards):
+            prev = by_sid.get(sid)
+            if prev is None or attempt >= prev[1]:
+                by_sid[sid] = (g, attempt)
+    return by_sid
+
+
 def resolve_annotations(items, ann_saved, grammar_saved, dic):
     """Fold passes/annotate.json + passes/grammar.json -> {sent_id: annotated_sent}."""
+    by_sid = index_saved_annotations(ann_saved)
     out = {}
-    for w in chunk_annotate(items):
-        wid = w[0]["id"]
-        saved = ann_saved.get(wid)
-        keys = [c["id"] for c in w]
-        raw_cards = (saved["raw"].get("cards") or []) if (saved and saved.get("keys") == keys) else None
-        allow_blank = bool(saved and saved.get("attempt", 1) >= 2)
-        valid_len = raw_cards is not None and len(raw_cards) == len(w)
-        for idx, src in enumerate(w):
-            g = raw_cards[idx] if valid_len else {}
-            hanzi = src["hanzi"]
-            py = _resolve_pinyin(src, g)
-            english = (g.get("english") or "").strip()
-            ws = _norm_words(g.get("words") or [])
-            if allow_blank and ws and "".join(x["w"] for x in ws) == cjk(hanzi):
-                expanded = []
-                for x in ws:
-                    if x.get("entry") != "NAME" and not dic.candidates(x["w"]) and dic.glued(x["w"]):
-                        expanded.extend(_split_glued(x["w"], dic))
-                    else:
-                        expanded.append(x)
-                ws = expanded
+    for src in items:
+        found = by_sid.get(src["id"])
+        g, attempt = found if found else ({}, 1)
+        allow_blank = attempt >= 2
+        hanzi = src["hanzi"]
+        py = _resolve_pinyin(src, g)
+        english = (g.get("english") or "").strip()
+        ws = _norm_words(g.get("words") or [])
+        if allow_blank and ws and "".join(x["w"] for x in ws) == cjk(hanzi):
+            expanded = []
+            for x in ws:
+                if x.get("entry") != "NAME" and not dic.candidates(x["w"]) and dic.glued(x["w"]):
+                    expanded.extend(_split_glued(x["w"], dic))
+                else:
+                    expanded.append(x)
+            ws = expanded
 
-            wprobs = []
-            if ws and "".join(x["w"] for x in ws) == cjk(hanzi):
-                wprobs, words = _check_words(ws, dic, allow_blank=allow_blank)
-            else:
-                words = dic.default_words(hanzi)
-                if ws:
-                    wprobs = ["words don't spell the hanzi"]
+        wprobs = []
+        if ws and "".join(x["w"] for x in ws) == cjk(hanzi):
+            wprobs, words = _check_words(ws, dic, allow_blank=allow_blank)
+        else:
+            words = dic.default_words(hanzi)
+            if ws:
+                wprobs = ["words don't spell the hanzi"]
 
-            fail = []
-            if raw_cards is None:
-                fail.append("not annotated yet")
-            elif not valid_len:
-                fail.append("wrong card count returned")
-            if not english:
-                fail.append("no English")
-            if not py or not pinyin_fits(hanzi, py):
-                fail.append("pinyin doesn't fit the hanzi")
-            if "".join(x["word"] for x in words) != cjk(hanzi):
-                fail.append("words don't spell the hanzi")
-            elif wprobs:
-                fail.extend(wprobs)
-            elif mism := reading_mismatches(py, words, hanzi):
-                fail.append("readings differ from pinyin: " + ", ".join(f"{ch} {p}/{e}" for ch, p, e in mism))
+        for row in words:
+            row["exact_level"] = dic.exact_hsk_level(row["word"])
 
-            lv, has_name, learnable = sentence_level(words)
-            entry = {
-                "id": src["id"],
-                "hanzi": hanzi,
-                "pinyin": py,
-                "english": english,
-                "words": words,
-                "level": lv,
-                "has_name": has_name,
-                "needs_grammar": bool(g.get("needs_grammar")),
-                "grammar_focus": (g.get("grammar_focus") or "").strip(),
-                "learnable": learnable,
-                "fail": "; ".join(fail) or None,
-            }
-            gram = grammar_saved.get(src["id"])
-            if gram and gram.get("note") and gram.get("hanzi") == hanzi:
-                entry["grammar"] = gram["note"]
-            out[src["id"]] = entry
+        fail = []
+        if found is None:
+            fail.append("not annotated yet")
+        if not english:
+            fail.append("no English")
+        if not py or not pinyin_fits(hanzi, py):
+            fail.append("pinyin doesn't fit the hanzi")
+        if "".join(x["word"] for x in words) != cjk(hanzi):
+            fail.append("words don't spell the hanzi")
+        elif wprobs:
+            fail.extend(wprobs)
+        elif mism := reading_mismatches(py, words, hanzi):
+            fail.append("readings differ from pinyin: " + ", ".join(f"{ch} {p}/{e}" for ch, p, e in mism))
+
+        lv, has_name, learnable = sentence_level(words)
+        entry = {
+            "id": src["id"],
+            "hanzi": hanzi,
+            "pinyin": py,
+            "english": english,
+            "words": words,
+            "level": lv,
+            "has_name": has_name,
+            "needs_grammar": bool(g.get("needs_grammar")),
+            "grammar_focus": (g.get("grammar_focus") or "").strip(),
+            "learnable": learnable,
+            "fail": "; ".join(fail) or None,
+        }
+        gram = grammar_saved.get(src["id"])
+        if gram and gram.get("note") and gram.get("hanzi") == hanzi:
+            entry["grammar"] = gram["note"]
+        out[src["id"]] = entry
     return out
 
 
 # ---------------------------------------------------------------- Finalize & build decks
 def finalize_vocab(vdir, top_words, cues, asr, dic, max_examples=DEFAULT_MAX_EXAMPLES,
-                   occs_by_word=None):
+                   min_examples=DEFAULT_MIN_EXAMPLES, dict_only=True, occs_by_word=None):
     """Deterministically assemble multi-example word cards -> cards.json."""
     picks = load_json(pass_path(vdir, "pick.json"))
     ann = load_json(pass_path(vdir, "annotate.json"))
@@ -933,6 +997,10 @@ def finalize_vocab(vdir, top_words, cues, asr, dic, max_examples=DEFAULT_MAX_EXA
     cards = []
     for rank, (word, count) in enumerate(top_words, 1):
         winfo = dic.word_info(word)
+        if dict_only and not is_dict_word(word, dic):
+            cards.append({"rank": rank, "target": word, "count": count,
+                          "skip": "not in dictionary", "fail": None, "examples": []})
+            continue
         raw_exs = word_examples.get(word, [])
         if word not in picks:
             cards.append({"rank": rank, "target": word, "count": count,
@@ -976,6 +1044,12 @@ def finalize_vocab(vdir, top_words, cues, asr, dic, max_examples=DEFAULT_MAX_EXA
                           "examples": []})
             continue
 
+        if len(kept_exs) < min_examples:
+            cards.append({"rank": rank, "target": word, "count": count,
+                          "skip": f"fewer than {min_examples} distinct examples",
+                          "fail": None, "examples": kept_exs})
+            continue
+
         # Prefer contextual pinyin/gloss of the target word from its first matching breakdown row
         t_py, t_gloss = winfo["pinyin"], winfo["gloss"]
         for ex in kept_exs:
@@ -991,7 +1065,7 @@ def finalize_vocab(vdir, top_words, cues, asr, dic, max_examples=DEFAULT_MAX_EXA
             "count": count,
             "target_pinyin": t_py,
             "target_gloss": t_gloss,
-            "target_level": winfo["level"],
+            "target_level": dic.exact_hsk_level(word),
             "examples": kept_exs,
             "skip": None,
             "fail": None,
@@ -1019,8 +1093,13 @@ def _example_breakdown_html(ex, target):
         if w["word"] in seen:
             continue
         seen.add(w["word"])
-        lv = ("name" if w["is_name"] and w["level"] == 0 else "?" if w["level"] == UNKNOWN else
-              "-" if w["level"] == 0 else f"HSK{'7-9' if w['level'] == 7 else w['level']}")
+        ex_lv = w.get("exact_level", w["level"])
+        if w["is_name"] and ex_lv == UNKNOWN:
+            lv = "name"
+        elif ex_lv == UNKNOWN or ex_lv <= 0:
+            lv = "—"
+        else:
+            lv = f"HSK{'7-9' if ex_lv == 7 else ex_lv}"
         word_html = html.escape(w["word"])
         if w["is_name"]:
             word_html = f"<span class='name'>{word_html}</span>"
@@ -1120,7 +1199,7 @@ def build_vocab_package(vdir, cards, slug, title, out_path, speed=1.0, jobs=8):
             src_line,
         ]
         band = level_name(c["target_level"])
-        tags = [f"vocab::{slug}", f"level::{band}", f"word::{target}", f"examples::{n_ex}"]
+        tags = [f"vocab::{slug}", f"level::{band}", f"word::{target}", f"examples::{n_ex}", "rev::2"]
         if has_typo:
             tags.append("cleanup::typo_fixed")
         if has_gram:
@@ -1207,7 +1286,11 @@ def main():
     ap.add_argument("--top", type=int, default=300, help="max words to target; 0 = all matching (default: 300)")
     ap.add_argument("--max-examples", type=int, default=DEFAULT_MAX_EXAMPLES,
                     help="max example sentences per word card (default: 5)")
-    ap.add_argument("--min-count", type=int, default=2, help="minimum occurrences of a word (default: 2)")
+    ap.add_argument("--min-examples", type=int, default=DEFAULT_MIN_EXAMPLES,
+                    help="minimum distinct example sentences required per word card (default: 2)")
+    ap.add_argument("--allow-non-dict", action="store_true",
+                    help="allow target words not in CC-CEDICT or HSK 3.0")
+    ap.add_argument("--min-count", type=int, default=2, help="minimum distinct occurrences of a word (default: 2)")
     ap.add_argument("--min-hsk", type=int, default=0, help="minimum HSK level, 0 = all levels (default: 0)")
     ap.add_argument("--ocr", action="store_true", help="force hardsub OCR even if captions exist")
     ap.add_argument("--ocr-crop", default="0.60,0.96",
@@ -1248,8 +1331,9 @@ def main():
     asr = {} if args.no_asr else run_asr(vdir, cues, threads=args.threads)
     base_dic = Dictionary()
 
+    dict_only = not args.allow_non_dict
     if args.dry_run:
-        ranked, samples = count_candidate_words(cues, base_dic, min_count=args.min_count)
+        ranked, samples = count_candidate_words(cues, base_dic, min_count=args.min_count, dict_only=dict_only)
         pool = ranked[:min(len(ranked), max(args.top * 2 + 120, 800))]
         n_filter = (len(pool) + DECISION_FILTER_CHUNK - 1) // DECISION_FILTER_CHUNK
         f_tok = sum(_est_tokens(build_filter_decision_req(f"f{i}", pool[i:i + DECISION_FILTER_CHUNK], samples).input)
@@ -1271,7 +1355,8 @@ def main():
 
     top_words, names = curate_words(
         vdir, cues, base_dic, top=args.top, min_count=args.min_count,
-        min_hsk=args.min_hsk, decision_model=args.decision_model, jobs=args.jobs,
+        min_hsk=args.min_hsk, dict_only=dict_only,
+        decision_model=args.decision_model, jobs=args.jobs, allow_api=not args.build_only,
     )
     if args.limit:
         top_words = top_words[:args.limit]
@@ -1283,6 +1368,7 @@ def main():
     filtered_occs, _ = grade_occurrences(
         vdir, top_words, cues, asr, max_examples=args.max_examples,
         occ_thresh=args.occ_thresh, decision_model=args.decision_model, jobs=args.jobs,
+        allow_api=not args.build_only,
     )
     words_surviving = sum(1 for v in filtered_occs.values() if v)
     total_surviving = sum(len(v) for v in filtered_occs.values())
@@ -1354,17 +1440,17 @@ def main():
         if args.stop_after == "pick":
             return
 
-        # Pass 3: Annotate deduplicated sentences in 6-sentence batches
-        wins = chunk_annotate(sent_items)
+        # Pass 3: Annotate only sentences not already saved by sent_id
         apath = pass_path(vdir, "annotate.json")
         ann_saved = load_json(apath)
+        already_ann = index_saved_annotations(ann_saved)
+        todo_sents = [c for c in sent_items if c["id"] not in already_ann]
+        wins = chunk_annotate(todo_sents)
         win_by_id = {w[0]["id"]: w for w in wins}
-        ann_reqs = []
-        for w in wins:
-            wid, keys = w[0]["id"], [c["id"] for c in w]
-            s = ann_saved.get(wid)
-            if not s or s.get("keys") != keys or s.get("version") != ANNOTATE_VERSION:
-                ann_reqs.append(llm.Request(wid, ANNOTATE_SYSTEM, annotate_window_prompt(w, dic, title), ANNOTATE_SCHEMA))
+        ann_reqs = [
+            llm.Request(w[0]["id"], ANNOTATE_SYSTEM, annotate_window_prompt(w, dic, title), ANNOTATE_SCHEMA)
+            for w in wins
+        ]
 
         ann_attempt = [1]
 
@@ -1401,7 +1487,8 @@ def main():
                     state=state_path(f"vocab_annotate_reask_{slug}.json"))
 
         cards, _, annotated = finalize_vocab(
-            vdir, top_words, cues, asr, dic, max_examples=args.max_examples, occs_by_word=filtered_occs
+            vdir, top_words, cues, asr, dic, max_examples=args.max_examples,
+            min_examples=args.min_examples, dict_only=dict_only, occs_by_word=filtered_occs
         )
         if args.stop_after == "annotate":
             return
@@ -1435,7 +1522,8 @@ def main():
                         state=state_path(f"vocab_grammar_{slug}.json"))
 
     cards, _, _ = finalize_vocab(
-        vdir, top_words, cues, asr, dic, max_examples=args.max_examples, occs_by_word=filtered_occs
+        vdir, top_words, cues, asr, dic, max_examples=args.max_examples,
+        min_examples=args.min_examples, dict_only=dict_only, occs_by_word=filtered_occs
     )
     kept = sum(not c.get("skip") and not c.get("fail") and bool(c.get("examples")) for c in cards)
     skipped = sum(bool(c.get("skip")) for c in cards)

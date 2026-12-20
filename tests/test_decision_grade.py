@@ -98,3 +98,14 @@ def test_finalize_applies_decision_overlay(tmp_path, dic):
     assert "decision" in cards2[0]["flags"]
     assert cards2[0]["needs_grammar"] is True
     assert "flagged" in cards2[0]["fail"]
+
+
+def test_non_hsk_request_builder_and_dictionary_lookup(dic):
+    req = DG.build_non_hsk_request("nh0", [("支流", "tributary", "这条河有很多支流。"), ("这个", "this", "这个很好")])
+    assert set(req.questions) == {"w1", "w2"}
+    assert req.questions["w1"]["type"] == "choice"
+    assert set(req.questions["w1"]["criteria"]) == {"hsk2", "hsk3", "hsk4", "hsk5+"}
+    # resources/non_hsk_levels.json is loaded into Dictionary
+    assert dic.word_info("支流")["level"] == 5
+    assert dic.word_info("这个")["level"] == 2
+

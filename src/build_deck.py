@@ -24,7 +24,7 @@ from pathlib import Path
 
 import genanki
 
-from dictionary import UNKNOWN, level_name
+from dictionary import UNKNOWN, level_name, load_hsk
 from paths import CJK_RE, DECKS, deck_of, load_json
 
 PAD_BEFORE = 0.20
@@ -43,6 +43,14 @@ table.breakdown td { border-bottom: 1px solid #ddd; padding: 3px 10px; text-alig
 table.breakdown td.lv { color: #888; font-size: 14px; }
 .grammar { margin: 12px auto 0; max-width: 34em; text-align: left; font-size: 17px;
            line-height: 1.45; color: #333; border-top: 1px solid #ddd; padding-top: 8px; }
+.nightMode.card, .nightMode .card { color: #e8e8e8; background: #1e1e1e; }
+.nightMode .pinyin { color: #7eb6ff; }
+.nightMode .english { color: #d8d8d8; }
+.nightMode .name { color: #ffab40; }
+.nightMode .source { color: #9a9a9a; }
+.nightMode table.breakdown td { border-bottom-color: #3a3a3a; }
+.nightMode table.breakdown td.lv { color: #9a9a9a; }
+.nightMode .grammar { color: #d8d8d8; border-top-color: #3a3a3a; }
 """
 FIELDS = [{"name": n} for n in ("Hanzi", "Pinyin", "English", "Breakdown", "Audio", "Source")]
 BACK = ("<div class='pinyin'>{{Pinyin}}</div><div class='english'>{{English}}</div>"
@@ -59,34 +67,23 @@ READ_MODEL = genanki.Model(
                 "qfmt": "<div class='hanzi'>{{Hanzi}}</div>",
                 "afmt": "<div class='hanzi'>{{Hanzi}}</div><hr id=answer>{{Audio}}" + BACK}])
 
-MC_DECK_IDS = {
-    ("listen", "HSK2"): 2059400201, ("listen", "HSK3"): 2059400202,
-    ("listen", "HSK4"): 2059400203, ("listen", "HSK5+"): 2059400204,
-    ("read", "HSK4"): 2059400211, ("read", "HSK5+"): 2059400212,
-}
 KIND_NAME = {"listen": "Listening", "read": "Reading"}
 
 
-def make_decks(name, merge_34=False):
-    keys = ([("listen", "HSK2"), ("listen", "HSK3-4"), ("listen", "HSK5+"),
-             ("read", "HSK4"), ("read", "HSK5+")] if merge_34 else list(MC_DECK_IDS))
+def make_decks(name):
     decks = {}
-    for kind, band in keys:
-        full = f"{name}::{KIND_NAME[kind]}::{band}"
-        deck_id = (MC_DECK_IDS[(kind, band)] if name == "Mandarin Corner" else
-                   int(hashlib.sha1(full.encode()).hexdigest()[:12], 16))
-        decks[(kind, band)] = genanki.Deck(deck_id, full)
+    for kind in ("listen", "read"):
+        full = f"{name}::{KIND_NAME[kind]}"
+        deck_id = int(hashlib.sha1(full.encode()).hexdigest()[:12], 16)
+        decks[kind] = genanki.Deck(deck_id, full)
     return decks
 
 
-def decks_for(card, names_in_listening=False, merge_34=False):
-    lv = card["level"]
-    listen_band = level_name(lv, merge_34=merge_34)
-    read_band = "HSK4" if lv <= 4 else "HSK5+"
-    keys = [("read", read_band)]
+def kinds_for(card, names_in_listening=False):
+    kinds = ["read"]
     if (names_in_listening or not card["has_name"]) and card.get("audio_ok", True):
-        keys.append(("listen", listen_band))
-    return keys
+        kinds.append("listen")
+    return kinds
 
 
 def slice_audio(audio, start, end, out, speed=1.0):
@@ -113,14 +110,29 @@ def mark_names(card):
     return pat.sub(lambda m: f"<span class='name'>{m.group(0)}</span>", escaped)
 
 
+_HSK_LEVELS = None
+
+
+def _exact_hsk(word):
+    global _HSK_LEVELS
+    if _HSK_LEVELS is None:
+        _HSK_LEVELS = {w: info["level"] for w, info in load_hsk().items()}
+    return _HSK_LEVELS.get(word, UNKNOWN)
+
+
 def breakdown_table(card):
     rows, seen = [], set()
     for w in card["words"]:
         if w["word"] in seen:
             continue
         seen.add(w["word"])
-        lv = ("name" if w["is_name"] and w["level"] == 0 else "?" if w["level"] == UNKNOWN else
-              "-" if w["level"] == 0 else f"HSK{'7-9' if w['level'] == 7 else w['level']}")
+        ex_lv = _exact_hsk(w["word"])
+        if w["is_name"] and ex_lv == UNKNOWN:
+            lv = "name"
+        elif ex_lv == UNKNOWN or ex_lv <= 0:
+            lv = "—"
+        else:
+            lv = f"HSK{'7-9' if ex_lv == 7 else ex_lv}"
         word = html.escape(w["word"])
         if w["is_name"]:
             word = f"<span class='name'>{word}</span>"
@@ -138,18 +150,19 @@ def build_package(video_dirs, source, out_path, speed=1.0, jobs=8):
     deck_name = f"{cfg['deck_name']} {speed:g}x" if slow else cfg["deck_name"]
     clip_suffix = f"_{str(speed).replace('.', '')}x" if slow else ""
     mc = source == "mc"
-    decks = make_decks(deck_name, cfg["merge_34"])
+    decks = make_decks(deck_name)
 
     media, clips, seen = [], [], {"listen": set(), "read": set()}
-    counts = {k: 0 for k in decks}
+    pending = {"listen": [], "read": []}
+    band_counts = {}
+    seq = 0
     for vdir in video_dirs:
         vid = vdir.name
         for c in load_json(vdir / "cards.json", []):
             if c.get("skip") or c.get("fail"):
                 continue
             key = "".join(CJK_RE.findall(c["hanzi"]))
-            targets = [d for d in decks_for(c, cfg["names_in_listening"], cfg["merge_34"])
-                       if key not in seen[d[0]]]
+            targets = [k for k in kinds_for(c, cfg["names_in_listening"]) if key not in seen[k]]
             if not targets:
                 continue
             sound = ""
@@ -168,6 +181,7 @@ def build_package(video_dirs, source, out_path, speed=1.0, jobs=8):
                 source_line += f"<br>Original: {html.escape(c['hanzi_orig'])}"
             fields = [mark_names(c), html.escape(c["pinyin"]), html.escape(c["english"]),
                       breakdown_table(c), sound, source_line]
+            band = level_name(c["level"])
             card_tags = (
                 ["cleanup::merged"] * bool(c.get("merged"))
                 + ["cleanup::split"] * bool(c.get("split"))
@@ -177,16 +191,25 @@ def build_package(video_dirs, source, out_path, speed=1.0, jobs=8):
                 + ["cleanup::no_audio"] * (not audio_ok)
                 + ([f"speed::{speed:g}x"] if slow else [])
             )
-            for kind, band in targets:
+            for kind in targets:
                 seen[kind].add(key)
                 model = LISTEN_MODEL if kind == "listen" else READ_MODEL
                 guid_kind = f"{kind}_{speed:g}x" if slow else kind
                 guid = (genanki.guid_for(guid_kind, key) if mc
                         else genanki.guid_for(cfg["deck_name"], guid_kind, key))
-                decks[(kind, band)].add_note(genanki.Note(
+                note = genanki.Note(
                     model=model, fields=fields, guid=guid,
-                    tags=[f"{cfg['tag']}::{vid}", f"level::{band}", *card_tags]))
-                counts[(kind, band)] += 1
+                    tags=[f"{cfg['tag']}::{vid}", f"level::{band}", *card_tags],
+                )
+                pending[kind].append((c["level"], seq, note))
+                band_counts[(kind, band)] = band_counts.get((kind, band), 0) + 1
+                seq += 1
+
+    # Add notes ordered easiest -> hardest (preserving original video order within each level)
+    for kind in ("listen", "read"):
+        pending[kind].sort(key=lambda x: (x[0], x[1]))
+        for _, _, note in pending[kind]:
+            decks[kind].add_note(note)
 
     with ThreadPoolExecutor(jobs) as pool:
         list(pool.map(lambda job: slice_audio(*job), clips))
@@ -196,8 +219,10 @@ def build_package(video_dirs, source, out_path, speed=1.0, jobs=8):
     pkg.media_files = sorted(set(media))
     pkg.write_to_file(str(out_path))
     print(f"wrote {out_path}")
-    for (kind, band), n in counts.items():
-        print(f"  {KIND_NAME[kind]} {band}: {n}")
+    for kind in ("listen", "read"):
+        total = len(pending[kind])
+        parts = ", ".join(f"{b}={band_counts.get((kind, b), 0)}" for b in ("HSK2", "HSK3", "HSK4", "HSK5+"))
+        print(f"  {KIND_NAME[kind]}: {total} ({parts})")
 
 
 def main():

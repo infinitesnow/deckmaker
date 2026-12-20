@@ -22,13 +22,24 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import llm  # noqa: E402
-from dictionary import level_name  # noqa: E402
+from dictionary import Dictionary, NON_HSK_LEVELS_PATH, level_name  # noqa: E402
 from finalize import finalize_video  # noqa: E402
 from paths import load_json, pass_path, write_json  # noqa: E402
 
 DEFAULT_MODEL = "gemini-decision-2"
 DECISION_VERSION = 1
+NON_HSK_VERSION = 1
 CARDS_PER_CALL = 250  # 3 questions/card = 750 <= 1000 max questions/call
+WORDS_PER_CALL = 900  # 1 question/word <= 1000 max questions/call
+
+NON_HSK_BAND_LEVEL = {"hsk2": 2, "hsk3": 3, "hsk4": 4, "hsk5+": 5}
+NON_HSK_RUBRIC = """You rate the practical Mandarin learner difficulty of words/compounds that do not appear as standalone entries in the official HSK 3.0 word list.
+
+Choose the lowest HSK band where an English-speaking learner should comfortably recognize and understand the word in context:
+- "hsk2": Everyday beginner word or completely transparent HSK 1-2 combo (e.g. 这个, 一个, 那个, 不是, 不会, 你好, 每天, 二十, 一次, 不好, 看看, 早上好, 女孩子, 喝酒).
+- "hsk3": Lower-intermediate transparent combo or common everyday term (e.g. 买菜, 放暑假, 第一次, 年轻人, 外国人, 有钱, 打伞, 有可能, 长得, 还好).
+- "hsk4": Intermediate word/compound appropriate for an HSK 4 learner (e.g. 外地人, 线上, 轮到, 拿来, 试试看, 第一步, 画室, 闻到, 放进).
+- "hsk5+": Advanced, idiomatic, literary, technical, slang, or domain-specific word whose meaning is NOT obvious from basic HSK 1-4 chars (e.g. 支流, 外包, 人生地不熟, 五官, 美白, 男团, 血口喷人, 文员, 同传, 供应商)."""
 
 AUDIO_THRESH = 0.50
 GRAMMAR_THRESH = 0.60
@@ -158,10 +169,94 @@ def grade_dirs(dirs, *, is_ebook=False, model=DEFAULT_MODEL, jobs=4, redo=False,
     llm.run_decisions(reqs, save, model=model, jobs=jobs)
 
 
+def build_non_hsk_request(rid, batch):
+    """Build one Gemini Decision 2 request rating up to WORDS_PER_CALL non-HSK words."""
+    lines = [NON_HSK_RUBRIC, "", "Words to rate:"]
+    questions = {}
+    for i, (w, gloss, sample) in enumerate(batch, 1):
+        g_part = f" ({gloss})" if gloss else ""
+        s_part = f"  e.g. {sample}" if sample else ""
+        lines.append(f"#{i} {w}{g_part}{s_part}")
+        questions[f"w{i}"] = {
+            "type": "choice",
+            "instructions": f"Rate practical difficulty band for word #{i} ({w}).",
+            "criteria": {
+                "hsk2": "Everyday beginner word or transparent HSK 1-2 combo.",
+                "hsk3": "Common lower-intermediate everyday combo/word.",
+                "hsk4": "Intermediate word appropriate for HSK 4.",
+                "hsk5+": "Advanced, idiomatic, literary, slang, or domain-specific (>HSK 4).",
+            },
+        }
+    return llm.DecisionRequest(rid, "\n".join(lines), questions)
+
+
+def collect_non_hsk_words(dirs, dic, *, only_low_cards=True):
+    """Collect unique non-HSK, non-name words from AI-segmented cards.json files."""
+    found = {}
+    for d in dirs:
+        for c in load_json(Path(d) / "cards.json", []):
+            if c.get("skip") or c.get("fail"):
+                continue
+            if only_low_cards and c.get("level", 99) > 4:
+                continue
+            for w in c.get("words", []):
+                txt = w["word"]
+                if w.get("is_name") or txt in dic.hsk or len(txt) < 2:
+                    continue
+                if txt not in found:
+                    found[txt] = (w.get("gloss", ""), c.get("hanzi", ""))
+    return found
+
+
+def grade_non_hsk_words(dirs, *, out_path=NON_HSK_LEVELS_PATH, model=DEFAULT_MODEL, jobs=4,
+                        redo=False, dry_run=False, only_low_cards=True):
+    """Grade unseen non-HSK words via Gemini Decision 2 -> resources/non_hsk_levels.json."""
+    dic = Dictionary()
+    found = collect_non_hsk_words(dirs, dic, only_low_cards=only_low_cards)
+    saved = load_json(out_path, {})
+    words_map = saved.get("words", {}) if (not redo and saved.get("version") == NON_HSK_VERSION) else {}
+
+    todo = [(w, gloss, sample) for w, (gloss, sample) in sorted(found.items()) if w not in words_map]
+    reqs, batches = [], {}
+    for i in range(0, len(todo), WORDS_PER_CALL):
+        batch = todo[i:i + WORDS_PER_CALL]
+        rid = f"nh{i}"
+        batches[rid] = batch
+        reqs.append(build_non_hsk_request(rid, batch))
+
+    print(f"{len(todo)} unseen non-HSK words (of {len(found)} found) -> {len(reqs)} decision call(s) ({model})",
+          file=sys.stderr)
+    if dry_run:
+        if reqs:
+            print(f"--- {reqs[0].id} ({len(reqs[0].questions)} questions)\n{reqs[0].input[:2500]}")
+        return words_map
+
+    def save(results):
+        for rid, ans in results.items():
+            for i, (w, _, _) in enumerate(batches[rid], 1):
+                a = ans.get(f"w{i}") or {}
+                band = a.get("choice")
+                if band in NON_HSK_BAND_LEVEL:
+                    words_map[w] = {
+                        "band": band,
+                        "level": NON_HSK_BAND_LEVEL[band],
+                        "conf": round(float(a.get("confidence", 0.0)), 4),
+                    }
+        write_json(out_path, {"version": NON_HSK_VERSION, "model": model, "words": words_map},
+                   ensure_ascii=False, indent=1, sort_keys=True)
+
+    llm.run_decisions(reqs, save, model=model, jobs=jobs)
+    return words_map
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("dirs", type=Path, nargs="+")
     ap.add_argument("--ebook", action="store_true", help="grade ebook folders (books/<slug>)")
+    ap.add_argument("--non-hsk", action="store_true",
+                    help="grade unique non-HSK words from cards.json -> resources/non_hsk_levels.json")
+    ap.add_argument("--all-cards", action="store_true",
+                    help="with --non-hsk, include non-HSK words from HSK5+ cards too")
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--audio-thresh", type=float, default=AUDIO_THRESH)
@@ -170,6 +265,12 @@ def main():
     ap.add_argument("--redo", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
+    if args.non_hsk:
+        grade_non_hsk_words(
+            args.dirs, model=args.model, jobs=args.jobs, redo=args.redo,
+            dry_run=args.dry_run, only_low_cards=not args.all_cards,
+        )
+        return
     grade_dirs(
         args.dirs, is_ebook=args.ebook, model=args.model, jobs=args.jobs,
         redo=args.redo, dry_run=args.dry_run,

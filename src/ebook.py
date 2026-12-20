@@ -536,25 +536,25 @@ def _deck_id(name):
 
 
 def build_ebook_decks(cards, slug, book_title, out_dir=DECKS_DIR):
-    """Build BOTH <slug>_chapters.apkg (narrative order) and <slug>_hsk.apkg (HSK4 / HSK5+)."""
+    """Build BOTH <slug>_chapters.apkg (narrative order) and <slug>_hsk.apkg (flat, ordered by HSK, tagged)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     ch_decks = {}
-    hsk_decks = {b: genanki.Deck(_deck_id(f"{book_title} (HSK)::{b}"), f"{book_title} (HSK)::{b}")
-                 for b in ("HSK4", "HSK5+")}
+    hsk_deck = genanki.Deck(_deck_id(f"{book_title} (HSK)"), f"{book_title} (HSK)")
     seen_hsk = set()
+    pending_hsk = []
     ch_counts, hsk_counts = Counter(), Counter()
 
-    for c in cards:
+    for seq, c in enumerate(cards):
         if c.get("skip") or c.get("fail"):
             continue
-        read_band = "HSK4" if c["level"] <= 4 else "HSK5+"
+        band = level_name(c["level"])
         ch_name = f"{book_title}::{c['chapter_index']:02d} {c['chapter']}"
         if ch_name not in ch_decks:
             ch_decks[ch_name] = genanki.Deck(_deck_id(ch_name), ch_name)
         source_line = f"{book_title} · {c['chapter']} ({c['id']})"
         fields = [mark_names(c), html.escape(c["pinyin"]), html.escape(c["english"]),
                   breakdown_table(c), source_line]
-        tags = [f"book::{slug}", f"chapter::{c['chapter_index']:02d}", f"level::{read_band}"]
+        tags = [f"book::{slug}", f"chapter::{c['chapter_index']:02d}", f"level::{band}"]
         if c.get("grammar"):
             tags.append("grammar")
 
@@ -565,25 +565,29 @@ def build_ebook_decks(cards, slug, book_title, out_dir=DECKS_DIR):
         ))
         ch_counts[ch_name] += 1
 
-        # 2. HSK-levelled deck (HSK4 for <=4, HSK5+ above, deduplicated by CJK text)
+        # 2. Flat HSK-ordered deck (tagged with level::HSK2/3/4/5+, deduplicated by CJK text)
         key = cjk(c["hanzi"])
         if key not in seen_hsk:
             seen_hsk.add(key)
-            hsk_decks[read_band].add_note(genanki.Note(
+            note = genanki.Note(
                 model=EBOOK_MODEL, fields=fields,
                 guid=genanki.guid_for("ebook_hsk", slug, key), tags=tags,
-            ))
-            hsk_counts[read_band] += 1
+            )
+            pending_hsk.append((c["level"], seq, note))
+            hsk_counts[band] += 1
+
+    pending_hsk.sort(key=lambda x: (x[0], x[1]))
+    for _, _, note in pending_hsk:
+        hsk_deck.add_note(note)
 
     ch_path = out_dir / f"{slug}_chapters.apkg"
     genanki.Package(list(ch_decks.values())).write_to_file(str(ch_path))
     print(f"wrote {ch_path} ({sum(ch_counts.values())} cards across {len(ch_decks)} chapters)")
 
     hsk_path = out_dir / f"{slug}_hsk.apkg"
-    genanki.Package(list(hsk_decks.values())).write_to_file(str(hsk_path))
-    print(f"wrote {hsk_path}")
-    for b in ("HSK4", "HSK5+"):
-        print(f"  {b}: {hsk_counts[b]}")
+    genanki.Package([hsk_deck]).write_to_file(str(hsk_path))
+    parts = ", ".join(f"{b}={hsk_counts[b]}" for b in ("HSK2", "HSK3", "HSK4", "HSK5+"))
+    print(f"wrote {hsk_path} ({len(pending_hsk)} cards: {parts})")
     return ch_path, hsk_path
 
 

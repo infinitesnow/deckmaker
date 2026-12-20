@@ -148,3 +148,28 @@ def test_decision_prefilter_request_builders():
     assert set(oreq.questions) == {"o1"}
     assert oreq.questions["o1"]["type"] == "noul"
 
+
+def test_dark_mode_exact_hsk_distinct_counts_and_dict_only(dic):
+    # Dark mode CSS rules present
+    assert ".nightMode .hl" in V.VOCAB_CSS
+    assert ".nightMode .target-word" in V.VOCAB_CSS
+    assert ".nightMode table.breakdown tr.target" in V.VOCAB_CSS
+
+    # Exact HSK lookup avoids fake character decomposition
+    assert dic.exact_hsk_level("翻译") == 4
+    assert dic.exact_hsk_level("支流") == D.UNKNOWN
+    assert dic.exact_hsk_level("事务部") == D.UNKNOWN
+
+    # Repeats in the same sentence (<5s apart) count as 1; non-dict splits excluded
+    cues = [
+        {"start": 10.0, "end": 12.0, "hanzi": "合同就是合同，事务部管不了"},
+        {"start": 12.5, "end": 14.0, "hanzi": "事务部和合同"},  # <5s from 10.0 -> still 1
+        {"start": 30.0, "end": 32.0, "hanzi": "签这份合同吧，事务部批准了"},  # >=5s -> count 2
+    ]
+    ranked, _ = V.count_candidate_words(cues, dic, min_count=2, dict_only=True)
+    words = dict(ranked)
+    assert words.get("合同") == 2
+    assert "事务部" not in words
+    assert words.get("事务") == 2  # decomposed from 事务部!
+
+

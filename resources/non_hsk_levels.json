@@ -1,0 +1,8601 @@
+{
+ "model": "gemini-decision-2",
+ "version": 1,
+ "words": {
+  "一个": {
+   "band": "hsk2",
+   "conf": 0.9883,
+   "level": 2
+  },
+  "一个个": {
+   "band": "hsk2",
+   "conf": 0.7415,
+   "level": 2
+  },
+  "一个半": {
+   "band": "hsk2",
+   "conf": 0.7921,
+   "level": 2
+  },
+  "一二": {
+   "band": "hsk2",
+   "conf": 0.7375,
+   "level": 2
+  },
+  "一人": {
+   "band": "hsk2",
+   "conf": 0.4965,
+   "level": 2
+  },
+  "一刻": {
+   "band": "hsk4",
+   "conf": 0.4948,
+   "level": 4
+  },
+  "一口": {
+   "band": "hsk2",
+   "conf": 0.5591,
+   "level": 2
+  },
+  "一句": {
+   "band": "hsk2",
+   "conf": 0.8426,
+   "level": 2
+  },
+  "一周": {
+   "band": "hsk2",
+   "conf": 0.8564,
+   "level": 2
+  },
+  "一套": {
+   "band": "hsk3",
+   "conf": 0.5038,
+   "level": 3
+  },
+  "一家": {
+   "band": "hsk2",
+   "conf": 0.624,
+   "level": 2
+  },
+  "一对": {
+   "band": "hsk2",
+   "conf": 0.5239,
+   "level": 2
+  },
+  "一对一": {
+   "band": "hsk3",
+   "conf": 0.6112,
+   "level": 3
+  },
+  "一小部分": {
+   "band": "hsk3",
+   "conf": 0.5859,
+   "level": 3
+  },
+  "一层": {
+   "band": "hsk3",
+   "conf": 0.5087,
+   "level": 3
+  },
+  "一排": {
+   "band": "hsk3",
+   "conf": 0.5448,
+   "level": 3
+  },
+  "一方": {
+   "band": "hsk4",
+   "conf": 0.5857,
+   "level": 4
+  },
+  "一条龙": {
+   "band": "hsk5+",
+   "conf": 0.7417,
+   "level": 5
+  },
+  "一来": {
+   "band": "hsk4",
+   "conf": 0.5534,
+   "level": 4
+  },
+  "一次": {
+   "band": "hsk2",
+   "conf": 0.9759,
+   "level": 2
+  },
+  "一点一点": {
+   "band": "hsk2",
+   "conf": 0.653,
+   "level": 2
+  },
+  "一种": {
+   "band": "hsk2",
+   "conf": 0.7698,
+   "level": 2
+  },
+  "一类": {
+   "band": "hsk3",
+   "conf": 0.4487,
+   "level": 3
+  },
+  "一级": {
+   "band": "hsk4",
+   "conf": 0.457,
+   "level": 4
+  },
+  "一说": {
+   "band": "hsk5+",
+   "conf": 0.5236,
+   "level": 5
+  },
+  "一转眼": {
+   "band": "hsk4",
+   "conf": 0.5326,
+   "level": 4
+  },
+  "一遍": {
+   "band": "hsk3",
+   "conf": 0.4606,
+   "level": 3
+  },
+  "一阵子": {
+   "band": "hsk3",
+   "conf": 0.6137,
+   "level": 3
+  },
+  "七十": {
+   "band": "hsk2",
+   "conf": 0.9467,
+   "level": 2
+  },
+  "七月份": {
+   "band": "hsk2",
+   "conf": 0.8105,
+   "level": 2
+  },
+  "万元户": {
+   "band": "hsk5+",
+   "conf": 0.9304,
+   "level": 5
+  },
+  "万岁": {
+   "band": "hsk4",
+   "conf": 0.4245,
+   "level": 4
+  },
+  "万里": {
+   "band": "hsk5+",
+   "conf": 0.6018,
+   "level": 5
+  },
+  "三两": {
+   "band": "hsk3",
+   "conf": 0.3599,
+   "level": 3
+  },
+  "三八": {
+   "band": "hsk5+",
+   "conf": 0.9501,
+   "level": 5
+  },
+  "三分之一": {
+   "band": "hsk3",
+   "conf": 0.4438,
+   "level": 3
+  },
+  "三十": {
+   "band": "hsk2",
+   "conf": 0.9612,
+   "level": 2
+  },
+  "三天两头": {
+   "band": "hsk5+",
+   "conf": 0.7513,
+   "level": 5
+  },
+  "三月份": {
+   "band": "hsk2",
+   "conf": 0.8365,
+   "level": 2
+  },
+  "三次": {
+   "band": "hsk2",
+   "conf": 0.9308,
+   "level": 2
+  },
+  "三轮车": {
+   "band": "hsk4",
+   "conf": 0.5007,
+   "level": 4
+  },
+  "上个": {
+   "band": "hsk2",
+   "conf": 0.8495,
+   "level": 2
+  },
+  "上了年纪": {
+   "band": "hsk4",
+   "conf": 0.5947,
+   "level": 4
+  },
+  "上交": {
+   "band": "hsk4",
+   "conf": 0.6942,
+   "level": 4
+  },
+  "上半年": {
+   "band": "hsk3",
+   "conf": 0.6255,
+   "level": 3
+  },
+  "上天": {
+   "band": "hsk4",
+   "conf": 0.4479,
+   "level": 4
+  },
+  "上层": {
+   "band": "hsk4",
+   "conf": 0.609,
+   "level": 4
+  },
+  "上山": {
+   "band": "hsk2",
+   "conf": 0.5833,
+   "level": 2
+  },
+  "上床": {
+   "band": "hsk3",
+   "conf": 0.598,
+   "level": 3
+  },
+  "上心": {
+   "band": "hsk4",
+   "conf": 0.5169,
+   "level": 4
+  },
+  "上有老下有小": {
+   "band": "hsk5+",
+   "conf": 0.6649,
+   "level": 5
+  },
+  "上流社会": {
+   "band": "hsk4",
+   "conf": 0.5326,
+   "level": 4
+  },
+  "上班时间": {
+   "band": "hsk3",
+   "conf": 0.6837,
+   "level": 3
+  },
+  "上菜": {
+   "band": "hsk3",
+   "conf": 0.6865,
+   "level": 3
+  },
+  "上街": {
+   "band": "hsk3",
+   "conf": 0.6989,
+   "level": 3
+  },
+  "上进": {
+   "band": "hsk4",
+   "conf": 0.6322,
+   "level": 4
+  },
+  "上进心": {
+   "band": "hsk4",
+   "conf": 0.6435,
+   "level": 4
+  },
+  "下不来": {
+   "band": "hsk3",
+   "conf": 0.4293,
+   "level": 3
+  },
+  "下个星期": {
+   "band": "hsk2",
+   "conf": 0.9089,
+   "level": 2
+  },
+  "下午茶": {
+   "band": "hsk3",
+   "conf": 0.5896,
+   "level": 3
+  },
+  "下单": {
+   "band": "hsk4",
+   "conf": 0.5499,
+   "level": 4
+  },
+  "下地": {
+   "band": "hsk5+",
+   "conf": 0.4941,
+   "level": 5
+  },
+  "下头": {
+   "band": "hsk5+",
+   "conf": 0.9699,
+   "level": 5
+  },
+  "下定决心": {
+   "band": "hsk4",
+   "conf": 0.5722,
+   "level": 4
+  },
+  "下层": {
+   "band": "hsk4",
+   "conf": 0.5996,
+   "level": 4
+  },
+  "下水": {
+   "band": "hsk5+",
+   "conf": 0.8372,
+   "level": 5
+  },
+  "下药": {
+   "band": "hsk4",
+   "conf": 0.4887,
+   "level": 4
+  },
+  "下行": {
+   "band": "hsk5+",
+   "conf": 0.6551,
+   "level": 5
+  },
+  "下饭": {
+   "band": "hsk5+",
+   "conf": 0.4328,
+   "level": 5
+  },
+  "不一样": {
+   "band": "hsk2",
+   "conf": 0.8992,
+   "level": 2
+  },
+  "不下": {
+   "band": "hsk4",
+   "conf": 0.4797,
+   "level": 4
+  },
+  "不了": {
+   "band": "hsk3",
+   "conf": 0.3797,
+   "level": 3
+  },
+  "不会": {
+   "band": "hsk2",
+   "conf": 0.9724,
+   "level": 2
+  },
+  "不住": {
+   "band": "hsk4",
+   "conf": 0.4412,
+   "level": 4
+  },
+  "不值得": {
+   "band": "hsk3",
+   "conf": 0.4992,
+   "level": 3
+  },
+  "不值钱": {
+   "band": "hsk3",
+   "conf": 0.5529,
+   "level": 3
+  },
+  "不分": {
+   "band": "hsk4",
+   "conf": 0.4735,
+   "level": 4
+  },
+  "不到": {
+   "band": "hsk2",
+   "conf": 0.6918,
+   "level": 2
+  },
+  "不动": {
+   "band": "hsk3",
+   "conf": 0.3966,
+   "level": 3
+  },
+  "不单": {
+   "band": "hsk4",
+   "conf": 0.5316,
+   "level": 4
+  },
+  "不变": {
+   "band": "hsk3",
+   "conf": 0.5551,
+   "level": 3
+  },
+  "不合理": {
+   "band": "hsk3",
+   "conf": 0.4768,
+   "level": 3
+  },
+  "不和": {
+   "band": "hsk4",
+   "conf": 0.5128,
+   "level": 4
+  },
+  "不在": {
+   "band": "hsk2",
+   "conf": 0.8811,
+   "level": 2
+  },
+  "不太好": {
+   "band": "hsk2",
+   "conf": 0.9383,
+   "level": 2
+  },
+  "不好": {
+   "band": "hsk2",
+   "conf": 0.9817,
+   "level": 2
+  },
+  "不巧": {
+   "band": "hsk4",
+   "conf": 0.6038,
+   "level": 4
+  },
+  "不差": {
+   "band": "hsk4",
+   "conf": 0.4416,
+   "level": 4
+  },
+  "不带": {
+   "band": "hsk2",
+   "conf": 0.5568,
+   "level": 2
+  },
+  "不当": {
+   "band": "hsk4",
+   "conf": 0.5757,
+   "level": 4
+  },
+  "不得": {
+   "band": "hsk4",
+   "conf": 0.4556,
+   "level": 4
+  },
+  "不忙": {
+   "band": "hsk2",
+   "conf": 0.8588,
+   "level": 2
+  },
+  "不怕": {
+   "band": "hsk2",
+   "conf": 0.7391,
+   "level": 2
+  },
+  "不想": {
+   "band": "hsk2",
+   "conf": 0.9453,
+   "level": 2
+  },
+  "不是": {
+   "band": "hsk2",
+   "conf": 0.9859,
+   "level": 2
+  },
+  "不死心": {
+   "band": "hsk4",
+   "conf": 0.5771,
+   "level": 4
+  },
+  "不比": {
+   "band": "hsk3",
+   "conf": 0.3561,
+   "level": 3
+  },
+  "不清楚": {
+   "band": "hsk3",
+   "conf": 0.4873,
+   "level": 3
+  },
+  "不着": {
+   "band": "hsk4",
+   "conf": 0.3457,
+   "level": 4
+  },
+  "不等": {
+   "band": "hsk4",
+   "conf": 0.445,
+   "level": 4
+  },
+  "不管怎样": {
+   "band": "hsk3",
+   "conf": 0.6138,
+   "level": 3
+  },
+  "不能": {
+   "band": "hsk2",
+   "conf": 0.9452,
+   "level": 2
+  },
+  "不自在": {
+   "band": "hsk4",
+   "conf": 0.5714,
+   "level": 4
+  },
+  "不要脸": {
+   "band": "hsk3",
+   "conf": 0.5408,
+   "level": 3
+  },
+  "不该": {
+   "band": "hsk3",
+   "conf": 0.4679,
+   "level": 3
+  },
+  "不送": {
+   "band": "hsk3",
+   "conf": 0.3999,
+   "level": 3
+  },
+  "世界各地": {
+   "band": "hsk3",
+   "conf": 0.6197,
+   "level": 3
+  },
+  "世界末日": {
+   "band": "hsk3",
+   "conf": 0.5426,
+   "level": 3
+  },
+  "世界纪录": {
+   "band": "hsk3",
+   "conf": 0.5247,
+   "level": 3
+  },
+  "世界闻名": {
+   "band": "hsk4",
+   "conf": 0.6106,
+   "level": 4
+  },
+  "两下": {
+   "band": "hsk3",
+   "conf": 0.4797,
+   "level": 3
+  },
+  "两个": {
+   "band": "hsk2",
+   "conf": 0.9662,
+   "level": 2
+  },
+  "两句": {
+   "band": "hsk2",
+   "conf": 0.8001,
+   "level": 2
+  },
+  "两头": {
+   "band": "hsk4",
+   "conf": 0.4685,
+   "level": 4
+  },
+  "两性": {
+   "band": "hsk5+",
+   "conf": 0.4802,
+   "level": 5
+  },
+  "两方": {
+   "band": "hsk4",
+   "conf": 0.5811,
+   "level": 4
+  },
+  "两者": {
+   "band": "hsk4",
+   "conf": 0.6296,
+   "level": 4
+  },
+  "个个": {
+   "band": "hsk3",
+   "conf": 0.4326,
+   "level": 3
+  },
+  "个性化": {
+   "band": "hsk4",
+   "conf": 0.5751,
+   "level": 4
+  },
+  "中世纪": {
+   "band": "hsk4",
+   "conf": 0.4632,
+   "level": 4
+  },
+  "中号": {
+   "band": "hsk3",
+   "conf": 0.4444,
+   "level": 3
+  },
+  "中层": {
+   "band": "hsk4",
+   "conf": 0.6091,
+   "level": 4
+  },
+  "中山装": {
+   "band": "hsk5+",
+   "conf": 0.8936,
+   "level": 5
+  },
+  "中老年人": {
+   "band": "hsk3",
+   "conf": 0.5012,
+   "level": 3
+  },
+  "中草药": {
+   "band": "hsk5+",
+   "conf": 0.5059,
+   "level": 5
+  },
+  "中饭": {
+   "band": "hsk3",
+   "conf": 0.5011,
+   "level": 3
+  },
+  "为生": {
+   "band": "hsk4",
+   "conf": 0.5219,
+   "level": 4
+  },
+  "为着": {
+   "band": "hsk5+",
+   "conf": 0.6498,
+   "level": 5
+  },
+  "久久": {
+   "band": "hsk4",
+   "conf": 0.4669,
+   "level": 4
+  },
+  "久远": {
+   "band": "hsk5+",
+   "conf": 0.5395,
+   "level": 5
+  },
+  "乐子": {
+   "band": "hsk5+",
+   "conf": 0.5993,
+   "level": 5
+  },
+  "九九": {
+   "band": "hsk2",
+   "conf": 0.5108,
+   "level": 2
+  },
+  "九十": {
+   "band": "hsk2",
+   "conf": 0.9473,
+   "level": 2
+  },
+  "九月份": {
+   "band": "hsk2",
+   "conf": 0.8589,
+   "level": 2
+  },
+  "九零后": {
+   "band": "hsk4",
+   "conf": 0.5096,
+   "level": 4
+  },
+  "也就是": {
+   "band": "hsk3",
+   "conf": 0.4412,
+   "level": 3
+  },
+  "习惯性": {
+   "band": "hsk4",
+   "conf": 0.6189,
+   "level": 4
+  },
+  "书信": {
+   "band": "hsk4",
+   "conf": 0.5537,
+   "level": 4
+  },
+  "书名": {
+   "band": "hsk3",
+   "conf": 0.5901,
+   "level": 3
+  },
+  "书本": {
+   "band": "hsk3",
+   "conf": 0.5544,
+   "level": 3
+  },
+  "书生": {
+   "band": "hsk5+",
+   "conf": 0.7518,
+   "level": 5
+  },
+  "买单": {
+   "band": "hsk3",
+   "conf": 0.6875,
+   "level": 3
+  },
+  "买回": {
+   "band": "hsk3",
+   "conf": 0.4644,
+   "level": 3
+  },
+  "买好": {
+   "band": "hsk2",
+   "conf": 0.6364,
+   "level": 2
+  },
+  "买票": {
+   "band": "hsk2",
+   "conf": 0.7501,
+   "level": 2
+  },
+  "买菜": {
+   "band": "hsk3",
+   "conf": 0.8441,
+   "level": 3
+  },
+  "乱来": {
+   "band": "hsk4",
+   "conf": 0.5208,
+   "level": 4
+  },
+  "了得": {
+   "band": "hsk5+",
+   "conf": 0.5886,
+   "level": 5
+  },
+  "事业单位": {
+   "band": "hsk5+",
+   "conf": 0.7586,
+   "level": 5
+  },
+  "事业有成": {
+   "band": "hsk4",
+   "conf": 0.5848,
+   "level": 4
+  },
+  "事儿": {
+   "band": "hsk3",
+   "conf": 0.5242,
+   "level": 3
+  },
+  "事到如今": {
+   "band": "hsk5+",
+   "conf": 0.8723,
+   "level": 5
+  },
+  "二代": {
+   "band": "hsk4",
+   "conf": 0.5132,
+   "level": 4
+  },
+  "二分": {
+   "band": "hsk5+",
+   "conf": 0.3457,
+   "level": 5
+  },
+  "二十": {
+   "band": "hsk2",
+   "conf": 0.9791,
+   "level": 2
+  },
+  "二十世纪": {
+   "band": "hsk3",
+   "conf": 0.473,
+   "level": 3
+  },
+  "二十多": {
+   "band": "hsk2",
+   "conf": 0.8013,
+   "level": 2
+  },
+  "二哥": {
+   "band": "hsk3",
+   "conf": 0.494,
+   "level": 3
+  },
+  "二手烟": {
+   "band": "hsk4",
+   "conf": 0.5627,
+   "level": 4
+  },
+  "二月份": {
+   "band": "hsk2",
+   "conf": 0.8444,
+   "level": 2
+  },
+  "二次元": {
+   "band": "hsk5+",
+   "conf": 0.926,
+   "level": 5
+  },
+  "二话不说": {
+   "band": "hsk5+",
+   "conf": 0.7504,
+   "level": 5
+  },
+  "云雨": {
+   "band": "hsk5+",
+   "conf": 0.9805,
+   "level": 5
+  },
+  "五十": {
+   "band": "hsk2",
+   "conf": 0.9522,
+   "level": 2
+  },
+  "五十步笑百步": {
+   "band": "hsk5+",
+   "conf": 0.9597,
+   "level": 5
+  },
+  "五大三粗": {
+   "band": "hsk5+",
+   "conf": 0.9125,
+   "level": 5
+  },
+  "五官": {
+   "band": "hsk5+",
+   "conf": 0.8765,
+   "level": 5
+  },
+  "五月份": {
+   "band": "hsk2",
+   "conf": 0.8447,
+   "level": 2
+  },
+  "五毛": {
+   "band": "hsk3",
+   "conf": 0.4843,
+   "level": 3
+  },
+  "五湖四海": {
+   "band": "hsk5+",
+   "conf": 0.8801,
+   "level": 5
+  },
+  "五环": {
+   "band": "hsk4",
+   "conf": 0.3444,
+   "level": 4
+  },
+  "五花肉": {
+   "band": "hsk4",
+   "conf": 0.4677,
+   "level": 4
+  },
+  "五行": {
+   "band": "hsk5+",
+   "conf": 0.9171,
+   "level": 5
+  },
+  "交货": {
+   "band": "hsk4",
+   "conf": 0.5088,
+   "level": 4
+  },
+  "交钱": {
+   "band": "hsk3",
+   "conf": 0.7187,
+   "level": 3
+  },
+  "亲力亲为": {
+   "band": "hsk5+",
+   "conf": 0.8102,
+   "level": 5
+  },
+  "亲嘴": {
+   "band": "hsk3",
+   "conf": 0.5935,
+   "level": 3
+  },
+  "亲妈": {
+   "band": "hsk3",
+   "conf": 0.4611,
+   "level": 3
+  },
+  "人力资源": {
+   "band": "hsk4",
+   "conf": 0.622,
+   "level": 4
+  },
+  "人民警察": {
+   "band": "hsk4",
+   "conf": 0.5638,
+   "level": 4
+  },
+  "人生地不熟": {
+   "band": "hsk5+",
+   "conf": 0.937,
+   "level": 5
+  },
+  "人高马大": {
+   "band": "hsk5+",
+   "conf": 0.7421,
+   "level": 5
+  },
+  "什么时候": {
+   "band": "hsk2",
+   "conf": 0.9347,
+   "level": 2
+  },
+  "从来没": {
+   "band": "hsk3",
+   "conf": 0.5279,
+   "level": 3
+  },
+  "付给": {
+   "band": "hsk3",
+   "conf": 0.5463,
+   "level": 3
+  },
+  "付钱": {
+   "band": "hsk3",
+   "conf": 0.6211,
+   "level": 3
+  },
+  "代名词": {
+   "band": "hsk5+",
+   "conf": 0.7274,
+   "level": 5
+  },
+  "代数": {
+   "band": "hsk5+",
+   "conf": 0.8585,
+   "level": 5
+  },
+  "代步": {
+   "band": "hsk5+",
+   "conf": 0.7533,
+   "level": 5
+  },
+  "代表性": {
+   "band": "hsk4",
+   "conf": 0.7065,
+   "level": 4
+  },
+  "代词": {
+   "band": "hsk5+",
+   "conf": 0.6621,
+   "level": 5
+  },
+  "任教": {
+   "band": "hsk5+",
+   "conf": 0.6535,
+   "level": 5
+  },
+  "任由": {
+   "band": "hsk5+",
+   "conf": 0.673,
+   "level": 5
+  },
+  "份子": {
+   "band": "hsk5+",
+   "conf": 0.7918,
+   "level": 5
+  },
+  "企业家": {
+   "band": "hsk4",
+   "conf": 0.6838,
+   "level": 4
+  },
+  "会不会": {
+   "band": "hsk2",
+   "conf": 0.9225,
+   "level": 2
+  },
+  "会儿": {
+   "band": "hsk2",
+   "conf": 0.7498,
+   "level": 2
+  },
+  "会议室": {
+   "band": "hsk3",
+   "conf": 0.5554,
+   "level": 3
+  },
+  "传球": {
+   "band": "hsk4",
+   "conf": 0.5244,
+   "level": 4
+  },
+  "传给": {
+   "band": "hsk4",
+   "conf": 0.5108,
+   "level": 4
+  },
+  "伤透": {
+   "band": "hsk4",
+   "conf": 0.5743,
+   "level": 4
+  },
+  "住脚": {
+   "band": "hsk5+",
+   "conf": 0.7133,
+   "level": 5
+  },
+  "体育运动": {
+   "band": "hsk3",
+   "conf": 0.5833,
+   "level": 3
+  },
+  "你好": {
+   "band": "hsk2",
+   "conf": 0.9819,
+   "level": 2
+  },
+  "保护者": {
+   "band": "hsk4",
+   "conf": 0.6685,
+   "level": 4
+  },
+  "保护费": {
+   "band": "hsk4",
+   "conf": 0.5079,
+   "level": 4
+  },
+  "保湿": {
+   "band": "hsk5+",
+   "conf": 0.4948,
+   "level": 5
+  },
+  "保证金": {
+   "band": "hsk5+",
+   "conf": 0.6692,
+   "level": 5
+  },
+  "保险套": {
+   "band": "hsk5+",
+   "conf": 0.4553,
+   "level": 5
+  },
+  "信号灯": {
+   "band": "hsk4",
+   "conf": 0.5975,
+   "level": 4
+  },
+  "修好": {
+   "band": "hsk3",
+   "conf": 0.5546,
+   "level": 3
+  },
+  "倒流": {
+   "band": "hsk4",
+   "conf": 0.5058,
+   "level": 4
+  },
+  "倒贴": {
+   "band": "hsk5+",
+   "conf": 0.802,
+   "level": 5
+  },
+  "倒退": {
+   "band": "hsk4",
+   "conf": 0.6317,
+   "level": 4
+  },
+  "借出": {
+   "band": "hsk3",
+   "conf": 0.5744,
+   "level": 3
+  },
+  "借给": {
+   "band": "hsk3",
+   "conf": 0.4775,
+   "level": 3
+  },
+  "借过": {
+   "band": "hsk3",
+   "conf": 0.5099,
+   "level": 3
+  },
+  "借钱": {
+   "band": "hsk3",
+   "conf": 0.6976,
+   "level": 3
+  },
+  "值得一提": {
+   "band": "hsk4",
+   "conf": 0.6537,
+   "level": 4
+  },
+  "假想": {
+   "band": "hsk4",
+   "conf": 0.5153,
+   "level": 4
+  },
+  "假药": {
+   "band": "hsk4",
+   "conf": 0.5305,
+   "level": 4
+  },
+  "假货": {
+   "band": "hsk4",
+   "conf": 0.6095,
+   "level": 4
+  },
+  "做不到": {
+   "band": "hsk2",
+   "conf": 0.6476,
+   "level": 2
+  },
+  "做事": {
+   "band": "hsk3",
+   "conf": 0.5798,
+   "level": 3
+  },
+  "做人": {
+   "band": "hsk4",
+   "conf": 0.4407,
+   "level": 4
+  },
+  "做出": {
+   "band": "hsk3",
+   "conf": 0.543,
+   "level": 3
+  },
+  "做大": {
+   "band": "hsk4",
+   "conf": 0.5217,
+   "level": 4
+  },
+  "做官": {
+   "band": "hsk4",
+   "conf": 0.5053,
+   "level": 4
+  },
+  "做爱": {
+   "band": "hsk3",
+   "conf": 0.4364,
+   "level": 3
+  },
+  "做牛做马": {
+   "band": "hsk5+",
+   "conf": 0.9055,
+   "level": 5
+  },
+  "做菜": {
+   "band": "hsk2",
+   "conf": 0.5844,
+   "level": 2
+  },
+  "做错": {
+   "band": "hsk2",
+   "conf": 0.7231,
+   "level": 2
+  },
+  "停下来": {
+   "band": "hsk2",
+   "conf": 0.4783,
+   "level": 2
+  },
+  "健康状况": {
+   "band": "hsk4",
+   "conf": 0.6802,
+   "level": 4
+  },
+  "兄弟姐妹": {
+   "band": "hsk3",
+   "conf": 0.5909,
+   "level": 3
+  },
+  "先天性": {
+   "band": "hsk5+",
+   "conf": 0.8974,
+   "level": 5
+  },
+  "光头": {
+   "band": "hsk3",
+   "conf": 0.4974,
+   "level": 3
+  },
+  "光是": {
+   "band": "hsk3",
+   "conf": 0.4591,
+   "level": 3
+  },
+  "光照": {
+   "band": "hsk5+",
+   "conf": 0.549,
+   "level": 5
+  },
+  "光脚": {
+   "band": "hsk3",
+   "conf": 0.5143,
+   "level": 3
+  },
+  "全书": {
+   "band": "hsk4",
+   "conf": 0.489,
+   "level": 4
+  },
+  "全天": {
+   "band": "hsk3",
+   "conf": 0.5829,
+   "level": 3
+  },
+  "全套": {
+   "band": "hsk3",
+   "conf": 0.5413,
+   "level": 3
+  },
+  "全家福": {
+   "band": "hsk4",
+   "conf": 0.496,
+   "level": 4
+  },
+  "全活": {
+   "band": "hsk5+",
+   "conf": 0.8959,
+   "level": 5
+  },
+  "全班": {
+   "band": "hsk3",
+   "conf": 0.585,
+   "level": 3
+  },
+  "全身而退": {
+   "band": "hsk5+",
+   "conf": 0.9553,
+   "level": 5
+  },
+  "全马": {
+   "band": "hsk5+",
+   "conf": 0.8838,
+   "level": 5
+  },
+  "八十": {
+   "band": "hsk2",
+   "conf": 0.9579,
+   "level": 2
+  },
+  "八字": {
+   "band": "hsk5+",
+   "conf": 0.8857,
+   "level": 5
+  },
+  "公共交通": {
+   "band": "hsk4",
+   "conf": 0.609,
+   "level": 4
+  },
+  "六十": {
+   "band": "hsk2",
+   "conf": 0.9322,
+   "level": 2
+  },
+  "六十年代": {
+   "band": "hsk3",
+   "conf": 0.5288,
+   "level": 3
+  },
+  "六月份": {
+   "band": "hsk2",
+   "conf": 0.8387,
+   "level": 2
+  },
+  "共通": {
+   "band": "hsk4",
+   "conf": 0.6205,
+   "level": 4
+  },
+  "关系网": {
+   "band": "hsk4",
+   "conf": 0.584,
+   "level": 4
+  },
+  "关门": {
+   "band": "hsk2",
+   "conf": 0.6612,
+   "level": 2
+  },
+  "兵书": {
+   "band": "hsk5+",
+   "conf": 0.8429,
+   "level": 5
+  },
+  "养儿防老": {
+   "band": "hsk5+",
+   "conf": 0.8703,
+   "level": 5
+  },
+  "养大": {
+   "band": "hsk3",
+   "conf": 0.6129,
+   "level": 3
+  },
+  "养家": {
+   "band": "hsk4",
+   "conf": 0.6442,
+   "level": 4
+  },
+  "养老保险": {
+   "band": "hsk4",
+   "conf": 0.5036,
+   "level": 4
+  },
+  "内卷": {
+   "band": "hsk5+",
+   "conf": 0.94,
+   "level": 5
+  },
+  "内在美": {
+   "band": "hsk4",
+   "conf": 0.6303,
+   "level": 4
+  },
+  "内脏": {
+   "band": "hsk5+",
+   "conf": 0.7212,
+   "level": 5
+  },
+  "写信": {
+   "band": "hsk2",
+   "conf": 0.6686,
+   "level": 2
+  },
+  "写字": {
+   "band": "hsk2",
+   "conf": 0.8464,
+   "level": 2
+  },
+  "冰冷": {
+   "band": "hsk4",
+   "conf": 0.5101,
+   "level": 4
+  },
+  "冰块": {
+   "band": "hsk3",
+   "conf": 0.5649,
+   "level": 3
+  },
+  "凉凉": {
+   "band": "hsk5+",
+   "conf": 0.3249,
+   "level": 5
+  },
+  "凉皮": {
+   "band": "hsk5+",
+   "conf": 0.682,
+   "level": 5
+  },
+  "凉茶": {
+   "band": "hsk4",
+   "conf": 0.4803,
+   "level": 4
+  },
+  "减小": {
+   "band": "hsk4",
+   "conf": 0.4583,
+   "level": 4
+  },
+  "减掉": {
+   "band": "hsk4",
+   "conf": 0.481,
+   "level": 4
+  },
+  "几个": {
+   "band": "hsk2",
+   "conf": 0.9172,
+   "level": 2
+  },
+  "几千": {
+   "band": "hsk2",
+   "conf": 0.6746,
+   "level": 2
+  },
+  "几天": {
+   "band": "hsk2",
+   "conf": 0.8779,
+   "level": 2
+  },
+  "几岁": {
+   "band": "hsk2",
+   "conf": 0.9337,
+   "level": 2
+  },
+  "几年": {
+   "band": "hsk2",
+   "conf": 0.8199,
+   "level": 2
+  },
+  "几次": {
+   "band": "hsk2",
+   "conf": 0.8507,
+   "level": 2
+  },
+  "几点": {
+   "band": "hsk2",
+   "conf": 0.9577,
+   "level": 2
+  },
+  "出力": {
+   "band": "hsk4",
+   "conf": 0.5641,
+   "level": 4
+  },
+  "出口气": {
+   "band": "hsk5+",
+   "conf": 0.5894,
+   "level": 5
+  },
+  "出家": {
+   "band": "hsk5+",
+   "conf": 0.593,
+   "level": 5
+  },
+  "出新": {
+   "band": "hsk4",
+   "conf": 0.41,
+   "level": 4
+  },
+  "出没": {
+   "band": "hsk5+",
+   "conf": 0.6763,
+   "level": 5
+  },
+  "出海": {
+   "band": "hsk5+",
+   "conf": 0.5351,
+   "level": 5
+  },
+  "出生日期": {
+   "band": "hsk3",
+   "conf": 0.5692,
+   "level": 3
+  },
+  "出线": {
+   "band": "hsk5+",
+   "conf": 0.5715,
+   "level": 5
+  },
+  "出货": {
+   "band": "hsk5+",
+   "conf": 0.4946,
+   "level": 5
+  },
+  "出钱": {
+   "band": "hsk3",
+   "conf": 0.6846,
+   "level": 3
+  },
+  "刀子": {
+   "band": "hsk3",
+   "conf": 0.4745,
+   "level": 3
+  },
+  "分分钟": {
+   "band": "hsk5+",
+   "conf": 0.6894,
+   "level": 5
+  },
+  "分子": {
+   "band": "hsk5+",
+   "conf": 0.7234,
+   "level": 5
+  },
+  "分店": {
+   "band": "hsk4",
+   "conf": 0.6927,
+   "level": 4
+  },
+  "分级": {
+   "band": "hsk4",
+   "conf": 0.5909,
+   "level": 4
+  },
+  "分钱": {
+   "band": "hsk3",
+   "conf": 0.4389,
+   "level": 3
+  },
+  "分门别类": {
+   "band": "hsk5+",
+   "conf": 0.9197,
+   "level": 5
+  },
+  "切成": {
+   "band": "hsk3",
+   "conf": 0.4624,
+   "level": 3
+  },
+  "切换": {
+   "band": "hsk4",
+   "conf": 0.5448,
+   "level": 4
+  },
+  "创造力": {
+   "band": "hsk4",
+   "conf": 0.7231,
+   "level": 4
+  },
+  "初三": {
+   "band": "hsk4",
+   "conf": 0.553,
+   "level": 4
+  },
+  "初中生": {
+   "band": "hsk3",
+   "conf": 0.5536,
+   "level": 3
+  },
+  "初二": {
+   "band": "hsk4",
+   "conf": 0.4895,
+   "level": 4
+  },
+  "初学者": {
+   "band": "hsk3",
+   "conf": 0.4988,
+   "level": 3
+  },
+  "别处": {
+   "band": "hsk4",
+   "conf": 0.565,
+   "level": 4
+  },
+  "到头": {
+   "band": "hsk4",
+   "conf": 0.4596,
+   "level": 4
+  },
+  "到家": {
+   "band": "hsk4",
+   "conf": 0.3368,
+   "level": 4
+  },
+  "到手": {
+   "band": "hsk4",
+   "conf": 0.639,
+   "level": 4
+  },
+  "到时候": {
+   "band": "hsk3",
+   "conf": 0.5997,
+   "level": 3
+  },
+  "到此": {
+   "band": "hsk4",
+   "conf": 0.4692,
+   "level": 4
+  },
+  "制作者": {
+   "band": "hsk4",
+   "conf": 0.6723,
+   "level": 4
+  },
+  "刷单": {
+   "band": "hsk5+",
+   "conf": 0.9464,
+   "level": 5
+  },
+  "刷卡": {
+   "band": "hsk3",
+   "conf": 0.6282,
+   "level": 3
+  },
+  "刺眼": {
+   "band": "hsk4",
+   "conf": 0.4763,
+   "level": 4
+  },
+  "刻板": {
+   "band": "hsk5+",
+   "conf": 0.6573,
+   "level": 5
+  },
+  "刻薄": {
+   "band": "hsk5+",
+   "conf": 0.8382,
+   "level": 5
+  },
+  "前列": {
+   "band": "hsk5+",
+   "conf": 0.5171,
+   "level": 5
+  },
+  "前段时间": {
+   "band": "hsk3",
+   "conf": 0.6398,
+   "level": 3
+  },
+  "前腿": {
+   "band": "hsk4",
+   "conf": 0.5211,
+   "level": 4
+  },
+  "力学": {
+   "band": "hsk5+",
+   "conf": 0.8968,
+   "level": 5
+  },
+  "办证": {
+   "band": "hsk4",
+   "conf": 0.6419,
+   "level": 4
+  },
+  "加满": {
+   "band": "hsk3",
+   "conf": 0.6044,
+   "level": 3
+  },
+  "加班费": {
+   "band": "hsk4",
+   "conf": 0.6583,
+   "level": 4
+  },
+  "加钱": {
+   "band": "hsk3",
+   "conf": 0.6677,
+   "level": 3
+  },
+  "动手动脚": {
+   "band": "hsk5+",
+   "conf": 0.5419,
+   "level": 5
+  },
+  "动笔": {
+   "band": "hsk4",
+   "conf": 0.5518,
+   "level": 4
+  },
+  "动词": {
+   "band": "hsk4",
+   "conf": 0.4962,
+   "level": 4
+  },
+  "包住": {
+   "band": "hsk3",
+   "conf": 0.5286,
+   "level": 3
+  },
+  "包办": {
+   "band": "hsk5+",
+   "conf": 0.7395,
+   "level": 5
+  },
+  "包包": {
+   "band": "hsk3",
+   "conf": 0.6113,
+   "level": 3
+  },
+  "化装": {
+   "band": "hsk4",
+   "conf": 0.5714,
+   "level": 4
+  },
+  "北面": {
+   "band": "hsk3",
+   "conf": 0.4437,
+   "level": 3
+  },
+  "十一": {
+   "band": "hsk2",
+   "conf": 0.9559,
+   "level": 2
+  },
+  "十一月份": {
+   "band": "hsk2",
+   "conf": 0.8093,
+   "level": 2
+  },
+  "十七": {
+   "band": "hsk2",
+   "conf": 0.9585,
+   "level": 2
+  },
+  "十万": {
+   "band": "hsk2",
+   "conf": 0.6508,
+   "level": 2
+  },
+  "十三": {
+   "band": "hsk2",
+   "conf": 0.9559,
+   "level": 2
+  },
+  "十九": {
+   "band": "hsk2",
+   "conf": 0.9422,
+   "level": 2
+  },
+  "十二": {
+   "band": "hsk2",
+   "conf": 0.9509,
+   "level": 2
+  },
+  "十二月份": {
+   "band": "hsk2",
+   "conf": 0.8368,
+   "level": 2
+  },
+  "十五": {
+   "band": "hsk2",
+   "conf": 0.9546,
+   "level": 2
+  },
+  "十亿": {
+   "band": "hsk3",
+   "conf": 0.4098,
+   "level": 3
+  },
+  "十八": {
+   "band": "hsk2",
+   "conf": 0.9356,
+   "level": 2
+  },
+  "十六": {
+   "band": "hsk2",
+   "conf": 0.9279,
+   "level": 2
+  },
+  "十几": {
+   "band": "hsk2",
+   "conf": 0.5333,
+   "level": 2
+  },
+  "十四": {
+   "band": "hsk2",
+   "conf": 0.9527,
+   "level": 2
+  },
+  "十月份": {
+   "band": "hsk2",
+   "conf": 0.8584,
+   "level": 2
+  },
+  "千年": {
+   "band": "hsk3",
+   "conf": 0.4687,
+   "level": 3
+  },
+  "千篇一律": {
+   "band": "hsk5+",
+   "conf": 0.9304,
+   "level": 5
+  },
+  "千金": {
+   "band": "hsk5+",
+   "conf": 0.8754,
+   "level": 5
+  },
+  "升天": {
+   "band": "hsk5+",
+   "conf": 0.7832,
+   "level": 5
+  },
+  "升官": {
+   "band": "hsk5+",
+   "conf": 0.7632,
+   "level": 5
+  },
+  "半个": {
+   "band": "hsk2",
+   "conf": 0.8207,
+   "level": 2
+  },
+  "半小时": {
+   "band": "hsk2",
+   "conf": 0.8648,
+   "level": 2
+  },
+  "半死": {
+   "band": "hsk4",
+   "conf": 0.4348,
+   "level": 4
+  },
+  "单亲": {
+   "band": "hsk4",
+   "conf": 0.6402,
+   "level": 4
+  },
+  "单亲家庭": {
+   "band": "hsk4",
+   "conf": 0.6533,
+   "level": 4
+  },
+  "单子": {
+   "band": "hsk4",
+   "conf": 0.6185,
+   "level": 4
+  },
+  "单眼皮": {
+   "band": "hsk5+",
+   "conf": 0.5368,
+   "level": 5
+  },
+  "单脚跳": {
+   "band": "hsk4",
+   "conf": 0.5359,
+   "level": 4
+  },
+  "单词": {
+   "band": "hsk3",
+   "conf": 0.5565,
+   "level": 3
+  },
+  "单车": {
+   "band": "hsk3",
+   "conf": 0.5082,
+   "level": 3
+  },
+  "卖出": {
+   "band": "hsk3",
+   "conf": 0.5327,
+   "level": 3
+  },
+  "卖掉": {
+   "band": "hsk3",
+   "conf": 0.6172,
+   "level": 3
+  },
+  "卖肉": {
+   "band": "hsk3",
+   "conf": 0.6205,
+   "level": 3
+  },
+  "占优势": {
+   "band": "hsk4",
+   "conf": 0.6811,
+   "level": 4
+  },
+  "占地面积": {
+   "band": "hsk4",
+   "conf": 0.549,
+   "level": 4
+  },
+  "卡住": {
+   "band": "hsk4",
+   "conf": 0.5623,
+   "level": 4
+  },
+  "卡拉": {
+   "band": "hsk5+",
+   "conf": 0.4648,
+   "level": 5
+  },
+  "卡路里": {
+   "band": "hsk4",
+   "conf": 0.5585,
+   "level": 4
+  },
+  "卡顿": {
+   "band": "hsk5+",
+   "conf": 0.7401,
+   "level": 5
+  },
+  "卷发": {
+   "band": "hsk3",
+   "conf": 0.4799,
+   "level": 3
+  },
+  "历史性": {
+   "band": "hsk4",
+   "conf": 0.691,
+   "level": 4
+  },
+  "压低": {
+   "band": "hsk4",
+   "conf": 0.6394,
+   "level": 4
+  },
+  "压根": {
+   "band": "hsk5+",
+   "conf": 0.565,
+   "level": 5
+  },
+  "压箱底": {
+   "band": "hsk5+",
+   "conf": 0.938,
+   "level": 5
+  },
+  "原则上": {
+   "band": "hsk4",
+   "conf": 0.7038,
+   "level": 4
+  },
+  "县城": {
+   "band": "hsk4",
+   "conf": 0.6238,
+   "level": 4
+  },
+  "县长": {
+   "band": "hsk5+",
+   "conf": 0.6868,
+   "level": 5
+  },
+  "及格线": {
+   "band": "hsk4",
+   "conf": 0.5465,
+   "level": 4
+  },
+  "双人": {
+   "band": "hsk3",
+   "conf": 0.5748,
+   "level": 3
+  },
+  "双倍": {
+   "band": "hsk4",
+   "conf": 0.5264,
+   "level": 4
+  },
+  "双眼皮": {
+   "band": "hsk4",
+   "conf": 0.404,
+   "level": 4
+  },
+  "反转": {
+   "band": "hsk4",
+   "conf": 0.5738,
+   "level": 4
+  },
+  "发亮": {
+   "band": "hsk4",
+   "conf": 0.4891,
+   "level": 4
+  },
+  "发小": {
+   "band": "hsk5+",
+   "conf": 0.8803,
+   "level": 5
+  },
+  "发展中国家": {
+   "band": "hsk4",
+   "conf": 0.6466,
+   "level": 4
+  },
+  "发散": {
+   "band": "hsk5+",
+   "conf": 0.7835,
+   "level": 5
+  },
+  "发梦": {
+   "band": "hsk5+",
+   "conf": 0.4657,
+   "level": 5
+  },
+  "发球": {
+   "band": "hsk4",
+   "conf": 0.5432,
+   "level": 4
+  },
+  "发短信": {
+   "band": "hsk3",
+   "conf": 0.6872,
+   "level": 3
+  },
+  "发福": {
+   "band": "hsk5+",
+   "conf": 0.6409,
+   "level": 5
+  },
+  "发给": {
+   "band": "hsk3",
+   "conf": 0.5127,
+   "level": 3
+  },
+  "发胖": {
+   "band": "hsk3",
+   "conf": 0.5405,
+   "level": 3
+  },
+  "发自": {
+   "band": "hsk4",
+   "conf": 0.6125,
+   "level": 4
+  },
+  "发货": {
+   "band": "hsk4",
+   "conf": 0.6522,
+   "level": 4
+  },
+  "发达国家": {
+   "band": "hsk4",
+   "conf": 0.6201,
+   "level": 4
+  },
+  "发难": {
+   "band": "hsk5+",
+   "conf": 0.89,
+   "level": 5
+  },
+  "取件": {
+   "band": "hsk4",
+   "conf": 0.6418,
+   "level": 4
+  },
+  "取出": {
+   "band": "hsk3",
+   "conf": 0.5545,
+   "level": 3
+  },
+  "取名": {
+   "band": "hsk3",
+   "conf": 0.4751,
+   "level": 3
+  },
+  "取长补短": {
+   "band": "hsk5+",
+   "conf": 0.8724,
+   "level": 5
+  },
+  "受凉": {
+   "band": "hsk4",
+   "conf": 0.5817,
+   "level": 4
+  },
+  "受欢迎": {
+   "band": "hsk3",
+   "conf": 0.6021,
+   "level": 3
+  },
+  "变坏": {
+   "band": "hsk3",
+   "conf": 0.5622,
+   "level": 3
+  },
+  "变得": {
+   "band": "hsk3",
+   "conf": 0.4811,
+   "level": 3
+  },
+  "口是心非": {
+   "band": "hsk5+",
+   "conf": 0.9014,
+   "level": 5
+  },
+  "口红": {
+   "band": "hsk4",
+   "conf": 0.4441,
+   "level": 4
+  },
+  "古国": {
+   "band": "hsk4",
+   "conf": 0.5087,
+   "level": 4
+  },
+  "古诗": {
+   "band": "hsk4",
+   "conf": 0.6022,
+   "level": 4
+  },
+  "只读": {
+   "band": "hsk3",
+   "conf": 0.3504,
+   "level": 3
+  },
+  "叫做": {
+   "band": "hsk2",
+   "conf": 0.6977,
+   "level": 2
+  },
+  "叫车": {
+   "band": "hsk3",
+   "conf": 0.738,
+   "level": 3
+  },
+  "叫醒": {
+   "band": "hsk3",
+   "conf": 0.6362,
+   "level": 3
+  },
+  "可能性": {
+   "band": "hsk3",
+   "conf": 0.5167,
+   "level": 3
+  },
+  "台下": {
+   "band": "hsk4",
+   "conf": 0.5495,
+   "level": 4
+  },
+  "台面": {
+   "band": "hsk5+",
+   "conf": 0.6847,
+   "level": 5
+  },
+  "右手": {
+   "band": "hsk2",
+   "conf": 0.4801,
+   "level": 2
+  },
+  "右转": {
+   "band": "hsk3",
+   "conf": 0.4691,
+   "level": 3
+  },
+  "吃不下": {
+   "band": "hsk3",
+   "conf": 0.4593,
+   "level": 3
+  },
+  "吃完": {
+   "band": "hsk2",
+   "conf": 0.8857,
+   "level": 2
+  },
+  "吃掉": {
+   "band": "hsk2",
+   "conf": 0.6035,
+   "level": 2
+  },
+  "吃法": {
+   "band": "hsk3",
+   "conf": 0.6296,
+   "level": 3
+  },
+  "吃药": {
+   "band": "hsk3",
+   "conf": 0.4852,
+   "level": 3
+  },
+  "吃货": {
+   "band": "hsk3",
+   "conf": 0.4185,
+   "level": 3
+  },
+  "吃饱": {
+   "band": "hsk2",
+   "conf": 0.6925,
+   "level": 2
+  },
+  "各方": {
+   "band": "hsk4",
+   "conf": 0.5827,
+   "level": 4
+  },
+  "合不来": {
+   "band": "hsk4",
+   "conf": 0.6031,
+   "level": 4
+  },
+  "合作伙伴": {
+   "band": "hsk4",
+   "conf": 0.6677,
+   "level": 4
+  },
+  "合得来": {
+   "band": "hsk4",
+   "conf": 0.5998,
+   "level": 4
+  },
+  "合拍": {
+   "band": "hsk4",
+   "conf": 0.4837,
+   "level": 4
+  },
+  "合照": {
+   "band": "hsk3",
+   "conf": 0.4512,
+   "level": 3
+  },
+  "合理性": {
+   "band": "hsk4",
+   "conf": 0.6591,
+   "level": 4
+  },
+  "合租": {
+   "band": "hsk4",
+   "conf": 0.7008,
+   "level": 4
+  },
+  "合算": {
+   "band": "hsk4",
+   "conf": 0.5542,
+   "level": 4
+  },
+  "名下": {
+   "band": "hsk4",
+   "conf": 0.5191,
+   "level": 4
+  },
+  "名叫": {
+   "band": "hsk3",
+   "conf": 0.4789,
+   "level": 3
+  },
+  "名次": {
+   "band": "hsk4",
+   "conf": 0.6834,
+   "level": 4
+  },
+  "名词": {
+   "band": "hsk4",
+   "conf": 0.5711,
+   "level": 4
+  },
+  "后事": {
+   "band": "hsk5+",
+   "conf": 0.6953,
+   "level": 5
+  },
+  "后妈": {
+   "band": "hsk3",
+   "conf": 0.5842,
+   "level": 3
+  },
+  "后排": {
+   "band": "hsk4",
+   "conf": 0.5489,
+   "level": 4
+  },
+  "后爸": {
+   "band": "hsk3",
+   "conf": 0.4912,
+   "level": 3
+  },
+  "后背": {
+   "band": "hsk3",
+   "conf": 0.4954,
+   "level": 3
+  },
+  "听上去": {
+   "band": "hsk3",
+   "conf": 0.5349,
+   "level": 3
+  },
+  "听不懂": {
+   "band": "hsk2",
+   "conf": 0.8365,
+   "level": 2
+  },
+  "听不见": {
+   "band": "hsk2",
+   "conf": 0.7435,
+   "level": 2
+  },
+  "听得懂": {
+   "band": "hsk2",
+   "conf": 0.7788,
+   "level": 2
+  },
+  "听懂": {
+   "band": "hsk2",
+   "conf": 0.7369,
+   "level": 2
+  },
+  "听来": {
+   "band": "hsk4",
+   "conf": 0.5253,
+   "level": 4
+  },
+  "听者": {
+   "band": "hsk4",
+   "conf": 0.4699,
+   "level": 4
+  },
+  "听说读写": {
+   "band": "hsk2",
+   "conf": 0.4549,
+   "level": 2
+  },
+  "听错": {
+   "band": "hsk3",
+   "conf": 0.5472,
+   "level": 3
+  },
+  "吵醒": {
+   "band": "hsk3",
+   "conf": 0.5283,
+   "level": 3
+  },
+  "吸引力": {
+   "band": "hsk4",
+   "conf": 0.6992,
+   "level": 4
+  },
+  "吸烟区": {
+   "band": "hsk4",
+   "conf": 0.5774,
+   "level": 4
+  },
+  "吹风": {
+   "band": "hsk3",
+   "conf": 0.568,
+   "level": 3
+  },
+  "周日": {
+   "band": "hsk2",
+   "conf": 0.4236,
+   "level": 2
+  },
+  "周期性": {
+   "band": "hsk5+",
+   "conf": 0.7525,
+   "level": 5
+  },
+  "呵呵": {
+   "band": "hsk3",
+   "conf": 0.4024,
+   "level": 3
+  },
+  "咖啡店": {
+   "band": "hsk3",
+   "conf": 0.5447,
+   "level": 3
+  },
+  "咯咯": {
+   "band": "hsk5+",
+   "conf": 0.5507,
+   "level": 5
+  },
+  "咱俩": {
+   "band": "hsk3",
+   "conf": 0.5036,
+   "level": 3
+  },
+  "哇哇": {
+   "band": "hsk3",
+   "conf": 0.4014,
+   "level": 3
+  },
+  "哈哈哈": {
+   "band": "hsk2",
+   "conf": 0.9324,
+   "level": 2
+  },
+  "哈哈哈哈": {
+   "band": "hsk2",
+   "conf": 0.9166,
+   "level": 2
+  },
+  "哈喽": {
+   "band": "hsk2",
+   "conf": 0.8477,
+   "level": 2
+  },
+  "哈密瓜": {
+   "band": "hsk4",
+   "conf": 0.4114,
+   "level": 4
+  },
+  "哎哟": {
+   "band": "hsk3",
+   "conf": 0.4099,
+   "level": 3
+  },
+  "哥们": {
+   "band": "hsk4",
+   "conf": 0.462,
+   "level": 4
+  },
+  "哥们儿": {
+   "band": "hsk4",
+   "conf": 0.4436,
+   "level": 4
+  },
+  "哥儿": {
+   "band": "hsk5+",
+   "conf": 0.7462,
+   "level": 5
+  },
+  "哪个": {
+   "band": "hsk2",
+   "conf": 0.9263,
+   "level": 2
+  },
+  "哭穷": {
+   "band": "hsk5+",
+   "conf": 0.5957,
+   "level": 5
+  },
+  "哭闹": {
+   "band": "hsk4",
+   "conf": 0.5532,
+   "level": 4
+  },
+  "唉呀": {
+   "band": "hsk3",
+   "conf": 0.3778,
+   "level": 3
+  },
+  "喊道": {
+   "band": "hsk4",
+   "conf": 0.4404,
+   "level": 4
+  },
+  "喝茶": {
+   "band": "hsk2",
+   "conf": 0.8223,
+   "level": 2
+  },
+  "喝酒": {
+   "band": "hsk2",
+   "conf": 0.9525,
+   "level": 2
+  },
+  "嘴型": {
+   "band": "hsk4",
+   "conf": 0.5501,
+   "level": 4
+  },
+  "嘴里": {
+   "band": "hsk3",
+   "conf": 0.543,
+   "level": 3
+  },
+  "嘻嘻": {
+   "band": "hsk3",
+   "conf": 0.3681,
+   "level": 3
+  },
+  "嘻嘻哈哈": {
+   "band": "hsk4",
+   "conf": 0.435,
+   "level": 4
+  },
+  "嘿嘿": {
+   "band": "hsk2",
+   "conf": 0.6808,
+   "level": 2
+  },
+  "四分之一": {
+   "band": "hsk4",
+   "conf": 0.4598,
+   "level": 4
+  },
+  "四十": {
+   "band": "hsk2",
+   "conf": 0.9644,
+   "level": 2
+  },
+  "四大": {
+   "band": "hsk4",
+   "conf": 0.473,
+   "level": 4
+  },
+  "四大发明": {
+   "band": "hsk4",
+   "conf": 0.597,
+   "level": 4
+  },
+  "四月份": {
+   "band": "hsk2",
+   "conf": 0.811,
+   "level": 2
+  },
+  "四次": {
+   "band": "hsk2",
+   "conf": 0.9128,
+   "level": 2
+  },
+  "四级": {
+   "band": "hsk4",
+   "conf": 0.5358,
+   "level": 4
+  },
+  "回事": {
+   "band": "hsk3",
+   "conf": 0.4758,
+   "level": 3
+  },
+  "回头路": {
+   "band": "hsk4",
+   "conf": 0.5585,
+   "level": 4
+  },
+  "回放": {
+   "band": "hsk4",
+   "conf": 0.5848,
+   "level": 4
+  },
+  "回老家": {
+   "band": "hsk3",
+   "conf": 0.6962,
+   "level": 3
+  },
+  "回过头来": {
+   "band": "hsk3",
+   "conf": 0.4436,
+   "level": 3
+  },
+  "团建": {
+   "band": "hsk5+",
+   "conf": 0.5811,
+   "level": 5
+  },
+  "围住": {
+   "band": "hsk4",
+   "conf": 0.6284,
+   "level": 4
+  },
+  "围坐": {
+   "band": "hsk5+",
+   "conf": 0.4731,
+   "level": 5
+  },
+  "国人": {
+   "band": "hsk4",
+   "conf": 0.5106,
+   "level": 4
+  },
+  "国内外": {
+   "band": "hsk3",
+   "conf": 0.4605,
+   "level": 3
+  },
+  "国度": {
+   "band": "hsk4",
+   "conf": 0.4621,
+   "level": 4
+  },
+  "国货": {
+   "band": "hsk4",
+   "conf": 0.6408,
+   "level": 4
+  },
+  "国际化": {
+   "band": "hsk4",
+   "conf": 0.7084,
+   "level": 4
+  },
+  "圈钱": {
+   "band": "hsk5+",
+   "conf": 0.9092,
+   "level": 5
+  },
+  "土狗": {
+   "band": "hsk5+",
+   "conf": 0.5379,
+   "level": 5
+  },
+  "在一起": {
+   "band": "hsk2",
+   "conf": 0.8778,
+   "level": 2
+  },
+  "在座": {
+   "band": "hsk4",
+   "conf": 0.6347,
+   "level": 4
+  },
+  "在我看来": {
+   "band": "hsk3",
+   "conf": 0.5561,
+   "level": 3
+  },
+  "地儿": {
+   "band": "hsk3",
+   "conf": 0.5076,
+   "level": 3
+  },
+  "地球村": {
+   "band": "hsk3",
+   "conf": 0.4939,
+   "level": 3
+  },
+  "地瓜": {
+   "band": "hsk4",
+   "conf": 0.467,
+   "level": 4
+  },
+  "坏蛋": {
+   "band": "hsk3",
+   "conf": 0.6084,
+   "level": 3
+  },
+  "坏话": {
+   "band": "hsk3",
+   "conf": 0.6679,
+   "level": 3
+  },
+  "坐吃山空": {
+   "band": "hsk5+",
+   "conf": 0.9668,
+   "level": 5
+  },
+  "坐好": {
+   "band": "hsk2",
+   "conf": 0.7903,
+   "level": 2
+  },
+  "坐月子": {
+   "band": "hsk5+",
+   "conf": 0.7472,
+   "level": 5
+  },
+  "坐班": {
+   "band": "hsk5+",
+   "conf": 0.5463,
+   "level": 5
+  },
+  "坐电梯": {
+   "band": "hsk3",
+   "conf": 0.5653,
+   "level": 3
+  },
+  "坐车": {
+   "band": "hsk2",
+   "conf": 0.8739,
+   "level": 2
+  },
+  "坚持下去": {
+   "band": "hsk4",
+   "conf": 0.6224,
+   "level": 4
+  },
+  "城市化": {
+   "band": "hsk4",
+   "conf": 0.651,
+   "level": 4
+  },
+  "城管": {
+   "band": "hsk5+",
+   "conf": 0.7656,
+   "level": 5
+  },
+  "城里人": {
+   "band": "hsk3",
+   "conf": 0.5583,
+   "level": 3
+  },
+  "堵住": {
+   "band": "hsk4",
+   "conf": 0.6311,
+   "level": 4
+  },
+  "填表": {
+   "band": "hsk4",
+   "conf": 0.5113,
+   "level": 4
+  },
+  "填饱": {
+   "band": "hsk4",
+   "conf": 0.5123,
+   "level": 4
+  },
+  "处事": {
+   "band": "hsk5+",
+   "conf": 0.5891,
+   "level": 5
+  },
+  "处女": {
+   "band": "hsk4",
+   "conf": 0.5007,
+   "level": 4
+  },
+  "外人": {
+   "band": "hsk4",
+   "conf": 0.4468,
+   "level": 4
+  },
+  "外向": {
+   "band": "hsk4",
+   "conf": 0.5367,
+   "level": 4
+  },
+  "外国人": {
+   "band": "hsk3",
+   "conf": 0.7259,
+   "level": 3
+  },
+  "外在": {
+   "band": "hsk4",
+   "conf": 0.6765,
+   "level": 4
+  },
+  "外地人": {
+   "band": "hsk4",
+   "conf": 0.8778,
+   "level": 4
+  },
+  "外型": {
+   "band": "hsk4",
+   "conf": 0.6351,
+   "level": 4
+  },
+  "外放": {
+   "band": "hsk4",
+   "conf": 0.4922,
+   "level": 4
+  },
+  "外教": {
+   "band": "hsk4",
+   "conf": 0.4941,
+   "level": 4
+  },
+  "外派": {
+   "band": "hsk5+",
+   "conf": 0.5526,
+   "level": 5
+  },
+  "外省": {
+   "band": "hsk4",
+   "conf": 0.6435,
+   "level": 4
+  },
+  "多一事不如少一事": {
+   "band": "hsk5+",
+   "conf": 0.9259,
+   "level": 5
+  },
+  "多个": {
+   "band": "hsk2",
+   "conf": 0.6704,
+   "level": 2
+  },
+  "多元化": {
+   "band": "hsk4",
+   "conf": 0.6054,
+   "level": 4
+  },
+  "多多": {
+   "band": "hsk2",
+   "conf": 0.5409,
+   "level": 2
+  },
+  "多多少少": {
+   "band": "hsk3",
+   "conf": 0.5807,
+   "level": 3
+  },
+  "多大": {
+   "band": "hsk2",
+   "conf": 0.8307,
+   "level": 2
+  },
+  "多放": {
+   "band": "hsk2",
+   "conf": 0.5947,
+   "level": 2
+  },
+  "多样化": {
+   "band": "hsk4",
+   "conf": 0.675,
+   "level": 4
+  },
+  "多样性": {
+   "band": "hsk4",
+   "conf": 0.639,
+   "level": 4
+  },
+  "多种多样": {
+   "band": "hsk4",
+   "conf": 0.4535,
+   "level": 4
+  },
+  "多重": {
+   "band": "hsk4",
+   "conf": 0.6365,
+   "level": 4
+  },
+  "夜夜": {
+   "band": "hsk5+",
+   "conf": 0.4157,
+   "level": 5
+  },
+  "夜店": {
+   "band": "hsk4",
+   "conf": 0.5786,
+   "level": 4
+  },
+  "夜跑": {
+   "band": "hsk3",
+   "conf": 0.542,
+   "level": 3
+  },
+  "够用": {
+   "band": "hsk3",
+   "conf": 0.5519,
+   "level": 3
+  },
+  "大三": {
+   "band": "hsk3",
+   "conf": 0.5332,
+   "level": 3
+  },
+  "大不了": {
+   "band": "hsk4",
+   "conf": 0.5735,
+   "level": 4
+  },
+  "大个儿": {
+   "band": "hsk3",
+   "conf": 0.5269,
+   "level": 3
+  },
+  "大二": {
+   "band": "hsk3",
+   "conf": 0.5505,
+   "level": 3
+  },
+  "大件": {
+   "band": "hsk4",
+   "conf": 0.4686,
+   "level": 4
+  },
+  "大出血": {
+   "band": "hsk5+",
+   "conf": 0.63,
+   "level": 5
+  },
+  "大半": {
+   "band": "hsk4",
+   "conf": 0.5963,
+   "level": 4
+  },
+  "大厂": {
+   "band": "hsk5+",
+   "conf": 0.7643,
+   "level": 5
+  },
+  "大口": {
+   "band": "hsk2",
+   "conf": 0.4742,
+   "level": 2
+  },
+  "大号": {
+   "band": "hsk3",
+   "conf": 0.5393,
+   "level": 3
+  },
+  "大吵大闹": {
+   "band": "hsk4",
+   "conf": 0.4784,
+   "level": 4
+  },
+  "大哭": {
+   "band": "hsk2",
+   "conf": 0.4903,
+   "level": 2
+  },
+  "大四": {
+   "band": "hsk3",
+   "conf": 0.4957,
+   "level": 3
+  },
+  "大国": {
+   "band": "hsk3",
+   "conf": 0.4573,
+   "level": 3
+  },
+  "大城市": {
+   "band": "hsk2",
+   "conf": 0.6267,
+   "level": 2
+  },
+  "大头": {
+   "band": "hsk4",
+   "conf": 0.3729,
+   "level": 4
+  },
+  "大学本科": {
+   "band": "hsk3",
+   "conf": 0.4852,
+   "level": 3
+  },
+  "大年三十": {
+   "band": "hsk4",
+   "conf": 0.503,
+   "level": 4
+  },
+  "大年初一": {
+   "band": "hsk4",
+   "conf": 0.4426,
+   "level": 4
+  },
+  "大手大脚": {
+   "band": "hsk5+",
+   "conf": 0.8455,
+   "level": 5
+  },
+  "大有": {
+   "band": "hsk5+",
+   "conf": 0.4147,
+   "level": 5
+  },
+  "大河": {
+   "band": "hsk3",
+   "conf": 0.4557,
+   "level": 3
+  },
+  "大白天": {
+   "band": "hsk3",
+   "conf": 0.6281,
+   "level": 3
+  },
+  "大结局": {
+   "band": "hsk4",
+   "conf": 0.49,
+   "level": 4
+  },
+  "大肚子": {
+   "band": "hsk3",
+   "conf": 0.647,
+   "level": 3
+  },
+  "大腿": {
+   "band": "hsk4",
+   "conf": 0.514,
+   "level": 4
+  },
+  "大都市": {
+   "band": "hsk4",
+   "conf": 0.505,
+   "level": 4
+  },
+  "大钱": {
+   "band": "hsk3",
+   "conf": 0.5608,
+   "level": 3
+  },
+  "大雨": {
+   "band": "hsk2",
+   "conf": 0.6904,
+   "level": 2
+  },
+  "大风": {
+   "band": "hsk3",
+   "conf": 0.4544,
+   "level": 3
+  },
+  "大黄": {
+   "band": "hsk5+",
+   "conf": 0.855,
+   "level": 5
+  },
+  "天书": {
+   "band": "hsk5+",
+   "conf": 0.8317,
+   "level": 5
+  },
+  "天亮": {
+   "band": "hsk3",
+   "conf": 0.5761,
+   "level": 3
+  },
+  "天台": {
+   "band": "hsk4",
+   "conf": 0.4875,
+   "level": 4
+  },
+  "天哪": {
+   "band": "hsk2",
+   "conf": 0.5042,
+   "level": 2
+  },
+  "天啊": {
+   "band": "hsk2",
+   "conf": 0.8176,
+   "level": 2
+  },
+  "天天": {
+   "band": "hsk2",
+   "conf": 0.9153,
+   "level": 2
+  },
+  "天气预报": {
+   "band": "hsk3",
+   "conf": 0.606,
+   "level": 3
+  },
+  "天花板": {
+   "band": "hsk4",
+   "conf": 0.5325,
+   "level": 4
+  },
+  "天黑": {
+   "band": "hsk3",
+   "conf": 0.4793,
+   "level": 3
+  },
+  "太好了": {
+   "band": "hsk2",
+   "conf": 0.9665,
+   "level": 2
+  },
+  "太平间": {
+   "band": "hsk5+",
+   "conf": 0.8313,
+   "level": 5
+  },
+  "太过": {
+   "band": "hsk3",
+   "conf": 0.4778,
+   "level": 3
+  },
+  "失败者": {
+   "band": "hsk4",
+   "conf": 0.6592,
+   "level": 4
+  },
+  "头上": {
+   "band": "hsk3",
+   "conf": 0.5041,
+   "level": 3
+  },
+  "头痛": {
+   "band": "hsk3",
+   "conf": 0.5508,
+   "level": 3
+  },
+  "头羊": {
+   "band": "hsk5+",
+   "conf": 0.8396,
+   "level": 5
+  },
+  "套用": {
+   "band": "hsk5+",
+   "conf": 0.631,
+   "level": 5
+  },
+  "套路": {
+   "band": "hsk5+",
+   "conf": 0.6974,
+   "level": 5
+  },
+  "女团": {
+   "band": "hsk5+",
+   "conf": 0.4143,
+   "level": 5
+  },
+  "女孩子": {
+   "band": "hsk2",
+   "conf": 0.9544,
+   "level": 2
+  },
+  "女强人": {
+   "band": "hsk4",
+   "conf": 0.5663,
+   "level": 4
+  },
+  "女性化": {
+   "band": "hsk4",
+   "conf": 0.6285,
+   "level": 4
+  },
+  "女方": {
+   "band": "hsk4",
+   "conf": 0.5982,
+   "level": 4
+  },
+  "女王": {
+   "band": "hsk4",
+   "conf": 0.5468,
+   "level": 4
+  },
+  "女的": {
+   "band": "hsk2",
+   "conf": 0.6862,
+   "level": 2
+  },
+  "女装": {
+   "band": "hsk3",
+   "conf": 0.6091,
+   "level": 3
+  },
+  "好不": {
+   "band": "hsk2",
+   "conf": 0.3514,
+   "level": 2
+  },
+  "好不好": {
+   "band": "hsk2",
+   "conf": 0.9522,
+   "level": 2
+  },
+  "好久不见": {
+   "band": "hsk2",
+   "conf": 0.8161,
+   "level": 2
+  },
+  "好些": {
+   "band": "hsk3",
+   "conf": 0.5022,
+   "level": 3
+  },
+  "好使": {
+   "band": "hsk5+",
+   "conf": 0.6388,
+   "level": 5
+  },
+  "好几": {
+   "band": "hsk2",
+   "conf": 0.5156,
+   "level": 2
+  },
+  "好几年": {
+   "band": "hsk2",
+   "conf": 0.6314,
+   "level": 2
+  },
+  "好受": {
+   "band": "hsk3",
+   "conf": 0.4979,
+   "level": 3
+  },
+  "好喝": {
+   "band": "hsk2",
+   "conf": 0.8741,
+   "level": 2
+  },
+  "好好儿": {
+   "band": "hsk2",
+   "conf": 0.6043,
+   "level": 2
+  },
+  "好意思": {
+   "band": "hsk3",
+   "conf": 0.4727,
+   "level": 3
+  },
+  "好日子": {
+   "band": "hsk2",
+   "conf": 0.6149,
+   "level": 2
+  },
+  "好用": {
+   "band": "hsk3",
+   "conf": 0.4932,
+   "level": 3
+  },
+  "好聚好散": {
+   "band": "hsk5+",
+   "conf": 0.8022,
+   "level": 5
+  },
+  "好过": {
+   "band": "hsk3",
+   "conf": 0.5085,
+   "level": 3
+  },
+  "妈宝": {
+   "band": "hsk5+",
+   "conf": 0.8805,
+   "level": 5
+  },
+  "妹子": {
+   "band": "hsk4",
+   "conf": 0.429,
+   "level": 4
+  },
+  "姐们儿": {
+   "band": "hsk5+",
+   "conf": 0.703,
+   "level": 5
+  },
+  "姓王": {
+   "band": "hsk2",
+   "conf": 0.5779,
+   "level": 2
+  },
+  "字面": {
+   "band": "hsk4",
+   "conf": 0.6657,
+   "level": 4
+  },
+  "存活": {
+   "band": "hsk4",
+   "conf": 0.6115,
+   "level": 4
+  },
+  "存钱": {
+   "band": "hsk3",
+   "conf": 0.7478,
+   "level": 3
+  },
+  "学到": {
+   "band": "hsk2",
+   "conf": 0.7716,
+   "level": 2
+  },
+  "学区": {
+   "band": "hsk4",
+   "conf": 0.6097,
+   "level": 4
+  },
+  "学好": {
+   "band": "hsk2",
+   "conf": 0.6993,
+   "level": 2
+  },
+  "学姐": {
+   "band": "hsk4",
+   "conf": 0.5387,
+   "level": 4
+  },
+  "学长": {
+   "band": "hsk4",
+   "conf": 0.563,
+   "level": 4
+  },
+  "孩子们": {
+   "band": "hsk2",
+   "conf": 0.8739,
+   "level": 2
+  },
+  "守住": {
+   "band": "hsk4",
+   "conf": 0.6711,
+   "level": 4
+  },
+  "守时": {
+   "band": "hsk4",
+   "conf": 0.6629,
+   "level": 4
+  },
+  "安全套": {
+   "band": "hsk4",
+   "conf": 0.5454,
+   "level": 4
+  },
+  "安全带": {
+   "band": "hsk3",
+   "conf": 0.618,
+   "level": 3
+  },
+  "安全措施": {
+   "band": "hsk4",
+   "conf": 0.6581,
+   "level": 4
+  },
+  "安家": {
+   "band": "hsk4",
+   "conf": 0.5427,
+   "level": 4
+  },
+  "完事": {
+   "band": "hsk3",
+   "conf": 0.491,
+   "level": 3
+  },
+  "完完全全": {
+   "band": "hsk3",
+   "conf": 0.5836,
+   "level": 3
+  },
+  "完美无缺": {
+   "band": "hsk5+",
+   "conf": 0.798,
+   "level": 5
+  },
+  "官方语言": {
+   "band": "hsk4",
+   "conf": 0.6549,
+   "level": 4
+  },
+  "定性": {
+   "band": "hsk5+",
+   "conf": 0.8584,
+   "level": 5
+  },
+  "定量": {
+   "band": "hsk5+",
+   "conf": 0.7707,
+   "level": 5
+  },
+  "宝妈": {
+   "band": "hsk5+",
+   "conf": 0.7149,
+   "level": 5
+  },
+  "宝贝儿": {
+   "band": "hsk3",
+   "conf": 0.4867,
+   "level": 3
+  },
+  "实习生": {
+   "band": "hsk4",
+   "conf": 0.6926,
+   "level": 4
+  },
+  "室内": {
+   "band": "hsk4",
+   "conf": 0.58,
+   "level": 4
+  },
+  "室外": {
+   "band": "hsk3",
+   "conf": 0.5395,
+   "level": 3
+  },
+  "家乡话": {
+   "band": "hsk4",
+   "conf": 0.4724,
+   "level": 4
+  },
+  "家事": {
+   "band": "hsk4",
+   "conf": 0.5215,
+   "level": 4
+  },
+  "家养": {
+   "band": "hsk4",
+   "conf": 0.5368,
+   "level": 4
+  },
+  "家姐": {
+   "band": "hsk5+",
+   "conf": 0.8927,
+   "level": 5
+  },
+  "家子": {
+   "band": "hsk5+",
+   "conf": 0.3988,
+   "level": 5
+  },
+  "家庭作业": {
+   "band": "hsk3",
+   "conf": 0.5558,
+   "level": 3
+  },
+  "家庭成员": {
+   "band": "hsk3",
+   "conf": 0.6592,
+   "level": 3
+  },
+  "家长会": {
+   "band": "hsk4",
+   "conf": 0.515,
+   "level": 4
+  },
+  "家门": {
+   "band": "hsk3",
+   "conf": 0.4835,
+   "level": 3
+  },
+  "宽带": {
+   "band": "hsk4",
+   "conf": 0.6558,
+   "level": 4
+  },
+  "对不对": {
+   "band": "hsk2",
+   "conf": 0.9617,
+   "level": 2
+  },
+  "对了": {
+   "band": "hsk2",
+   "conf": 0.7727,
+   "level": 2
+  },
+  "对口": {
+   "band": "hsk5+",
+   "conf": 0.5601,
+   "level": 5
+  },
+  "对眼": {
+   "band": "hsk5+",
+   "conf": 0.7115,
+   "level": 5
+  },
+  "封城": {
+   "band": "hsk4",
+   "conf": 0.6107,
+   "level": 4
+  },
+  "封路": {
+   "band": "hsk4",
+   "conf": 0.6116,
+   "level": 4
+  },
+  "小三": {
+   "band": "hsk5+",
+   "conf": 0.7095,
+   "level": 5
+  },
+  "小事": {
+   "band": "hsk3",
+   "conf": 0.5264,
+   "level": 3
+  },
+  "小伙": {
+   "band": "hsk4",
+   "conf": 0.4738,
+   "level": 4
+  },
+  "小动作": {
+   "band": "hsk4",
+   "conf": 0.4506,
+   "level": 4
+  },
+  "小卖部": {
+   "band": "hsk4",
+   "conf": 0.5581,
+   "level": 4
+  },
+  "小号": {
+   "band": "hsk5+",
+   "conf": 0.622,
+   "level": 5
+  },
+  "小吃店": {
+   "band": "hsk3",
+   "conf": 0.6786,
+   "level": 3
+  },
+  "小哥": {
+   "band": "hsk3",
+   "conf": 0.4487,
+   "level": 3
+  },
+  "小头": {
+   "band": "hsk4",
+   "conf": 0.386,
+   "level": 4
+  },
+  "小姐姐": {
+   "band": "hsk3",
+   "conf": 0.4932,
+   "level": 3
+  },
+  "小子": {
+   "band": "hsk4",
+   "conf": 0.4522,
+   "level": 4
+  },
+  "小孩子": {
+   "band": "hsk2",
+   "conf": 0.8669,
+   "level": 2
+  },
+  "小小": {
+   "band": "hsk2",
+   "conf": 0.6754,
+   "level": 2
+  },
+  "小巧": {
+   "band": "hsk4",
+   "conf": 0.5924,
+   "level": 4
+  },
+  "小店": {
+   "band": "hsk2",
+   "conf": 0.5638,
+   "level": 2
+  },
+  "小弟弟": {
+   "band": "hsk3",
+   "conf": 0.4912,
+   "level": 3
+  },
+  "小有成就": {
+   "band": "hsk4",
+   "conf": 0.6169,
+   "level": 4
+  },
+  "小树": {
+   "band": "hsk2",
+   "conf": 0.8025,
+   "level": 2
+  },
+  "小树林": {
+   "band": "hsk3",
+   "conf": 0.5868,
+   "level": 3
+  },
+  "小河": {
+   "band": "hsk2",
+   "conf": 0.5871,
+   "level": 2
+  },
+  "小牛": {
+   "band": "hsk3",
+   "conf": 0.5131,
+   "level": 3
+  },
+  "小狗": {
+   "band": "hsk2",
+   "conf": 0.8823,
+   "level": 2
+  },
+  "小猫": {
+   "band": "hsk2",
+   "conf": 0.8568,
+   "level": 2
+  },
+  "小球": {
+   "band": "hsk2",
+   "conf": 0.5444,
+   "level": 2
+  },
+  "小白脸": {
+   "band": "hsk5+",
+   "conf": 0.9053,
+   "level": 5
+  },
+  "小睡": {
+   "band": "hsk4",
+   "conf": 0.5142,
+   "level": 4
+  },
+  "小米": {
+   "band": "hsk4",
+   "conf": 0.3988,
+   "level": 4
+  },
+  "小羊": {
+   "band": "hsk2",
+   "conf": 0.4558,
+   "level": 2
+  },
+  "小腿": {
+   "band": "hsk4",
+   "conf": 0.5192,
+   "level": 4
+  },
+  "小船": {
+   "band": "hsk2",
+   "conf": 0.5213,
+   "level": 2
+  },
+  "小车": {
+   "band": "hsk2",
+   "conf": 0.4925,
+   "level": 2
+  },
+  "小道": {
+   "band": "hsk4",
+   "conf": 0.3775,
+   "level": 4
+  },
+  "小量": {
+   "band": "hsk4",
+   "conf": 0.4318,
+   "level": 4
+  },
+  "小钱": {
+   "band": "hsk3",
+   "conf": 0.4833,
+   "level": 3
+  },
+  "小雨": {
+   "band": "hsk2",
+   "conf": 0.6148,
+   "level": 2
+  },
+  "小马": {
+   "band": "hsk2",
+   "conf": 0.5364,
+   "level": 2
+  },
+  "小鲜肉": {
+   "band": "hsk5+",
+   "conf": 0.9159,
+   "level": 5
+  },
+  "小鸟": {
+   "band": "hsk2",
+   "conf": 0.8122,
+   "level": 2
+  },
+  "小鸡": {
+   "band": "hsk2",
+   "conf": 0.5661,
+   "level": 2
+  },
+  "少数民族": {
+   "band": "hsk4",
+   "conf": 0.6161,
+   "level": 4
+  },
+  "少来": {
+   "band": "hsk3",
+   "conf": 0.3175,
+   "level": 3
+  },
+  "少部分": {
+   "band": "hsk3",
+   "conf": 0.6365,
+   "level": 3
+  },
+  "就业机会": {
+   "band": "hsk4",
+   "conf": 0.7405,
+   "level": 4
+  },
+  "就学": {
+   "band": "hsk4",
+   "conf": 0.5438,
+   "level": 4
+  },
+  "尽力而为": {
+   "band": "hsk5+",
+   "conf": 0.61,
+   "level": 5
+  },
+  "局外": {
+   "band": "hsk5+",
+   "conf": 0.5979,
+   "level": 5
+  },
+  "层楼": {
+   "band": "hsk3",
+   "conf": 0.4554,
+   "level": 3
+  },
+  "山包": {
+   "band": "hsk5+",
+   "conf": 0.6894,
+   "level": 5
+  },
+  "山地": {
+   "band": "hsk4",
+   "conf": 0.5723,
+   "level": 4
+  },
+  "山城": {
+   "band": "hsk4",
+   "conf": 0.408,
+   "level": 4
+  },
+  "山水": {
+   "band": "hsk4",
+   "conf": 0.5057,
+   "level": 4
+  },
+  "山羊": {
+   "band": "hsk4",
+   "conf": 0.4227,
+   "level": 4
+  },
+  "山脚": {
+   "band": "hsk4",
+   "conf": 0.4427,
+   "level": 4
+  },
+  "山腰": {
+   "band": "hsk4",
+   "conf": 0.5642,
+   "level": 4
+  },
+  "工作室": {
+   "band": "hsk4",
+   "conf": 0.6211,
+   "level": 4
+  },
+  "工资卡": {
+   "band": "hsk4",
+   "conf": 0.5464,
+   "level": 4
+  },
+  "左手": {
+   "band": "hsk2",
+   "conf": 0.4772,
+   "level": 2
+  },
+  "左转": {
+   "band": "hsk2",
+   "conf": 0.4662,
+   "level": 2
+  },
+  "已久": {
+   "band": "hsk4",
+   "conf": 0.5208,
+   "level": 4
+  },
+  "巴士站": {
+   "band": "hsk3",
+   "conf": 0.5573,
+   "level": 3
+  },
+  "市中心": {
+   "band": "hsk3",
+   "conf": 0.694,
+   "level": 3
+  },
+  "市场化": {
+   "band": "hsk5+",
+   "conf": 0.559,
+   "level": 5
+  },
+  "市面上": {
+   "band": "hsk4",
+   "conf": 0.6523,
+   "level": 4
+  },
+  "帅气": {
+   "band": "hsk3",
+   "conf": 0.4724,
+   "level": 3
+  },
+  "带上": {
+   "band": "hsk3",
+   "conf": 0.4904,
+   "level": 3
+  },
+  "带回": {
+   "band": "hsk3",
+   "conf": 0.5248,
+   "level": 3
+  },
+  "带给": {
+   "band": "hsk3",
+   "conf": 0.5643,
+   "level": 3
+  },
+  "带走": {
+   "band": "hsk3",
+   "conf": 0.5968,
+   "level": 3
+  },
+  "帮子": {
+   "band": "hsk5+",
+   "conf": 0.8589,
+   "level": 5
+  },
+  "帮帮忙": {
+   "band": "hsk3",
+   "conf": 0.4849,
+   "level": 3
+  },
+  "帮派": {
+   "band": "hsk5+",
+   "conf": 0.7876,
+   "level": 5
+  },
+  "常住": {
+   "band": "hsk4",
+   "conf": 0.6403,
+   "level": 4
+  },
+  "干着急": {
+   "band": "hsk4",
+   "conf": 0.5248,
+   "level": 4
+  },
+  "平分": {
+   "band": "hsk4",
+   "conf": 0.5612,
+   "level": 4
+  },
+  "平均收入": {
+   "band": "hsk4",
+   "conf": 0.6704,
+   "level": 4
+  },
+  "平平": {
+   "band": "hsk4",
+   "conf": 0.4849,
+   "level": 4
+  },
+  "平米": {
+   "band": "hsk4",
+   "conf": 0.511,
+   "level": 4
+  },
+  "平行": {
+   "band": "hsk4",
+   "conf": 0.52,
+   "level": 4
+  },
+  "平起平坐": {
+   "band": "hsk5+",
+   "conf": 0.8983,
+   "level": 5
+  },
+  "年头": {
+   "band": "hsk4",
+   "conf": 0.5328,
+   "level": 4
+  },
+  "年轻人": {
+   "band": "hsk3",
+   "conf": 0.8599,
+   "level": 3
+  },
+  "并不": {
+   "band": "hsk3",
+   "conf": 0.4317,
+   "level": 3
+  },
+  "广告牌": {
+   "band": "hsk4",
+   "conf": 0.6652,
+   "level": 4
+  },
+  "广播电台": {
+   "band": "hsk4",
+   "conf": 0.677,
+   "level": 4
+  },
+  "应试教育": {
+   "band": "hsk5+",
+   "conf": 0.7446,
+   "level": 5
+  },
+  "底座": {
+   "band": "hsk5+",
+   "conf": 0.6093,
+   "level": 5
+  },
+  "底气": {
+   "band": "hsk5+",
+   "conf": 0.6703,
+   "level": 5
+  },
+  "店员": {
+   "band": "hsk3",
+   "conf": 0.6416,
+   "level": 3
+  },
+  "开刀": {
+   "band": "hsk4",
+   "conf": 0.613,
+   "level": 4
+  },
+  "开合": {
+   "band": "hsk5+",
+   "conf": 0.4714,
+   "level": 5
+  },
+  "开店": {
+   "band": "hsk3",
+   "conf": 0.7276,
+   "level": 3
+  },
+  "开快车": {
+   "band": "hsk3",
+   "conf": 0.6692,
+   "level": 3
+  },
+  "开放性": {
+   "band": "hsk4",
+   "conf": 0.6316,
+   "level": 4
+  },
+  "开船": {
+   "band": "hsk3",
+   "conf": 0.6717,
+   "level": 3
+  },
+  "开药": {
+   "band": "hsk3",
+   "conf": 0.6041,
+   "level": 3
+  },
+  "开课": {
+   "band": "hsk3",
+   "conf": 0.5981,
+   "level": 3
+  },
+  "开走": {
+   "band": "hsk2",
+   "conf": 0.5195,
+   "level": 2
+  },
+  "开门": {
+   "band": "hsk2",
+   "conf": 0.8543,
+   "level": 2
+  },
+  "开饭": {
+   "band": "hsk3",
+   "conf": 0.6188,
+   "level": 3
+  },
+  "弄乱": {
+   "band": "hsk3",
+   "conf": 0.5196,
+   "level": 3
+  },
+  "弄到手": {
+   "band": "hsk4",
+   "conf": 0.6154,
+   "level": 4
+  },
+  "弄坏": {
+   "band": "hsk3",
+   "conf": 0.5748,
+   "level": 3
+  },
+  "弄死": {
+   "band": "hsk4",
+   "conf": 0.4708,
+   "level": 4
+  },
+  "弄脏": {
+   "band": "hsk3",
+   "conf": 0.6223,
+   "level": 3
+  },
+  "弄错": {
+   "band": "hsk3",
+   "conf": 0.5723,
+   "level": 3
+  },
+  "张嘴": {
+   "band": "hsk4",
+   "conf": 0.436,
+   "level": 4
+  },
+  "弱项": {
+   "band": "hsk4",
+   "conf": 0.546,
+   "level": 4
+  },
+  "强求": {
+   "band": "hsk5+",
+   "conf": 0.5445,
+   "level": 5
+  },
+  "当做": {
+   "band": "hsk3",
+   "conf": 0.4579,
+   "level": 3
+  },
+  "当兵": {
+   "band": "hsk4",
+   "conf": 0.5788,
+   "level": 4
+  },
+  "当季": {
+   "band": "hsk4",
+   "conf": 0.6076,
+   "level": 4
+  },
+  "当红": {
+   "band": "hsk5+",
+   "conf": 0.6238,
+   "level": 5
+  },
+  "彩色笔": {
+   "band": "hsk3",
+   "conf": 0.5521,
+   "level": 3
+  },
+  "往前": {
+   "band": "hsk3",
+   "conf": 0.5583,
+   "level": 3
+  },
+  "很多": {
+   "band": "hsk2",
+   "conf": 0.9422,
+   "level": 2
+  },
+  "很多很多": {
+   "band": "hsk2",
+   "conf": 0.9115,
+   "level": 2
+  },
+  "得不到": {
+   "band": "hsk3",
+   "conf": 0.5816,
+   "level": 3
+  },
+  "得来": {
+   "band": "hsk4",
+   "conf": 0.5715,
+   "level": 4
+  },
+  "得病": {
+   "band": "hsk3",
+   "conf": 0.6357,
+   "level": 3
+  },
+  "得起": {
+   "band": "hsk4",
+   "conf": 0.4486,
+   "level": 4
+  },
+  "得道": {
+   "band": "hsk5+",
+   "conf": 0.9545,
+   "level": 5
+  },
+  "心动": {
+   "band": "hsk4",
+   "conf": 0.6564,
+   "level": 4
+  },
+  "心平气和": {
+   "band": "hsk5+",
+   "conf": 0.8246,
+   "level": 5
+  },
+  "心底": {
+   "band": "hsk4",
+   "conf": 0.6272,
+   "level": 4
+  },
+  "心想": {
+   "band": "hsk4",
+   "conf": 0.4877,
+   "level": 4
+  },
+  "心理作用": {
+   "band": "hsk4",
+   "conf": 0.6328,
+   "level": 4
+  },
+  "心理学": {
+   "band": "hsk4",
+   "conf": 0.6496,
+   "level": 4
+  },
+  "心跳": {
+   "band": "hsk4",
+   "conf": 0.4808,
+   "level": 4
+  },
+  "必要性": {
+   "band": "hsk4",
+   "conf": 0.693,
+   "level": 4
+  },
+  "忙不过来": {
+   "band": "hsk4",
+   "conf": 0.471,
+   "level": 4
+  },
+  "快慢": {
+   "band": "hsk2",
+   "conf": 0.5056,
+   "level": 2
+  },
+  "快餐店": {
+   "band": "hsk3",
+   "conf": 0.638,
+   "level": 3
+  },
+  "怎么回事": {
+   "band": "hsk3",
+   "conf": 0.5077,
+   "level": 3
+  },
+  "怎么着": {
+   "band": "hsk4",
+   "conf": 0.4923,
+   "level": 4
+  },
+  "怕老婆": {
+   "band": "hsk3",
+   "conf": 0.7035,
+   "level": 3
+  },
+  "思想家": {
+   "band": "hsk4",
+   "conf": 0.6491,
+   "level": 4
+  },
+  "急急忙忙": {
+   "band": "hsk4",
+   "conf": 0.4895,
+   "level": 4
+  },
+  "性交": {
+   "band": "hsk5+",
+   "conf": 0.8254,
+   "level": 5
+  },
+  "性关系": {
+   "band": "hsk4",
+   "conf": 0.6317,
+   "level": 4
+  },
+  "性冲动": {
+   "band": "hsk4",
+   "conf": 0.5549,
+   "level": 4
+  },
+  "性别角色": {
+   "band": "hsk4",
+   "conf": 0.6285,
+   "level": 4
+  },
+  "性取向": {
+   "band": "hsk4",
+   "conf": 0.4797,
+   "level": 4
+  },
+  "性器官": {
+   "band": "hsk5+",
+   "conf": 0.7927,
+   "level": 5
+  },
+  "性子": {
+   "band": "hsk5+",
+   "conf": 0.4666,
+   "level": 5
+  },
+  "性格不合": {
+   "band": "hsk4",
+   "conf": 0.6507,
+   "level": 4
+  },
+  "性生活": {
+   "band": "hsk4",
+   "conf": 0.6115,
+   "level": 4
+  },
+  "性行为": {
+   "band": "hsk4",
+   "conf": 0.5893,
+   "level": 4
+  },
+  "怪味": {
+   "band": "hsk4",
+   "conf": 0.5649,
+   "level": 4
+  },
+  "总人口": {
+   "band": "hsk4",
+   "conf": 0.5861,
+   "level": 4
+  },
+  "总公司": {
+   "band": "hsk4",
+   "conf": 0.6792,
+   "level": 4
+  },
+  "总得": {
+   "band": "hsk3",
+   "conf": 0.4639,
+   "level": 3
+  },
+  "总有": {
+   "band": "hsk3",
+   "conf": 0.5665,
+   "level": 3
+  },
+  "总统大选": {
+   "band": "hsk4",
+   "conf": 0.6476,
+   "level": 4
+  },
+  "总能": {
+   "band": "hsk3",
+   "conf": 0.4528,
+   "level": 3
+  },
+  "总要": {
+   "band": "hsk3",
+   "conf": 0.4898,
+   "level": 3
+  },
+  "想不开": {
+   "band": "hsk4",
+   "conf": 0.5686,
+   "level": 4
+  },
+  "想不通": {
+   "band": "hsk3",
+   "conf": 0.5479,
+   "level": 3
+  },
+  "想像": {
+   "band": "hsk4",
+   "conf": 0.5408,
+   "level": 4
+  },
+  "想家": {
+   "band": "hsk2",
+   "conf": 0.569,
+   "level": 2
+  },
+  "想开": {
+   "band": "hsk4",
+   "conf": 0.5819,
+   "level": 4
+  },
+  "想得开": {
+   "band": "hsk4",
+   "conf": 0.5003,
+   "level": 4
+  },
+  "想来": {
+   "band": "hsk3",
+   "conf": 0.3458,
+   "level": 3
+  },
+  "想要": {
+   "band": "hsk2",
+   "conf": 0.8873,
+   "level": 2
+  },
+  "想象力": {
+   "band": "hsk4",
+   "conf": 0.6522,
+   "level": 4
+  },
+  "想起来": {
+   "band": "hsk2",
+   "conf": 0.6647,
+   "level": 2
+  },
+  "想通": {
+   "band": "hsk4",
+   "conf": 0.5445,
+   "level": 4
+  },
+  "慢性子": {
+   "band": "hsk4",
+   "conf": 0.5492,
+   "level": 4
+  },
+  "慢用": {
+   "band": "hsk3",
+   "conf": 0.4351,
+   "level": 3
+  },
+  "慢走": {
+   "band": "hsk3",
+   "conf": 0.4284,
+   "level": 3
+  },
+  "懂哥": {
+   "band": "hsk5+",
+   "conf": 0.9772,
+   "level": 5
+  },
+  "成名": {
+   "band": "hsk4",
+   "conf": 0.6655,
+   "level": 4
+  },
+  "成员国": {
+   "band": "hsk4",
+   "conf": 0.6202,
+   "level": 4
+  },
+  "成年人": {
+   "band": "hsk3",
+   "conf": 0.6131,
+   "level": 3
+  },
+  "我去": {
+   "band": "hsk5+",
+   "conf": 0.832,
+   "level": 5
+  },
+  "我国": {
+   "band": "hsk3",
+   "conf": 0.5684,
+   "level": 3
+  },
+  "戴上": {
+   "band": "hsk3",
+   "conf": 0.5957,
+   "level": 3
+  },
+  "戴套": {
+   "band": "hsk5+",
+   "conf": 0.4644,
+   "level": 5
+  },
+  "户口": {
+   "band": "hsk4",
+   "conf": 0.5975,
+   "level": 4
+  },
+  "户口本": {
+   "band": "hsk4",
+   "conf": 0.4773,
+   "level": 4
+  },
+  "户型": {
+   "band": "hsk5+",
+   "conf": 0.6386,
+   "level": 5
+  },
+  "所指": {
+   "band": "hsk5+",
+   "conf": 0.6294,
+   "level": 5
+  },
+  "所有人": {
+   "band": "hsk2",
+   "conf": 0.4841,
+   "level": 2
+  },
+  "手写": {
+   "band": "hsk3",
+   "conf": 0.5724,
+   "level": 3
+  },
+  "手拿": {
+   "band": "hsk3",
+   "conf": 0.461,
+   "level": 3
+  },
+  "手推车": {
+   "band": "hsk4",
+   "conf": 0.5332,
+   "level": 4
+  },
+  "手术台": {
+   "band": "hsk5+",
+   "conf": 0.5175,
+   "level": 5
+  },
+  "手机卡": {
+   "band": "hsk3",
+   "conf": 0.6623,
+   "level": 3
+  },
+  "手洗": {
+   "band": "hsk3",
+   "conf": 0.6592,
+   "level": 3
+  },
+  "打伞": {
+   "band": "hsk3",
+   "conf": 0.9131,
+   "level": 3
+  },
+  "打住": {
+   "band": "hsk5+",
+   "conf": 0.4437,
+   "level": 5
+  },
+  "打分": {
+   "band": "hsk4",
+   "conf": 0.4652,
+   "level": 4
+  },
+  "打卡": {
+   "band": "hsk4",
+   "conf": 0.5582,
+   "level": 4
+  },
+  "打压": {
+   "band": "hsk5+",
+   "conf": 0.5017,
+   "level": 5
+  },
+  "打字": {
+   "band": "hsk3",
+   "conf": 0.6551,
+   "level": 3
+  },
+  "打工人": {
+   "band": "hsk5+",
+   "conf": 0.6476,
+   "level": 5
+  },
+  "打成": {
+   "band": "hsk4",
+   "conf": 0.4509,
+   "level": 4
+  },
+  "打成一片": {
+   "band": "hsk5+",
+   "conf": 0.8718,
+   "level": 5
+  },
+  "打扫卫生": {
+   "band": "hsk3",
+   "conf": 0.5971,
+   "level": 3
+  },
+  "打抱不平": {
+   "band": "hsk5+",
+   "conf": 0.9559,
+   "level": 5
+  },
+  "打死": {
+   "band": "hsk3",
+   "conf": 0.5074,
+   "level": 3
+  },
+  "打气": {
+   "band": "hsk4",
+   "conf": 0.5788,
+   "level": 4
+  },
+  "打游戏": {
+   "band": "hsk3",
+   "conf": 0.6357,
+   "level": 3
+  },
+  "打湿": {
+   "band": "hsk3",
+   "conf": 0.457,
+   "level": 3
+  },
+  "打表": {
+   "band": "hsk5+",
+   "conf": 0.5191,
+   "level": 5
+  },
+  "打赢": {
+   "band": "hsk3",
+   "conf": 0.6266,
+   "level": 3
+  },
+  "打闹": {
+   "band": "hsk4",
+   "conf": 0.6044,
+   "level": 4
+  },
+  "打饭": {
+   "band": "hsk4",
+   "conf": 0.4456,
+   "level": 4
+  },
+  "打鱼": {
+   "band": "hsk3",
+   "conf": 0.431,
+   "level": 3
+  },
+  "扫地": {
+   "band": "hsk3",
+   "conf": 0.6145,
+   "level": 3
+  },
+  "扫把": {
+   "band": "hsk4",
+   "conf": 0.5167,
+   "level": 4
+  },
+  "批量": {
+   "band": "hsk5+",
+   "conf": 0.7131,
+   "level": 5
+  },
+  "找不到": {
+   "band": "hsk2",
+   "conf": 0.8345,
+   "level": 2
+  },
+  "找不着": {
+   "band": "hsk3",
+   "conf": 0.4808,
+   "level": 3
+  },
+  "找回": {
+   "band": "hsk3",
+   "conf": 0.5645,
+   "level": 3
+  },
+  "找对象": {
+   "band": "hsk3",
+   "conf": 0.6172,
+   "level": 3
+  },
+  "找钱": {
+   "band": "hsk3",
+   "conf": 0.6555,
+   "level": 3
+  },
+  "抓马": {
+   "band": "hsk5+",
+   "conf": 0.982,
+   "level": 5
+  },
+  "投放": {
+   "band": "hsk5+",
+   "conf": 0.7282,
+   "level": 5
+  },
+  "投资者": {
+   "band": "hsk4",
+   "conf": 0.69,
+   "level": 4
+  },
+  "折中": {
+   "band": "hsk5+",
+   "conf": 0.8284,
+   "level": 5
+  },
+  "折纸": {
+   "band": "hsk4",
+   "conf": 0.5199,
+   "level": 4
+  },
+  "报应": {
+   "band": "hsk5+",
+   "conf": 0.5878,
+   "level": 5
+  },
+  "报班": {
+   "band": "hsk4",
+   "conf": 0.5928,
+   "level": 4
+  },
+  "抱抱": {
+   "band": "hsk3",
+   "conf": 0.4597,
+   "level": 3
+  },
+  "抽血": {
+   "band": "hsk4",
+   "conf": 0.5559,
+   "level": 4
+  },
+  "拉倒": {
+   "band": "hsk5+",
+   "conf": 0.6734,
+   "level": 5
+  },
+  "拉拉": {
+   "band": "hsk5+",
+   "conf": 0.9525,
+   "level": 5
+  },
+  "拉票": {
+   "band": "hsk5+",
+   "conf": 0.5477,
+   "level": 5
+  },
+  "拉肚子": {
+   "band": "hsk3",
+   "conf": 0.5865,
+   "level": 3
+  },
+  "拉面": {
+   "band": "hsk3",
+   "conf": 0.6095,
+   "level": 3
+  },
+  "拉黑": {
+   "band": "hsk5+",
+   "conf": 0.6791,
+   "level": 5
+  },
+  "拍手": {
+   "band": "hsk3",
+   "conf": 0.514,
+   "level": 3
+  },
+  "拍片": {
+   "band": "hsk4",
+   "conf": 0.5221,
+   "level": 4
+  },
+  "拍电影": {
+   "band": "hsk3",
+   "conf": 0.6942,
+   "level": 3
+  },
+  "拿来": {
+   "band": "hsk4",
+   "conf": 0.7641,
+   "level": 4
+  },
+  "拿起": {
+   "band": "hsk3",
+   "conf": 0.4604,
+   "level": 3
+  },
+  "挂牌": {
+   "band": "hsk5+",
+   "conf": 0.8284,
+   "level": 5
+  },
+  "指使": {
+   "band": "hsk5+",
+   "conf": 0.7641,
+   "level": 5
+  },
+  "指指点点": {
+   "band": "hsk4",
+   "conf": 0.5378,
+   "level": 4
+  },
+  "按部就班": {
+   "band": "hsk5+",
+   "conf": 0.972,
+   "level": 5
+  },
+  "换人": {
+   "band": "hsk3",
+   "conf": 0.5546,
+   "level": 3
+  },
+  "换台": {
+   "band": "hsk4",
+   "conf": 0.4917,
+   "level": 4
+  },
+  "换季": {
+   "band": "hsk4",
+   "conf": 0.5764,
+   "level": 4
+  },
+  "换算": {
+   "band": "hsk5+",
+   "conf": 0.5407,
+   "level": 5
+  },
+  "换钱": {
+   "band": "hsk3",
+   "conf": 0.6979,
+   "level": 3
+  },
+  "掉下": {
+   "band": "hsk3",
+   "conf": 0.5101,
+   "level": 3
+  },
+  "排外": {
+   "band": "hsk5+",
+   "conf": 0.79,
+   "level": 5
+  },
+  "排水": {
+   "band": "hsk4",
+   "conf": 0.5082,
+   "level": 4
+  },
+  "排满": {
+   "band": "hsk4",
+   "conf": 0.5527,
+   "level": 4
+  },
+  "接住": {
+   "band": "hsk3",
+   "conf": 0.5744,
+   "level": 3
+  },
+  "接生": {
+   "band": "hsk5+",
+   "conf": 0.7695,
+   "level": 5
+  },
+  "接过": {
+   "band": "hsk4",
+   "conf": 0.507,
+   "level": 4
+  },
+  "推倒": {
+   "band": "hsk3",
+   "conf": 0.4621,
+   "level": 3
+  },
+  "推来推去": {
+   "band": "hsk5+",
+   "conf": 0.4685,
+   "level": 5
+  },
+  "推车": {
+   "band": "hsk3",
+   "conf": 0.5638,
+   "level": 3
+  },
+  "提包": {
+   "band": "hsk3",
+   "conf": 0.4664,
+   "level": 3
+  },
+  "提子": {
+   "band": "hsk5+",
+   "conf": 0.6889,
+   "level": 5
+  },
+  "提成": {
+   "band": "hsk5+",
+   "conf": 0.8134,
+   "level": 5
+  },
+  "摆手": {
+   "band": "hsk4",
+   "conf": 0.4565,
+   "level": 4
+  },
+  "摇船": {
+   "band": "hsk4",
+   "conf": 0.4882,
+   "level": 4
+  },
+  "擦干": {
+   "band": "hsk4",
+   "conf": 0.4984,
+   "level": 4
+  },
+  "擦掉": {
+   "band": "hsk4",
+   "conf": 0.5418,
+   "level": 4
+  },
+  "擦边球": {
+   "band": "hsk5+",
+   "conf": 0.9549,
+   "level": 5
+  },
+  "支流": {
+   "band": "hsk5+",
+   "conf": 0.9409,
+   "level": 5
+  },
+  "支队": {
+   "band": "hsk5+",
+   "conf": 0.9186,
+   "level": 5
+  },
+  "收货": {
+   "band": "hsk4",
+   "conf": 0.4871,
+   "level": 4
+  },
+  "收银台": {
+   "band": "hsk4",
+   "conf": 0.5089,
+   "level": 4
+  },
+  "改口": {
+   "band": "hsk5+",
+   "conf": 0.4906,
+   "level": 5
+  },
+  "改天": {
+   "band": "hsk3",
+   "conf": 0.4804,
+   "level": 3
+  },
+  "改成": {
+   "band": "hsk3",
+   "conf": 0.5547,
+   "level": 3
+  },
+  "改用": {
+   "band": "hsk4",
+   "conf": 0.6262,
+   "level": 4
+  },
+  "改行": {
+   "band": "hsk4",
+   "conf": 0.5063,
+   "level": 4
+  },
+  "放不下": {
+   "band": "hsk3",
+   "conf": 0.5721,
+   "level": 3
+  },
+  "放养": {
+   "band": "hsk5+",
+   "conf": 0.8392,
+   "level": 5
+  },
+  "放在心上": {
+   "band": "hsk4",
+   "conf": 0.4906,
+   "level": 4
+  },
+  "放开": {
+   "band": "hsk3",
+   "conf": 0.531,
+   "level": 3
+  },
+  "放手": {
+   "band": "hsk3",
+   "conf": 0.451,
+   "level": 3
+  },
+  "放暑假": {
+   "band": "hsk3",
+   "conf": 0.8676,
+   "level": 3
+  },
+  "放生": {
+   "band": "hsk5+",
+   "conf": 0.657,
+   "level": 5
+  },
+  "放进": {
+   "band": "hsk4",
+   "conf": 0.382,
+   "level": 4
+  },
+  "政治家": {
+   "band": "hsk4",
+   "conf": 0.6152,
+   "level": 4
+  },
+  "救出": {
+   "band": "hsk4",
+   "conf": 0.5887,
+   "level": 4
+  },
+  "救活": {
+   "band": "hsk4",
+   "conf": 0.5951,
+   "level": 4
+  },
+  "教书": {
+   "band": "hsk3",
+   "conf": 0.5366,
+   "level": 3
+  },
+  "教会": {
+   "band": "hsk3",
+   "conf": 0.5003,
+   "level": 3
+  },
+  "教学法": {
+   "band": "hsk5+",
+   "conf": 0.5256,
+   "level": 5
+  },
+  "教官": {
+   "band": "hsk5+",
+   "conf": 0.5348,
+   "level": 5
+  },
+  "教育家": {
+   "band": "hsk4",
+   "conf": 0.5936,
+   "level": 4
+  },
+  "教课": {
+   "band": "hsk3",
+   "conf": 0.5158,
+   "level": 3
+  },
+  "散会": {
+   "band": "hsk4",
+   "conf": 0.5982,
+   "level": 4
+  },
+  "散养": {
+   "band": "hsk5+",
+   "conf": 0.8109,
+   "level": 5
+  },
+  "散热": {
+   "band": "hsk4",
+   "conf": 0.4943,
+   "level": 4
+  },
+  "散钱": {
+   "band": "hsk4",
+   "conf": 0.4584,
+   "level": 4
+  },
+  "数学": {
+   "band": "hsk3",
+   "conf": 0.489,
+   "level": 3
+  },
+  "数数": {
+   "band": "hsk3",
+   "conf": 0.4728,
+   "level": 3
+  },
+  "整夜": {
+   "band": "hsk4",
+   "conf": 0.4821,
+   "level": 4
+  },
+  "整条": {
+   "band": "hsk3",
+   "conf": 0.4687,
+   "level": 3
+  },
+  "文化交流": {
+   "band": "hsk4",
+   "conf": 0.5591,
+   "level": 4
+  },
+  "断片": {
+   "band": "hsk5+",
+   "conf": 0.8936,
+   "level": 5
+  },
+  "断球": {
+   "band": "hsk5+",
+   "conf": 0.8278,
+   "level": 5
+  },
+  "新一代": {
+   "band": "hsk3",
+   "conf": 0.4613,
+   "level": 3
+  },
+  "新年快乐": {
+   "band": "hsk2",
+   "conf": 0.9584,
+   "level": 2
+  },
+  "新建": {
+   "band": "hsk4",
+   "conf": 0.6256,
+   "level": 4
+  },
+  "新闻媒体": {
+   "band": "hsk4",
+   "conf": 0.5132,
+   "level": 4
+  },
+  "方圆": {
+   "band": "hsk5+",
+   "conf": 0.8195,
+   "level": 5
+  },
+  "方块": {
+   "band": "hsk4",
+   "conf": 0.5249,
+   "level": 4
+  },
+  "方子": {
+   "band": "hsk5+",
+   "conf": 0.8172,
+   "level": 5
+  },
+  "方正": {
+   "band": "hsk5+",
+   "conf": 0.5691,
+   "level": 5
+  },
+  "旅行者": {
+   "band": "hsk3",
+   "conf": 0.6488,
+   "level": 3
+  },
+  "无中生有": {
+   "band": "hsk5+",
+   "conf": 0.9573,
+   "level": 5
+  },
+  "无从": {
+   "band": "hsk5+",
+   "conf": 0.8547,
+   "level": 5
+  },
+  "无处不在": {
+   "band": "hsk4",
+   "conf": 0.5295,
+   "level": 4
+  },
+  "无心": {
+   "band": "hsk5+",
+   "conf": 0.4575,
+   "level": 5
+  },
+  "无时无刻": {
+   "band": "hsk5+",
+   "conf": 0.7493,
+   "level": 5
+  },
+  "无痛": {
+   "band": "hsk4",
+   "conf": 0.5586,
+   "level": 4
+  },
+  "无表情": {
+   "band": "hsk4",
+   "conf": 0.5126,
+   "level": 4
+  },
+  "无话不谈": {
+   "band": "hsk5+",
+   "conf": 0.5322,
+   "level": 5
+  },
+  "既定": {
+   "band": "hsk5+",
+   "conf": 0.8601,
+   "level": 5
+  },
+  "日出": {
+   "band": "hsk3",
+   "conf": 0.4793,
+   "level": 3
+  },
+  "日落": {
+   "band": "hsk3",
+   "conf": 0.4994,
+   "level": 3
+  },
+  "早上好": {
+   "band": "hsk2",
+   "conf": 0.9858,
+   "level": 2
+  },
+  "早安": {
+   "band": "hsk2",
+   "conf": 0.7218,
+   "level": 2
+  },
+  "早教": {
+   "band": "hsk5+",
+   "conf": 0.6268,
+   "level": 5
+  },
+  "早点": {
+   "band": "hsk2",
+   "conf": 0.6964,
+   "level": 2
+  },
+  "早睡早起": {
+   "band": "hsk3",
+   "conf": 0.5407,
+   "level": 3
+  },
+  "早茶": {
+   "band": "hsk3",
+   "conf": 0.4605,
+   "level": 3
+  },
+  "时下": {
+   "band": "hsk5+",
+   "conf": 0.6863,
+   "level": 5
+  },
+  "时分": {
+   "band": "hsk5+",
+   "conf": 0.7534,
+   "level": 5
+  },
+  "时差": {
+   "band": "hsk3",
+   "conf": 0.5219,
+   "level": 3
+  },
+  "时时刻刻": {
+   "band": "hsk4",
+   "conf": 0.6222,
+   "level": 4
+  },
+  "时长": {
+   "band": "hsk4",
+   "conf": 0.611,
+   "level": 4
+  },
+  "时间差": {
+   "band": "hsk3",
+   "conf": 0.5113,
+   "level": 3
+  },
+  "是的": {
+   "band": "hsk2",
+   "conf": 0.9696,
+   "level": 2
+  },
+  "晒干": {
+   "band": "hsk4",
+   "conf": 0.5501,
+   "level": 4
+  },
+  "晒黑": {
+   "band": "hsk3",
+   "conf": 0.4999,
+   "level": 3
+  },
+  "普通高中": {
+   "band": "hsk4",
+   "conf": 0.478,
+   "level": 4
+  },
+  "智能手机": {
+   "band": "hsk3",
+   "conf": 0.6059,
+   "level": 3
+  },
+  "暗号": {
+   "band": "hsk5+",
+   "conf": 0.6153,
+   "level": 5
+  },
+  "暗淡": {
+   "band": "hsk5+",
+   "conf": 0.8278,
+   "level": 5
+  },
+  "更为": {
+   "band": "hsk4",
+   "conf": 0.5955,
+   "level": 4
+  },
+  "最先": {
+   "band": "hsk3",
+   "conf": 0.5011,
+   "level": 3
+  },
+  "最多": {
+   "band": "hsk2",
+   "conf": 0.7444,
+   "level": 2
+  },
+  "最少": {
+   "band": "hsk2",
+   "conf": 0.5753,
+   "level": 2
+  },
+  "最高": {
+   "band": "hsk2",
+   "conf": 0.7004,
+   "level": 2
+  },
+  "月子": {
+   "band": "hsk5+",
+   "conf": 0.7073,
+   "level": 5
+  },
+  "有了": {
+   "band": "hsk2",
+   "conf": 0.8053,
+   "level": 2
+  },
+  "有创造力": {
+   "band": "hsk4",
+   "conf": 0.6065,
+   "level": 4
+  },
+  "有加": {
+   "band": "hsk5+",
+   "conf": 0.865,
+   "level": 5
+  },
+  "有可能": {
+   "band": "hsk3",
+   "conf": 0.8087,
+   "level": 3
+  },
+  "有心无力": {
+   "band": "hsk5+",
+   "conf": 0.8742,
+   "level": 5
+  },
+  "有电": {
+   "band": "hsk2",
+   "conf": 0.4791,
+   "level": 2
+  },
+  "有病": {
+   "band": "hsk2",
+   "conf": 0.5954,
+   "level": 2
+  },
+  "有请": {
+   "band": "hsk4",
+   "conf": 0.4566,
+   "level": 4
+  },
+  "有钱": {
+   "band": "hsk3",
+   "conf": 0.7348,
+   "level": 3
+  },
+  "有钱人": {
+   "band": "hsk3",
+   "conf": 0.7021,
+   "level": 3
+  },
+  "有风": {
+   "band": "hsk2",
+   "conf": 0.4929,
+   "level": 2
+  },
+  "朋友圈": {
+   "band": "hsk3",
+   "conf": 0.6622,
+   "level": 3
+  },
+  "服务费": {
+   "band": "hsk3",
+   "conf": 0.5814,
+   "level": 3
+  },
+  "本国": {
+   "band": "hsk4",
+   "conf": 0.5435,
+   "level": 4
+  },
+  "本地人": {
+   "band": "hsk3",
+   "conf": 0.5757,
+   "level": 3
+  },
+  "本本": {
+   "band": "hsk5+",
+   "conf": 0.5621,
+   "level": 5
+  },
+  "本行": {
+   "band": "hsk5+",
+   "conf": 0.8393,
+   "level": 5
+  },
+  "村子": {
+   "band": "hsk3",
+   "conf": 0.5638,
+   "level": 3
+  },
+  "村里": {
+   "band": "hsk3",
+   "conf": 0.5406,
+   "level": 3
+  },
+  "村长": {
+   "band": "hsk4",
+   "conf": 0.5309,
+   "level": 4
+  },
+  "来得": {
+   "band": "hsk4",
+   "conf": 0.5492,
+   "level": 4
+  },
+  "来着": {
+   "band": "hsk4",
+   "conf": 0.4919,
+   "level": 4
+  },
+  "来讲": {
+   "band": "hsk3",
+   "conf": 0.3769,
+   "level": 3
+  },
+  "松手": {
+   "band": "hsk4",
+   "conf": 0.5265,
+   "level": 4
+  },
+  "板子": {
+   "band": "hsk4",
+   "conf": 0.4565,
+   "level": 4
+  },
+  "极光": {
+   "band": "hsk5+",
+   "conf": 0.6532,
+   "level": 5
+  },
+  "某些": {
+   "band": "hsk4",
+   "conf": 0.6274,
+   "level": 4
+  },
+  "某人": {
+   "band": "hsk4",
+   "conf": 0.6249,
+   "level": 4
+  },
+  "某某": {
+   "band": "hsk4",
+   "conf": 0.5463,
+   "level": 4
+  },
+  "树皮": {
+   "band": "hsk4",
+   "conf": 0.4955,
+   "level": 4
+  },
+  "桥头": {
+   "band": "hsk5+",
+   "conf": 0.4389,
+   "level": 5
+  },
+  "桥段": {
+   "band": "hsk5+",
+   "conf": 0.892,
+   "level": 5
+  },
+  "梦到": {
+   "band": "hsk3",
+   "conf": 0.6273,
+   "level": 3
+  },
+  "次要": {
+   "band": "hsk4",
+   "conf": 0.6185,
+   "level": 4
+  },
+  "正事": {
+   "band": "hsk4",
+   "conf": 0.5557,
+   "level": 4
+  },
+  "正对": {
+   "band": "hsk4",
+   "conf": 0.4923,
+   "level": 4
+  },
+  "正牌": {
+   "band": "hsk5+",
+   "conf": 0.7549,
+   "level": 5
+  },
+  "正着": {
+   "band": "hsk5+",
+   "conf": 0.4278,
+   "level": 5
+  },
+  "正要": {
+   "band": "hsk3",
+   "conf": 0.5161,
+   "level": 3
+  },
+  "步步": {
+   "band": "hsk4",
+   "conf": 0.4627,
+   "level": 4
+  },
+  "步行街": {
+   "band": "hsk4",
+   "conf": 0.4704,
+   "level": 4
+  },
+  "死不了": {
+   "band": "hsk3",
+   "conf": 0.4659,
+   "level": 3
+  },
+  "死去活来": {
+   "band": "hsk5+",
+   "conf": 0.8643,
+   "level": 5
+  },
+  "死后": {
+   "band": "hsk3",
+   "conf": 0.5087,
+   "level": 3
+  },
+  "死定": {
+   "band": "hsk5+",
+   "conf": 0.3977,
+   "level": 5
+  },
+  "死掉": {
+   "band": "hsk3",
+   "conf": 0.5936,
+   "level": 3
+  },
+  "死板": {
+   "band": "hsk5+",
+   "conf": 0.4713,
+   "level": 5
+  },
+  "死气沉沉": {
+   "band": "hsk5+",
+   "conf": 0.8493,
+   "level": 5
+  },
+  "死活": {
+   "band": "hsk5+",
+   "conf": 0.5126,
+   "level": 5
+  },
+  "死路一条": {
+   "band": "hsk5+",
+   "conf": 0.7377,
+   "level": 5
+  },
+  "段位": {
+   "band": "hsk5+",
+   "conf": 0.8682,
+   "level": 5
+  },
+  "段子": {
+   "band": "hsk5+",
+   "conf": 0.7464,
+   "level": 5
+  },
+  "每个": {
+   "band": "hsk2",
+   "conf": 0.9354,
+   "level": 2
+  },
+  "每人": {
+   "band": "hsk2",
+   "conf": 0.4301,
+   "level": 2
+  },
+  "每周": {
+   "band": "hsk2",
+   "conf": 0.6994,
+   "level": 2
+  },
+  "每天": {
+   "band": "hsk2",
+   "conf": 0.9791,
+   "level": 2
+  },
+  "每年": {
+   "band": "hsk2",
+   "conf": 0.8032,
+   "level": 2
+  },
+  "每次": {
+   "band": "hsk2",
+   "conf": 0.8648,
+   "level": 2
+  },
+  "每隔": {
+   "band": "hsk4",
+   "conf": 0.5034,
+   "level": 4
+  },
+  "比方说": {
+   "band": "hsk3",
+   "conf": 0.5224,
+   "level": 3
+  },
+  "毛子": {
+   "band": "hsk5+",
+   "conf": 0.9387,
+   "level": 5
+  },
+  "毛线": {
+   "band": "hsk4",
+   "conf": 0.4477,
+   "level": 4
+  },
+  "民间故事": {
+   "band": "hsk4",
+   "conf": 0.6095,
+   "level": 4
+  },
+  "气冲冲": {
+   "band": "hsk4",
+   "conf": 0.4735,
+   "level": 4
+  },
+  "气死": {
+   "band": "hsk3",
+   "conf": 0.5923,
+   "level": 3
+  },
+  "水下": {
+   "band": "hsk3",
+   "conf": 0.5649,
+   "level": 3
+  },
+  "水底": {
+   "band": "hsk3",
+   "conf": 0.5474,
+   "level": 3
+  },
+  "水牛": {
+   "band": "hsk4",
+   "conf": 0.433,
+   "level": 4
+  },
+  "水电": {
+   "band": "hsk4",
+   "conf": 0.5631,
+   "level": 4
+  },
+  "水箱": {
+   "band": "hsk4",
+   "conf": 0.5244,
+   "level": 4
+  },
+  "水花": {
+   "band": "hsk4",
+   "conf": 0.4916,
+   "level": 4
+  },
+  "求爱": {
+   "band": "hsk4",
+   "conf": 0.5336,
+   "level": 4
+  },
+  "汪汪": {
+   "band": "hsk5+",
+   "conf": 0.638,
+   "level": 5
+  },
+  "汽车站": {
+   "band": "hsk2",
+   "conf": 0.4822,
+   "level": 2
+  },
+  "没了": {
+   "band": "hsk2",
+   "conf": 0.8964,
+   "level": 2
+  },
+  "没多久": {
+   "band": "hsk3",
+   "conf": 0.5711,
+   "level": 3
+  },
+  "没日没夜": {
+   "band": "hsk4",
+   "conf": 0.5127,
+   "level": 4
+  },
+  "没有关系": {
+   "band": "hsk2",
+   "conf": 0.9401,
+   "level": 2
+  },
+  "没电": {
+   "band": "hsk3",
+   "conf": 0.617,
+   "level": 3
+  },
+  "没眼看": {
+   "band": "hsk5+",
+   "conf": 0.8465,
+   "level": 5
+  },
+  "河水": {
+   "band": "hsk3",
+   "conf": 0.569,
+   "level": 3
+  },
+  "河边": {
+   "band": "hsk3",
+   "conf": 0.5781,
+   "level": 3
+  },
+  "油条": {
+   "band": "hsk3",
+   "conf": 0.4128,
+   "level": 3
+  },
+  "油烟": {
+   "band": "hsk5+",
+   "conf": 0.48,
+   "level": 5
+  },
+  "油箱": {
+   "band": "hsk4",
+   "conf": 0.5258,
+   "level": 4
+  },
+  "油菜花": {
+   "band": "hsk5+",
+   "conf": 0.5354,
+   "level": 5
+  },
+  "油豆腐": {
+   "band": "hsk5+",
+   "conf": 0.4655,
+   "level": 5
+  },
+  "法子": {
+   "band": "hsk5+",
+   "conf": 0.4956,
+   "level": 5
+  },
+  "法定": {
+   "band": "hsk5+",
+   "conf": 0.8047,
+   "level": 5
+  },
+  "法宝": {
+   "band": "hsk5+",
+   "conf": 0.76,
+   "level": 5
+  },
+  "注意力": {
+   "band": "hsk4",
+   "conf": 0.5247,
+   "level": 4
+  },
+  "洗头": {
+   "band": "hsk3",
+   "conf": 0.5916,
+   "level": 3
+  },
+  "洗手": {
+   "band": "hsk2",
+   "conf": 0.7659,
+   "level": 2
+  },
+  "洗碗": {
+   "band": "hsk3",
+   "conf": 0.5333,
+   "level": 3
+  },
+  "洗脸": {
+   "band": "hsk2",
+   "conf": 0.676,
+   "level": 2
+  },
+  "洗车": {
+   "band": "hsk3",
+   "conf": 0.6854,
+   "level": 3
+  },
+  "洗钱": {
+   "band": "hsk5+",
+   "conf": 0.6288,
+   "level": 5
+  },
+  "洗面奶": {
+   "band": "hsk4",
+   "conf": 0.4377,
+   "level": 4
+  },
+  "活下去": {
+   "band": "hsk3",
+   "conf": 0.5837,
+   "level": 3
+  },
+  "活人": {
+   "band": "hsk3",
+   "conf": 0.5818,
+   "level": 3
+  },
+  "活分": {
+   "band": "hsk5+",
+   "conf": 0.916,
+   "level": 5
+  },
+  "活好": {
+   "band": "hsk5+",
+   "conf": 0.9435,
+   "level": 5
+  },
+  "活生生": {
+   "band": "hsk4",
+   "conf": 0.5057,
+   "level": 4
+  },
+  "活着": {
+   "band": "hsk3",
+   "conf": 0.5935,
+   "level": 3
+  },
+  "派出所": {
+   "band": "hsk4",
+   "conf": 0.5832,
+   "level": 4
+  },
+  "派对": {
+   "band": "hsk3",
+   "conf": 0.577,
+   "level": 3
+  },
+  "流口水": {
+   "band": "hsk3",
+   "conf": 0.6192,
+   "level": 3
+  },
+  "流行音乐": {
+   "band": "hsk4",
+   "conf": 0.4646,
+   "level": 4
+  },
+  "海上": {
+   "band": "hsk3",
+   "conf": 0.5923,
+   "level": 3
+  },
+  "海味": {
+   "band": "hsk5+",
+   "conf": 0.7243,
+   "level": 5
+  },
+  "海风": {
+   "band": "hsk3",
+   "conf": 0.6049,
+   "level": 3
+  },
+  "海马": {
+   "band": "hsk5+",
+   "conf": 0.5522,
+   "level": 5
+  },
+  "淡定": {
+   "band": "hsk5+",
+   "conf": 0.4782,
+   "level": 5
+  },
+  "淡忘": {
+   "band": "hsk5+",
+   "conf": 0.7697,
+   "level": 5
+  },
+  "淡淡": {
+   "band": "hsk4",
+   "conf": 0.5611,
+   "level": 4
+  },
+  "深山": {
+   "band": "hsk4",
+   "conf": 0.575,
+   "level": 4
+  },
+  "深浅": {
+   "band": "hsk4",
+   "conf": 0.6202,
+   "level": 4
+  },
+  "深红色": {
+   "band": "hsk3",
+   "conf": 0.4979,
+   "level": 3
+  },
+  "游乐场": {
+   "band": "hsk3",
+   "conf": 0.5433,
+   "level": 3
+  },
+  "游山玩水": {
+   "band": "hsk5+",
+   "conf": 0.7597,
+   "level": 5
+  },
+  "湖边": {
+   "band": "hsk3",
+   "conf": 0.5983,
+   "level": 3
+  },
+  "湿气": {
+   "band": "hsk5+",
+   "conf": 0.629,
+   "level": 5
+  },
+  "满分": {
+   "band": "hsk3",
+   "conf": 0.4618,
+   "level": 3
+  },
+  "满月酒": {
+   "band": "hsk5+",
+   "conf": 0.8354,
+   "level": 5
+  },
+  "满满": {
+   "band": "hsk3",
+   "conf": 0.5002,
+   "level": 3
+  },
+  "满满当当": {
+   "band": "hsk4",
+   "conf": 0.4711,
+   "level": 4
+  },
+  "激动人心": {
+   "band": "hsk4",
+   "conf": 0.6712,
+   "level": 4
+  },
+  "火烧": {
+   "band": "hsk3",
+   "conf": 0.4674,
+   "level": 3
+  },
+  "火车票": {
+   "band": "hsk2",
+   "conf": 0.512,
+   "level": 2
+  },
+  "火鸡": {
+   "band": "hsk3",
+   "conf": 0.5213,
+   "level": 3
+  },
+  "点儿": {
+   "band": "hsk2",
+   "conf": 0.79,
+   "level": 2
+  },
+  "点点": {
+   "band": "hsk2",
+   "conf": 0.4534,
+   "level": 2
+  },
+  "点菜": {
+   "band": "hsk3",
+   "conf": 0.6648,
+   "level": 3
+  },
+  "点钟": {
+   "band": "hsk2",
+   "conf": 0.8286,
+   "level": 2
+  },
+  "烦人": {
+   "band": "hsk3",
+   "conf": 0.5204,
+   "level": 3
+  },
+  "烧伤": {
+   "band": "hsk4",
+   "conf": 0.5085,
+   "level": 4
+  },
+  "烧味": {
+   "band": "hsk5+",
+   "conf": 0.8947,
+   "level": 5
+  },
+  "烧开": {
+   "band": "hsk3",
+   "conf": 0.5255,
+   "level": 3
+  },
+  "烧酒": {
+   "band": "hsk5+",
+   "conf": 0.7115,
+   "level": 5
+  },
+  "烧钱": {
+   "band": "hsk5+",
+   "conf": 0.5924,
+   "level": 5
+  },
+  "热度": {
+   "band": "hsk5+",
+   "conf": 0.4772,
+   "level": 5
+  },
+  "照应": {
+   "band": "hsk5+",
+   "conf": 0.7553,
+   "level": 5
+  },
+  "照抄": {
+   "band": "hsk5+",
+   "conf": 0.6139,
+   "level": 5
+  },
+  "照搬": {
+   "band": "hsk5+",
+   "conf": 0.8076,
+   "level": 5
+  },
+  "照看": {
+   "band": "hsk4",
+   "conf": 0.647,
+   "level": 4
+  },
+  "照镜子": {
+   "band": "hsk3",
+   "conf": 0.6898,
+   "level": 3
+  },
+  "熟地": {
+   "band": "hsk5+",
+   "conf": 0.883,
+   "level": 5
+  },
+  "熟能生巧": {
+   "band": "hsk5+",
+   "conf": 0.9261,
+   "level": 5
+  },
+  "爬上": {
+   "band": "hsk3",
+   "conf": 0.6048,
+   "level": 3
+  },
+  "爱上": {
+   "band": "hsk3",
+   "conf": 0.5152,
+   "level": 3
+  },
+  "爱美": {
+   "band": "hsk3",
+   "conf": 0.5047,
+   "level": 3
+  },
+  "父母亲": {
+   "band": "hsk3",
+   "conf": 0.4972,
+   "level": 3
+  },
+  "爸妈": {
+   "band": "hsk2",
+   "conf": 0.8793,
+   "level": 2
+  },
+  "牙床": {
+   "band": "hsk5+",
+   "conf": 0.8431,
+   "level": 5
+  },
+  "牛奶糖": {
+   "band": "hsk3",
+   "conf": 0.5627,
+   "level": 3
+  },
+  "牛羊": {
+   "band": "hsk3",
+   "conf": 0.5188,
+   "level": 3
+  },
+  "牛肉": {
+   "band": "hsk2",
+   "conf": 0.7433,
+   "level": 2
+  },
+  "牛肉面": {
+   "band": "hsk3",
+   "conf": 0.5385,
+   "level": 3
+  },
+  "牛马": {
+   "band": "hsk5+",
+   "conf": 0.9352,
+   "level": 5
+  },
+  "狗狗": {
+   "band": "hsk2",
+   "conf": 0.7967,
+   "level": 2
+  },
+  "狗肉": {
+   "band": "hsk3",
+   "conf": 0.5755,
+   "level": 3
+  },
+  "猪头": {
+   "band": "hsk3",
+   "conf": 0.436,
+   "level": 3
+  },
+  "猪肉": {
+   "band": "hsk3",
+   "conf": 0.5269,
+   "level": 3
+  },
+  "王朝": {
+   "band": "hsk5+",
+   "conf": 0.6788,
+   "level": 5
+  },
+  "玩弄": {
+   "band": "hsk5+",
+   "conf": 0.7549,
+   "level": 5
+  },
+  "玩火": {
+   "band": "hsk4",
+   "conf": 0.3939,
+   "level": 4
+  },
+  "玩笑": {
+   "band": "hsk3",
+   "conf": 0.5712,
+   "level": 3
+  },
+  "环境影响": {
+   "band": "hsk4",
+   "conf": 0.6024,
+   "level": 4
+  },
+  "环游": {
+   "band": "hsk4",
+   "conf": 0.6133,
+   "level": 4
+  },
+  "环路": {
+   "band": "hsk4",
+   "conf": 0.5325,
+   "level": 4
+  },
+  "现代人": {
+   "band": "hsk3",
+   "conf": 0.6003,
+   "level": 3
+  },
+  "班上": {
+   "band": "hsk3",
+   "conf": 0.5131,
+   "level": 3
+  },
+  "班主任": {
+   "band": "hsk4",
+   "conf": 0.5845,
+   "level": 4
+  },
+  "理发店": {
+   "band": "hsk3",
+   "conf": 0.6275,
+   "level": 3
+  },
+  "瓜子脸": {
+   "band": "hsk5+",
+   "conf": 0.6414,
+   "level": 5
+  },
+  "生下": {
+   "band": "hsk3",
+   "conf": 0.5517,
+   "level": 3
+  },
+  "生不如死": {
+   "band": "hsk5+",
+   "conf": 0.9072,
+   "level": 5
+  },
+  "生产队": {
+   "band": "hsk5+",
+   "conf": 0.8319,
+   "level": 5
+  },
+  "生养": {
+   "band": "hsk4",
+   "conf": 0.5252,
+   "level": 4
+  },
+  "生分": {
+   "band": "hsk5+",
+   "conf": 0.5907,
+   "level": 5
+  },
+  "生吃": {
+   "band": "hsk3",
+   "conf": 0.5494,
+   "level": 3
+  },
+  "生命力": {
+   "band": "hsk4",
+   "conf": 0.6694,
+   "level": 4
+  },
+  "生命危险": {
+   "band": "hsk4",
+   "conf": 0.5179,
+   "level": 4
+  },
+  "生子": {
+   "band": "hsk4",
+   "conf": 0.5362,
+   "level": 4
+  },
+  "生抽": {
+   "band": "hsk5+",
+   "conf": 0.8466,
+   "level": 5
+  },
+  "生日快乐": {
+   "band": "hsk2",
+   "conf": 0.9762,
+   "level": 2
+  },
+  "生日礼物": {
+   "band": "hsk2",
+   "conf": 0.791,
+   "level": 2
+  },
+  "生菜": {
+   "band": "hsk4",
+   "conf": 0.4138,
+   "level": 4
+  },
+  "用得上": {
+   "band": "hsk3",
+   "conf": 0.5216,
+   "level": 3
+  },
+  "用词": {
+   "band": "hsk4",
+   "conf": 0.6366,
+   "level": 4
+  },
+  "用钱": {
+   "band": "hsk2",
+   "conf": 0.6146,
+   "level": 2
+  },
+  "电子": {
+   "band": "hsk3",
+   "conf": 0.4621,
+   "level": 3
+  },
+  "电子书": {
+   "band": "hsk3",
+   "conf": 0.5799,
+   "level": 3
+  },
+  "电流": {
+   "band": "hsk5+",
+   "conf": 0.4688,
+   "level": 5
+  },
+  "电瓶车": {
+   "band": "hsk4",
+   "conf": 0.537,
+   "level": 4
+  },
+  "电视节目": {
+   "band": "hsk3",
+   "conf": 0.5634,
+   "level": 3
+  },
+  "电费": {
+   "band": "hsk3",
+   "conf": 0.5096,
+   "level": 3
+  },
+  "电路": {
+   "band": "hsk4",
+   "conf": 0.4811,
+   "level": 4
+  },
+  "男团": {
+   "band": "hsk5+",
+   "conf": 0.8918,
+   "level": 5
+  },
+  "男女平等": {
+   "band": "hsk4",
+   "conf": 0.5715,
+   "level": 4
+  },
+  "男孩子": {
+   "band": "hsk2",
+   "conf": 0.9483,
+   "level": 2
+  },
+  "男性化": {
+   "band": "hsk4",
+   "conf": 0.5681,
+   "level": 4
+  },
+  "男方": {
+   "band": "hsk4",
+   "conf": 0.4796,
+   "level": 4
+  },
+  "男的": {
+   "band": "hsk2",
+   "conf": 0.8261,
+   "level": 2
+  },
+  "男装": {
+   "band": "hsk3",
+   "conf": 0.5785,
+   "level": 3
+  },
+  "画室": {
+   "band": "hsk4",
+   "conf": 0.8118,
+   "level": 4
+  },
+  "画画": {
+   "band": "hsk2",
+   "conf": 0.6559,
+   "level": 2
+  },
+  "画风": {
+   "band": "hsk5+",
+   "conf": 0.5599,
+   "level": 5
+  },
+  "留住": {
+   "band": "hsk4",
+   "conf": 0.6496,
+   "level": 4
+  },
+  "留守": {
+   "band": "hsk5+",
+   "conf": 0.6507,
+   "level": 5
+  },
+  "留给": {
+   "band": "hsk3",
+   "conf": 0.5586,
+   "level": 3
+  },
+  "留门": {
+   "band": "hsk4",
+   "conf": 0.4975,
+   "level": 4
+  },
+  "疼爱": {
+   "band": "hsk4",
+   "conf": 0.6239,
+   "level": 4
+  },
+  "病痛": {
+   "band": "hsk4",
+   "conf": 0.5996,
+   "level": 4
+  },
+  "痛风": {
+   "band": "hsk5+",
+   "conf": 0.9329,
+   "level": 5
+  },
+  "登顶": {
+   "band": "hsk5+",
+   "conf": 0.5894,
+   "level": 5
+  },
+  "白云": {
+   "band": "hsk2",
+   "conf": 0.4896,
+   "level": 2
+  },
+  "白人": {
+   "band": "hsk3",
+   "conf": 0.6066,
+   "level": 3
+  },
+  "白发": {
+   "band": "hsk3",
+   "conf": 0.42,
+   "level": 3
+  },
+  "白水": {
+   "band": "hsk3",
+   "conf": 0.5177,
+   "level": 3
+  },
+  "白班": {
+   "band": "hsk4",
+   "conf": 0.5396,
+   "level": 4
+  },
+  "白米饭": {
+   "band": "hsk2",
+   "conf": 0.4817,
+   "level": 2
+  },
+  "白脸": {
+   "band": "hsk3",
+   "conf": 0.426,
+   "level": 3
+  },
+  "白话": {
+   "band": "hsk5+",
+   "conf": 0.778,
+   "level": 5
+  },
+  "白费": {
+   "band": "hsk4",
+   "conf": 0.5821,
+   "level": 4
+  },
+  "百万": {
+   "band": "hsk3",
+   "conf": 0.4832,
+   "level": 3
+  },
+  "百事通": {
+   "band": "hsk5+",
+   "conf": 0.8473,
+   "level": 5
+  },
+  "百分之": {
+   "band": "hsk3",
+   "conf": 0.5062,
+   "level": 3
+  },
+  "百分之百": {
+   "band": "hsk3",
+   "conf": 0.5633,
+   "level": 3
+  },
+  "百分百": {
+   "band": "hsk3",
+   "conf": 0.4635,
+   "level": 3
+  },
+  "百姓": {
+   "band": "hsk4",
+   "conf": 0.6301,
+   "level": 4
+  },
+  "百年": {
+   "band": "hsk3",
+   "conf": 0.4767,
+   "level": 3
+  },
+  "百货公司": {
+   "band": "hsk4",
+   "conf": 0.4738,
+   "level": 4
+  },
+  "百货商店": {
+   "band": "hsk4",
+   "conf": 0.5685,
+   "level": 4
+  },
+  "盐水": {
+   "band": "hsk3",
+   "conf": 0.4812,
+   "level": 3
+  },
+  "直播间": {
+   "band": "hsk4",
+   "conf": 0.556,
+   "level": 4
+  },
+  "直来直去": {
+   "band": "hsk4",
+   "conf": 0.6236,
+   "level": 4
+  },
+  "直球": {
+   "band": "hsk5+",
+   "conf": 0.8999,
+   "level": 5
+  },
+  "直男": {
+   "band": "hsk5+",
+   "conf": 0.8769,
+   "level": 5
+  },
+  "直白": {
+   "band": "hsk4",
+   "conf": 0.6774,
+   "level": 4
+  },
+  "直行": {
+   "band": "hsk4",
+   "conf": 0.4321,
+   "level": 4
+  },
+  "直通车": {
+   "band": "hsk5+",
+   "conf": 0.8061,
+   "level": 5
+  },
+  "直面": {
+   "band": "hsk4",
+   "conf": 0.6005,
+   "level": 4
+  },
+  "相关性": {
+   "band": "hsk5+",
+   "conf": 0.704,
+   "level": 5
+  },
+  "省份": {
+   "band": "hsk4",
+   "conf": 0.6712,
+   "level": 4
+  },
+  "省会": {
+   "band": "hsk4",
+   "conf": 0.568,
+   "level": 4
+  },
+  "省得": {
+   "band": "hsk4",
+   "conf": 0.6146,
+   "level": 4
+  },
+  "看一看": {
+   "band": "hsk2",
+   "conf": 0.9137,
+   "level": 2
+  },
+  "看上": {
+   "band": "hsk4",
+   "conf": 0.5182,
+   "level": 4
+  },
+  "看不出": {
+   "band": "hsk3",
+   "conf": 0.4732,
+   "level": 3
+  },
+  "看不懂": {
+   "band": "hsk2",
+   "conf": 0.7631,
+   "level": 2
+  },
+  "看不见": {
+   "band": "hsk2",
+   "conf": 0.8597,
+   "level": 2
+  },
+  "看书": {
+   "band": "hsk2",
+   "conf": 0.8957,
+   "level": 2
+  },
+  "看在眼里": {
+   "band": "hsk4",
+   "conf": 0.5909,
+   "level": 4
+  },
+  "看家": {
+   "band": "hsk4",
+   "conf": 0.5078,
+   "level": 4
+  },
+  "看懂": {
+   "band": "hsk2",
+   "conf": 0.6839,
+   "level": 2
+  },
+  "看淡": {
+   "band": "hsk5+",
+   "conf": 0.4961,
+   "level": 5
+  },
+  "看看": {
+   "band": "hsk2",
+   "conf": 0.9772,
+   "level": 2
+  },
+  "看穿": {
+   "band": "hsk4",
+   "conf": 0.695,
+   "level": 4
+  },
+  "看轻": {
+   "band": "hsk4",
+   "conf": 0.609,
+   "level": 4
+  },
+  "看错": {
+   "band": "hsk3",
+   "conf": 0.5623,
+   "level": 3
+  },
+  "真人": {
+   "band": "hsk3",
+   "conf": 0.5511,
+   "level": 3
+  },
+  "真切": {
+   "band": "hsk5+",
+   "conf": 0.6868,
+   "level": 5
+  },
+  "真是": {
+   "band": "hsk2",
+   "conf": 0.7383,
+   "level": 2
+  },
+  "真爱": {
+   "band": "hsk3",
+   "conf": 0.6521,
+   "level": 3
+  },
+  "真香": {
+   "band": "hsk5+",
+   "conf": 0.9438,
+   "level": 5
+  },
+  "眼中": {
+   "band": "hsk4",
+   "conf": 0.4842,
+   "level": 4
+  },
+  "眼熟": {
+   "band": "hsk4",
+   "conf": 0.6332,
+   "level": 4
+  },
+  "眼皮": {
+   "band": "hsk4",
+   "conf": 0.4596,
+   "level": 4
+  },
+  "眼皮子": {
+   "band": "hsk5+",
+   "conf": 0.5705,
+   "level": 5
+  },
+  "眼角": {
+   "band": "hsk4",
+   "conf": 0.5296,
+   "level": 4
+  },
+  "着地": {
+   "band": "hsk4",
+   "conf": 0.551,
+   "level": 4
+  },
+  "着调": {
+   "band": "hsk5+",
+   "conf": 0.9452,
+   "level": 5
+  },
+  "短发": {
+   "band": "hsk3",
+   "conf": 0.67,
+   "level": 3
+  },
+  "短时间": {
+   "band": "hsk3",
+   "conf": 0.6191,
+   "level": 3
+  },
+  "矮子": {
+   "band": "hsk4",
+   "conf": 0.4655,
+   "level": 4
+  },
+  "破费": {
+   "band": "hsk5+",
+   "conf": 0.7851,
+   "level": 5
+  },
+  "破鞋": {
+   "band": "hsk5+",
+   "conf": 0.9625,
+   "level": 5
+  },
+  "碰倒": {
+   "band": "hsk4",
+   "conf": 0.4636,
+   "level": 4
+  },
+  "福分": {
+   "band": "hsk5+",
+   "conf": 0.8901,
+   "level": 5
+  },
+  "离家出走": {
+   "band": "hsk4",
+   "conf": 0.6223,
+   "level": 4
+  },
+  "种菜": {
+   "band": "hsk3",
+   "conf": 0.7232,
+   "level": 3
+  },
+  "租车": {
+   "band": "hsk3",
+   "conf": 0.7003,
+   "level": 3
+  },
+  "移民局": {
+   "band": "hsk4",
+   "conf": 0.5848,
+   "level": 4
+  },
+  "程序员": {
+   "band": "hsk4",
+   "conf": 0.6473,
+   "level": 4
+  },
+  "穷游": {
+   "band": "hsk5+",
+   "conf": 0.7093,
+   "level": 5
+  },
+  "穷苦": {
+   "band": "hsk4",
+   "conf": 0.6259,
+   "level": 4
+  },
+  "空姐": {
+   "band": "hsk3",
+   "conf": 0.4969,
+   "level": 3
+  },
+  "空空": {
+   "band": "hsk3",
+   "conf": 0.4405,
+   "level": 3
+  },
+  "突然间": {
+   "band": "hsk3",
+   "conf": 0.6006,
+   "level": 3
+  },
+  "笑场": {
+   "band": "hsk5+",
+   "conf": 0.926,
+   "level": 5
+  },
+  "笔画": {
+   "band": "hsk4",
+   "conf": 0.5416,
+   "level": 4
+  },
+  "第一": {
+   "band": "hsk2",
+   "conf": 0.9178,
+   "level": 2
+  },
+  "第一次": {
+   "band": "hsk2",
+   "conf": 0.6546,
+   "level": 2
+  },
+  "第一步": {
+   "band": "hsk4",
+   "conf": 0.4801,
+   "level": 4
+  },
+  "第一眼": {
+   "band": "hsk3",
+   "conf": 0.616,
+   "level": 3
+  },
+  "第二天": {
+   "band": "hsk2",
+   "conf": 0.8325,
+   "level": 2
+  },
+  "第二次": {
+   "band": "hsk2",
+   "conf": 0.8618,
+   "level": 2
+  },
+  "第五": {
+   "band": "hsk2",
+   "conf": 0.8787,
+   "level": 2
+  },
+  "等一等": {
+   "band": "hsk2",
+   "conf": 0.9092,
+   "level": 2
+  },
+  "等等": {
+   "band": "hsk2",
+   "conf": 0.758,
+   "level": 2
+  },
+  "管束": {
+   "band": "hsk5+",
+   "conf": 0.8678,
+   "level": 5
+  },
+  "篮球场": {
+   "band": "hsk3",
+   "conf": 0.6827,
+   "level": 3
+  },
+  "米酒": {
+   "band": "hsk4",
+   "conf": 0.408,
+   "level": 4
+  },
+  "精神状态": {
+   "band": "hsk4",
+   "conf": 0.7015,
+   "level": 4
+  },
+  "糖分": {
+   "band": "hsk4",
+   "conf": 0.6146,
+   "level": 4
+  },
+  "系数": {
+   "band": "hsk5+",
+   "conf": 0.9397,
+   "level": 5
+  },
+  "红土": {
+   "band": "hsk4",
+   "conf": 0.3914,
+   "level": 4
+  },
+  "红宝石": {
+   "band": "hsk4",
+   "conf": 0.4105,
+   "level": 4
+  },
+  "红烧肉": {
+   "band": "hsk3",
+   "conf": 0.542,
+   "level": 3
+  },
+  "红线": {
+   "band": "hsk5+",
+   "conf": 0.62,
+   "level": 5
+  },
+  "红绿灯": {
+   "band": "hsk3",
+   "conf": 0.6442,
+   "level": 3
+  },
+  "纯属": {
+   "band": "hsk5+",
+   "conf": 0.6747,
+   "level": 5
+  },
+  "纯正": {
+   "band": "hsk4",
+   "conf": 0.5574,
+   "level": 4
+  },
+  "纯真": {
+   "band": "hsk5+",
+   "conf": 0.5487,
+   "level": 5
+  },
+  "纸条": {
+   "band": "hsk3",
+   "conf": 0.5206,
+   "level": 3
+  },
+  "纸片": {
+   "band": "hsk3",
+   "conf": 0.4955,
+   "level": 3
+  },
+  "纸箱": {
+   "band": "hsk3",
+   "conf": 0.4679,
+   "level": 3
+  },
+  "纸花": {
+   "band": "hsk3",
+   "conf": 0.5797,
+   "level": 3
+  },
+  "纸钱": {
+   "band": "hsk5+",
+   "conf": 0.7735,
+   "level": 5
+  },
+  "纸飞机": {
+   "band": "hsk3",
+   "conf": 0.608,
+   "level": 3
+  },
+  "线上": {
+   "band": "hsk4",
+   "conf": 0.8339,
+   "level": 4
+  },
+  "线下": {
+   "band": "hsk4",
+   "conf": 0.7771,
+   "level": 4
+  },
+  "练习生": {
+   "band": "hsk5+",
+   "conf": 0.7192,
+   "level": 5
+  },
+  "细水长流": {
+   "band": "hsk5+",
+   "conf": 0.9684,
+   "level": 5
+  },
+  "细看": {
+   "band": "hsk4",
+   "conf": 0.6078,
+   "level": 4
+  },
+  "经济周期": {
+   "band": "hsk5+",
+   "conf": 0.7702,
+   "level": 5
+  },
+  "经济基础": {
+   "band": "hsk4",
+   "conf": 0.607,
+   "level": 4
+  },
+  "结了": {
+   "band": "hsk3",
+   "conf": 0.3635,
+   "level": 3
+  },
+  "结交": {
+   "band": "hsk5+",
+   "conf": 0.5585,
+   "level": 5
+  },
+  "结婚证": {
+   "band": "hsk3",
+   "conf": 0.6546,
+   "level": 3
+  },
+  "结成": {
+   "band": "hsk4",
+   "conf": 0.6034,
+   "level": 4
+  },
+  "给钱": {
+   "band": "hsk2",
+   "conf": 0.833,
+   "level": 2
+  },
+  "绿卡": {
+   "band": "hsk4",
+   "conf": 0.5926,
+   "level": 4
+  },
+  "绿帽子": {
+   "band": "hsk5+",
+   "conf": 0.8936,
+   "level": 5
+  },
+  "缺位": {
+   "band": "hsk5+",
+   "conf": 0.9129,
+   "level": 5
+  },
+  "缺钱": {
+   "band": "hsk3",
+   "conf": 0.6751,
+   "level": 3
+  },
+  "网红": {
+   "band": "hsk4",
+   "conf": 0.4931,
+   "level": 4
+  },
+  "网约车": {
+   "band": "hsk4",
+   "conf": 0.5615,
+   "level": 4
+  },
+  "羊肉": {
+   "band": "hsk3",
+   "conf": 0.6252,
+   "level": 3
+  },
+  "美发": {
+   "band": "hsk4",
+   "conf": 0.5153,
+   "level": 4
+  },
+  "美白": {
+   "band": "hsk5+",
+   "conf": 0.8635,
+   "level": 5
+  },
+  "翻船": {
+   "band": "hsk5+",
+   "conf": 0.5588,
+   "level": 5
+  },
+  "翻跟头": {
+   "band": "hsk5+",
+   "conf": 0.4729,
+   "level": 5
+  },
+  "翻车": {
+   "band": "hsk5+",
+   "conf": 0.6676,
+   "level": 5
+  },
+  "翻过来": {
+   "band": "hsk4",
+   "conf": 0.48,
+   "level": 4
+  },
+  "老二": {
+   "band": "hsk4",
+   "conf": 0.3446,
+   "level": 4
+  },
+  "老几": {
+   "band": "hsk5+",
+   "conf": 0.9146,
+   "level": 5
+  },
+  "老司机": {
+   "band": "hsk5+",
+   "conf": 0.9563,
+   "level": 5
+  },
+  "老哥": {
+   "band": "hsk5+",
+   "conf": 0.4475,
+   "level": 5
+  },
+  "老外": {
+   "band": "hsk3",
+   "conf": 0.721,
+   "level": 3
+  },
+  "老大爷": {
+   "band": "hsk3",
+   "conf": 0.5176,
+   "level": 3
+  },
+  "老太": {
+   "band": "hsk4",
+   "conf": 0.4168,
+   "level": 4
+  },
+  "老头子": {
+   "band": "hsk4",
+   "conf": 0.4265,
+   "level": 4
+  },
+  "老套": {
+   "band": "hsk5+",
+   "conf": 0.4912,
+   "level": 5
+  },
+  "老奶奶": {
+   "band": "hsk2",
+   "conf": 0.5331,
+   "level": 2
+  },
+  "老妈": {
+   "band": "hsk3",
+   "conf": 0.5886,
+   "level": 3
+  },
+  "老子": {
+   "band": "hsk5+",
+   "conf": 0.8272,
+   "level": 5
+  },
+  "老年人": {
+   "band": "hsk3",
+   "conf": 0.6997,
+   "level": 3
+  },
+  "老旧": {
+   "band": "hsk4",
+   "conf": 0.6366,
+   "level": 4
+  },
+  "老爸": {
+   "band": "hsk3",
+   "conf": 0.4998,
+   "level": 3
+  },
+  "老生常谈": {
+   "band": "hsk5+",
+   "conf": 0.9689,
+   "level": 5
+  },
+  "老话": {
+   "band": "hsk4",
+   "conf": 0.5213,
+   "level": 4
+  },
+  "考上": {
+   "band": "hsk3",
+   "conf": 0.5196,
+   "level": 3
+  },
+  "考古": {
+   "band": "hsk5+",
+   "conf": 0.5863,
+   "level": 5
+  },
+  "考级": {
+   "band": "hsk4",
+   "conf": 0.6447,
+   "level": 4
+  },
+  "考证": {
+   "band": "hsk4",
+   "conf": 0.5,
+   "level": 4
+  },
+  "考过": {
+   "band": "hsk3",
+   "conf": 0.6457,
+   "level": 3
+  },
+  "联系人": {
+   "band": "hsk4",
+   "conf": 0.6253,
+   "level": 4
+  },
+  "联系方式": {
+   "band": "hsk3",
+   "conf": 0.474,
+   "level": 3
+  },
+  "聚在一起": {
+   "band": "hsk3",
+   "conf": 0.5117,
+   "level": 3
+  },
+  "聚少离多": {
+   "band": "hsk5+",
+   "conf": 0.9076,
+   "level": 5
+  },
+  "肉眼": {
+   "band": "hsk4",
+   "conf": 0.5547,
+   "level": 4
+  },
+  "肉类": {
+   "band": "hsk4",
+   "conf": 0.4681,
+   "level": 4
+  },
+  "肥肉": {
+   "band": "hsk4",
+   "conf": 0.436,
+   "level": 4
+  },
+  "背对": {
+   "band": "hsk4",
+   "conf": 0.6116,
+   "level": 4
+  },
+  "脏字": {
+   "band": "hsk4",
+   "conf": 0.5436,
+   "level": 4
+  },
+  "脏脏": {
+   "band": "hsk3",
+   "conf": 0.4935,
+   "level": 3
+  },
+  "脏话": {
+   "band": "hsk4",
+   "conf": 0.5217,
+   "level": 4
+  },
+  "脚下": {
+   "band": "hsk4",
+   "conf": 0.4641,
+   "level": 4
+  },
+  "脚气": {
+   "band": "hsk5+",
+   "conf": 0.8272,
+   "level": 5
+  },
+  "脱下": {
+   "band": "hsk3",
+   "conf": 0.5481,
+   "level": 3
+  },
+  "脱单": {
+   "band": "hsk5+",
+   "conf": 0.9298,
+   "level": 5
+  },
+  "脱发": {
+   "band": "hsk5+",
+   "conf": 0.4763,
+   "level": 5
+  },
+  "脱掉": {
+   "band": "hsk3",
+   "conf": 0.4908,
+   "level": 3
+  },
+  "脱水": {
+   "band": "hsk4",
+   "conf": 0.5717,
+   "level": 4
+  },
+  "脱衣服": {
+   "band": "hsk3",
+   "conf": 0.6178,
+   "level": 3
+  },
+  "脱鞋": {
+   "band": "hsk3",
+   "conf": 0.6716,
+   "level": 3
+  },
+  "脸型": {
+   "band": "hsk4",
+   "conf": 0.5206,
+   "level": 4
+  },
+  "脸红": {
+   "band": "hsk3",
+   "conf": 0.6934,
+   "level": 3
+  },
+  "脸蛋": {
+   "band": "hsk4",
+   "conf": 0.4571,
+   "level": 4
+  },
+  "腰子": {
+   "band": "hsk5+",
+   "conf": 0.8119,
+   "level": 5
+  },
+  "腿毛": {
+   "band": "hsk4",
+   "conf": 0.4484,
+   "level": 4
+  },
+  "自动化": {
+   "band": "hsk4",
+   "conf": 0.5091,
+   "level": 4
+  },
+  "自古": {
+   "band": "hsk5+",
+   "conf": 0.6766,
+   "level": 5
+  },
+  "自古以来": {
+   "band": "hsk4",
+   "conf": 0.552,
+   "level": 4
+  },
+  "自大": {
+   "band": "hsk4",
+   "conf": 0.6303,
+   "level": 4
+  },
+  "自学成才": {
+   "band": "hsk5+",
+   "conf": 0.8015,
+   "level": 5
+  },
+  "自我介绍": {
+   "band": "hsk3",
+   "conf": 0.6526,
+   "level": 3
+  },
+  "自拍": {
+   "band": "hsk3",
+   "conf": 0.6276,
+   "level": 3
+  },
+  "自治区": {
+   "band": "hsk5+",
+   "conf": 0.4898,
+   "level": 5
+  },
+  "自由职业": {
+   "band": "hsk4",
+   "conf": 0.6892,
+   "level": 4
+  },
+  "自由职业者": {
+   "band": "hsk4",
+   "conf": 0.6609,
+   "level": 4
+  },
+  "自说自话": {
+   "band": "hsk5+",
+   "conf": 0.8506,
+   "level": 5
+  },
+  "船票": {
+   "band": "hsk3",
+   "conf": 0.5952,
+   "level": 3
+  },
+  "色拉": {
+   "band": "hsk5+",
+   "conf": 0.5208,
+   "level": 5
+  },
+  "色调": {
+   "band": "hsk5+",
+   "conf": 0.7457,
+   "level": 5
+  },
+  "艺术家": {
+   "band": "hsk4",
+   "conf": 0.4966,
+   "level": 4
+  },
+  "节度使": {
+   "band": "hsk5+",
+   "conf": 0.9909,
+   "level": 5
+  },
+  "花光": {
+   "band": "hsk3",
+   "conf": 0.5406,
+   "level": 3
+  },
+  "花布": {
+   "band": "hsk4",
+   "conf": 0.4641,
+   "level": 4
+  },
+  "花店": {
+   "band": "hsk3",
+   "conf": 0.6498,
+   "level": 3
+  },
+  "花心": {
+   "band": "hsk4",
+   "conf": 0.5708,
+   "level": 4
+  },
+  "花生油": {
+   "band": "hsk3",
+   "conf": 0.4341,
+   "level": 3
+  },
+  "花色": {
+   "band": "hsk4",
+   "conf": 0.4595,
+   "level": 4
+  },
+  "花钱": {
+   "band": "hsk3",
+   "conf": 0.6014,
+   "level": 3
+  },
+  "苦头": {
+   "band": "hsk5+",
+   "conf": 0.6492,
+   "level": 5
+  },
+  "苹果派": {
+   "band": "hsk3",
+   "conf": 0.5311,
+   "level": 3
+  },
+  "茶会": {
+   "band": "hsk3",
+   "conf": 0.4081,
+   "level": 3
+  },
+  "茶点": {
+   "band": "hsk4",
+   "conf": 0.5118,
+   "level": 4
+  },
+  "菜刀": {
+   "band": "hsk3",
+   "conf": 0.6069,
+   "level": 3
+  },
+  "菜场": {
+   "band": "hsk3",
+   "conf": 0.5426,
+   "level": 3
+  },
+  "菜鸟": {
+   "band": "hsk5+",
+   "conf": 0.8649,
+   "level": 5
+  },
+  "落单": {
+   "band": "hsk5+",
+   "conf": 0.6113,
+   "level": 5
+  },
+  "落日": {
+   "band": "hsk4",
+   "conf": 0.5141,
+   "level": 4
+  },
+  "落空": {
+   "band": "hsk5+",
+   "conf": 0.7012,
+   "level": 5
+  },
+  "落落大方": {
+   "band": "hsk5+",
+   "conf": 0.9222,
+   "level": 5
+  },
+  "行事": {
+   "band": "hsk5+",
+   "conf": 0.6789,
+   "level": 5
+  },
+  "行李箱": {
+   "band": "hsk3",
+   "conf": 0.5528,
+   "level": 3
+  },
+  "行行好": {
+   "band": "hsk5+",
+   "conf": 0.6173,
+   "level": 5
+  },
+  "街上": {
+   "band": "hsk3",
+   "conf": 0.5502,
+   "level": 3
+  },
+  "街区": {
+   "band": "hsk4",
+   "conf": 0.636,
+   "level": 4
+  },
+  "补过": {
+   "band": "hsk4",
+   "conf": 0.4726,
+   "level": 4
+  },
+  "表哥": {
+   "band": "hsk3",
+   "conf": 0.4928,
+   "level": 3
+  },
+  "表妹": {
+   "band": "hsk3",
+   "conf": 0.4409,
+   "level": 3
+  },
+  "表姐": {
+   "band": "hsk3",
+   "conf": 0.4774,
+   "level": 3
+  },
+  "袋子": {
+   "band": "hsk3",
+   "conf": 0.616,
+   "level": 3
+  },
+  "被困": {
+   "band": "hsk4",
+   "conf": 0.6849,
+   "level": 4
+  },
+  "装出": {
+   "band": "hsk4",
+   "conf": 0.6754,
+   "level": 4
+  },
+  "装有": {
+   "band": "hsk4",
+   "conf": 0.6387,
+   "level": 4
+  },
+  "装病": {
+   "band": "hsk3",
+   "conf": 0.4667,
+   "level": 3
+  },
+  "装配": {
+   "band": "hsk5+",
+   "conf": 0.7939,
+   "level": 5
+  },
+  "要死": {
+   "band": "hsk3",
+   "conf": 0.3748,
+   "level": 3
+  },
+  "要看": {
+   "band": "hsk2",
+   "conf": 0.4164,
+   "level": 2
+  },
+  "要说": {
+   "band": "hsk2",
+   "conf": 0.4336,
+   "level": 2
+  },
+  "要钱": {
+   "band": "hsk2",
+   "conf": 0.5864,
+   "level": 2
+  },
+  "要闻": {
+   "band": "hsk5+",
+   "conf": 0.7733,
+   "level": 5
+  },
+  "要面子": {
+   "band": "hsk4",
+   "conf": 0.5676,
+   "level": 4
+  },
+  "要饭": {
+   "band": "hsk4",
+   "conf": 0.4223,
+   "level": 4
+  },
+  "见怪不怪": {
+   "band": "hsk5+",
+   "conf": 0.8193,
+   "level": 5
+  },
+  "见证人": {
+   "band": "hsk5+",
+   "conf": 0.5839,
+   "level": 5
+  },
+  "解决办法": {
+   "band": "hsk3",
+   "conf": 0.4982,
+   "level": 3
+  },
+  "让路": {
+   "band": "hsk3",
+   "conf": 0.5593,
+   "level": 3
+  },
+  "记不住": {
+   "band": "hsk3",
+   "conf": 0.4923,
+   "level": 3
+  },
+  "记起": {
+   "band": "hsk4",
+   "conf": 0.5283,
+   "level": 4
+  },
+  "记错": {
+   "band": "hsk3",
+   "conf": 0.6364,
+   "level": 3
+  },
+  "讲到": {
+   "band": "hsk3",
+   "conf": 0.5185,
+   "level": 3
+  },
+  "讲台": {
+   "band": "hsk4",
+   "conf": 0.585,
+   "level": 4
+  },
+  "证词": {
+   "band": "hsk5+",
+   "conf": 0.8852,
+   "level": 5
+  },
+  "试一试": {
+   "band": "hsk2",
+   "conf": 0.6542,
+   "level": 2
+  },
+  "试着": {
+   "band": "hsk3",
+   "conf": 0.5279,
+   "level": 3
+  },
+  "试管": {
+   "band": "hsk5+",
+   "conf": 0.6072,
+   "level": 5
+  },
+  "试试看": {
+   "band": "hsk4",
+   "conf": 0.5087,
+   "level": 4
+  },
+  "该死": {
+   "band": "hsk4",
+   "conf": 0.5304,
+   "level": 4
+  },
+  "说一不二": {
+   "band": "hsk5+",
+   "conf": 0.9316,
+   "level": 5
+  },
+  "说不准": {
+   "band": "hsk3",
+   "conf": 0.4922,
+   "level": 3
+  },
+  "说不出": {
+   "band": "hsk2",
+   "conf": 0.4951,
+   "level": 2
+  },
+  "说不得": {
+   "band": "hsk5+",
+   "conf": 0.7499,
+   "level": 5
+  },
+  "说了算": {
+   "band": "hsk4",
+   "conf": 0.5292,
+   "level": 4
+  },
+  "说出": {
+   "band": "hsk2",
+   "conf": 0.6228,
+   "level": 2
+  },
+  "说到": {
+   "band": "hsk2",
+   "conf": 0.4416,
+   "level": 2
+  },
+  "说好": {
+   "band": "hsk2",
+   "conf": 0.4597,
+   "level": 2
+  },
+  "说教": {
+   "band": "hsk5+",
+   "conf": 0.5101,
+   "level": 5
+  },
+  "说来话长": {
+   "band": "hsk5+",
+   "conf": 0.5436,
+   "level": 5
+  },
+  "说说": {
+   "band": "hsk2",
+   "conf": 0.818,
+   "level": 2
+  },
+  "说起": {
+   "band": "hsk3",
+   "conf": 0.5395,
+   "level": 3
+  },
+  "课件": {
+   "band": "hsk4",
+   "conf": 0.4669,
+   "level": 4
+  },
+  "课外": {
+   "band": "hsk4",
+   "conf": 0.4641,
+   "level": 4
+  },
+  "课间": {
+   "band": "hsk4",
+   "conf": 0.582,
+   "level": 4
+  },
+  "调味": {
+   "band": "hsk5+",
+   "conf": 0.4797,
+   "level": 5
+  },
+  "调和": {
+   "band": "hsk5+",
+   "conf": 0.647,
+   "level": 5
+  },
+  "调教": {
+   "band": "hsk5+",
+   "conf": 0.9258,
+   "level": 5
+  },
+  "谈朋友": {
+   "band": "hsk3",
+   "conf": 0.6356,
+   "level": 3
+  },
+  "谈谈": {
+   "band": "hsk2",
+   "conf": 0.5008,
+   "level": 2
+  },
+  "豆腐花": {
+   "band": "hsk5+",
+   "conf": 0.4517,
+   "level": 5
+  },
+  "负责任": {
+   "band": "hsk4",
+   "conf": 0.4861,
+   "level": 4
+  },
+  "责任心": {
+   "band": "hsk4",
+   "conf": 0.6882,
+   "level": 4
+  },
+  "败家": {
+   "band": "hsk5+",
+   "conf": 0.8492,
+   "level": 5
+  },
+  "败家子": {
+   "band": "hsk5+",
+   "conf": 0.921,
+   "level": 5
+  },
+  "购物袋": {
+   "band": "hsk3",
+   "conf": 0.6667,
+   "level": 3
+  },
+  "贴心": {
+   "band": "hsk4",
+   "conf": 0.6358,
+   "level": 4
+  },
+  "费力": {
+   "band": "hsk4",
+   "conf": 0.6208,
+   "level": 4
+  },
+  "走出": {
+   "band": "hsk3",
+   "conf": 0.5123,
+   "level": 3
+  },
+  "走动": {
+   "band": "hsk4",
+   "conf": 0.5915,
+   "level": 4
+  },
+  "走向": {
+   "band": "hsk4",
+   "conf": 0.598,
+   "level": 4
+  },
+  "走心": {
+   "band": "hsk5+",
+   "conf": 0.8498,
+   "level": 5
+  },
+  "走掉": {
+   "band": "hsk2",
+   "conf": 0.4465,
+   "level": 2
+  },
+  "走错": {
+   "band": "hsk2",
+   "conf": 0.5068,
+   "level": 2
+  },
+  "赶出": {
+   "band": "hsk4",
+   "conf": 0.5735,
+   "level": 4
+  },
+  "赶时间": {
+   "band": "hsk3",
+   "conf": 0.6595,
+   "level": 3
+  },
+  "赶走": {
+   "band": "hsk4",
+   "conf": 0.4952,
+   "level": 4
+  },
+  "起先": {
+   "band": "hsk4",
+   "conf": 0.5724,
+   "level": 4
+  },
+  "足球队": {
+   "band": "hsk3",
+   "conf": 0.6845,
+   "level": 3
+  },
+  "跑掉": {
+   "band": "hsk3",
+   "conf": 0.5488,
+   "level": 3
+  },
+  "跑来跑去": {
+   "band": "hsk2",
+   "conf": 0.5318,
+   "level": 2
+  },
+  "跑题": {
+   "band": "hsk4",
+   "conf": 0.5635,
+   "level": 4
+  },
+  "跟着": {
+   "band": "hsk2",
+   "conf": 0.6309,
+   "level": 2
+  },
+  "跟风": {
+   "band": "hsk5+",
+   "conf": 0.485,
+   "level": 5
+  },
+  "路牌": {
+   "band": "hsk4",
+   "conf": 0.4662,
+   "level": 4
+  },
+  "跳板": {
+   "band": "hsk5+",
+   "conf": 0.6196,
+   "level": 5
+  },
+  "跳级": {
+   "band": "hsk4",
+   "conf": 0.538,
+   "level": 4
+  },
+  "跳过": {
+   "band": "hsk4",
+   "conf": 0.4767,
+   "level": 4
+  },
+  "跳进": {
+   "band": "hsk3",
+   "conf": 0.5409,
+   "level": 3
+  },
+  "躺下": {
+   "band": "hsk3",
+   "conf": 0.4763,
+   "level": 3
+  },
+  "躺平": {
+   "band": "hsk5+",
+   "conf": 0.9174,
+   "level": 5
+  },
+  "车子": {
+   "band": "hsk3",
+   "conf": 0.5138,
+   "level": 3
+  },
+  "车灯": {
+   "band": "hsk3",
+   "conf": 0.5831,
+   "level": 3
+  },
+  "车管所": {
+   "band": "hsk5+",
+   "conf": 0.7614,
+   "level": 5
+  },
+  "车费": {
+   "band": "hsk3",
+   "conf": 0.6397,
+   "level": 3
+  },
+  "转圈": {
+   "band": "hsk3",
+   "conf": 0.5812,
+   "level": 3
+  },
+  "转头": {
+   "band": "hsk3",
+   "conf": 0.5355,
+   "level": 3
+  },
+  "转手": {
+   "band": "hsk5+",
+   "conf": 0.528,
+   "level": 5
+  },
+  "转盘": {
+   "band": "hsk5+",
+   "conf": 0.4544,
+   "level": 5
+  },
+  "转给": {
+   "band": "hsk4",
+   "conf": 0.515,
+   "level": 4
+  },
+  "转行": {
+   "band": "hsk4",
+   "conf": 0.6484,
+   "level": 4
+  },
+  "轮到": {
+   "band": "hsk4",
+   "conf": 0.8624,
+   "level": 4
+  },
+  "轮回": {
+   "band": "hsk5+",
+   "conf": 0.931,
+   "level": 5
+  },
+  "轻快": {
+   "band": "hsk4",
+   "conf": 0.6264,
+   "level": 4
+  },
+  "轻轻": {
+   "band": "hsk3",
+   "conf": 0.4943,
+   "level": 3
+  },
+  "输赢": {
+   "band": "hsk4",
+   "conf": 0.5882,
+   "level": 4
+  },
+  "辣条": {
+   "band": "hsk5+",
+   "conf": 0.6845,
+   "level": 5
+  },
+  "过多": {
+   "band": "hsk4",
+   "conf": 0.4398,
+   "level": 4
+  },
+  "过夜": {
+   "band": "hsk4",
+   "conf": 0.5001,
+   "level": 4
+  },
+  "过得": {
+   "band": "hsk2",
+   "conf": 0.5718,
+   "level": 2
+  },
+  "过得去": {
+   "band": "hsk4",
+   "conf": 0.5522,
+   "level": 4
+  },
+  "过来人": {
+   "band": "hsk4",
+   "conf": 0.5202,
+   "level": 4
+  },
+  "过生日": {
+   "band": "hsk2",
+   "conf": 0.8296,
+   "level": 2
+  },
+  "过量": {
+   "band": "hsk4",
+   "conf": 0.6289,
+   "level": 4
+  },
+  "近几年": {
+   "band": "hsk3",
+   "conf": 0.5838,
+   "level": 3
+  },
+  "近路": {
+   "band": "hsk4",
+   "conf": 0.5168,
+   "level": 4
+  },
+  "还不如": {
+   "band": "hsk3",
+   "conf": 0.5255,
+   "level": 3
+  },
+  "还嘴": {
+   "band": "hsk4",
+   "conf": 0.5522,
+   "level": 4
+  },
+  "还好": {
+   "band": "hsk3",
+   "conf": 0.642,
+   "level": 3
+  },
+  "还手": {
+   "band": "hsk4",
+   "conf": 0.5625,
+   "level": 4
+  },
+  "还给": {
+   "band": "hsk3",
+   "conf": 0.4571,
+   "level": 3
+  },
+  "这下": {
+   "band": "hsk4",
+   "conf": 0.5241,
+   "level": 4
+  },
+  "这个": {
+   "band": "hsk2",
+   "conf": 0.9889,
+   "level": 2
+  },
+  "这位": {
+   "band": "hsk2",
+   "conf": 0.8396,
+   "level": 2
+  },
+  "这样子": {
+   "band": "hsk2",
+   "conf": 0.8664,
+   "level": 2
+  },
+  "这种": {
+   "band": "hsk2",
+   "conf": 0.9324,
+   "level": 2
+  },
+  "这边儿": {
+   "band": "hsk2",
+   "conf": 0.7805,
+   "level": 2
+  },
+  "进厂": {
+   "band": "hsk4",
+   "conf": 0.4623,
+   "level": 4
+  },
+  "进取": {
+   "band": "hsk5+",
+   "conf": 0.7238,
+   "level": 5
+  },
+  "进水": {
+   "band": "hsk3",
+   "conf": 0.571,
+   "level": 3
+  },
+  "进球": {
+   "band": "hsk3",
+   "conf": 0.5652,
+   "level": 3
+  },
+  "进门": {
+   "band": "hsk2",
+   "conf": 0.5639,
+   "level": 2
+  },
+  "连读": {
+   "band": "hsk5+",
+   "conf": 0.7296,
+   "level": 5
+  },
+  "连连": {
+   "band": "hsk4",
+   "conf": 0.5318,
+   "level": 4
+  },
+  "连长": {
+   "band": "hsk5+",
+   "conf": 0.8807,
+   "level": 5
+  },
+  "追上": {
+   "band": "hsk3",
+   "conf": 0.5042,
+   "level": 3
+  },
+  "追加": {
+   "band": "hsk5+",
+   "conf": 0.7092,
+   "level": 5
+  },
+  "追回": {
+   "band": "hsk4",
+   "conf": 0.6218,
+   "level": 4
+  },
+  "追查": {
+   "band": "hsk5+",
+   "conf": 0.7421,
+   "level": 5
+  },
+  "追根": {
+   "band": "hsk5+",
+   "conf": 0.8209,
+   "level": 5
+  },
+  "退换": {
+   "band": "hsk4",
+   "conf": 0.6573,
+   "level": 4
+  },
+  "退步": {
+   "band": "hsk4",
+   "conf": 0.6764,
+   "level": 4
+  },
+  "退烧": {
+   "band": "hsk4",
+   "conf": 0.6196,
+   "level": 4
+  },
+  "送信": {
+   "band": "hsk3",
+   "conf": 0.5841,
+   "level": 3
+  },
+  "送货": {
+   "band": "hsk3",
+   "conf": 0.707,
+   "level": 3
+  },
+  "送走": {
+   "band": "hsk3",
+   "conf": 0.5509,
+   "level": 3
+  },
+  "通电": {
+   "band": "hsk4",
+   "conf": 0.5786,
+   "level": 4
+  },
+  "通病": {
+   "band": "hsk5+",
+   "conf": 0.6936,
+   "level": 5
+  },
+  "通透": {
+   "band": "hsk5+",
+   "conf": 0.8901,
+   "level": 5
+  },
+  "逛街": {
+   "band": "hsk3",
+   "conf": 0.7213,
+   "level": 3
+  },
+  "逛逛": {
+   "band": "hsk3",
+   "conf": 0.5334,
+   "level": 3
+  },
+  "造船": {
+   "band": "hsk4",
+   "conf": 0.5737,
+   "level": 4
+  },
+  "造船厂": {
+   "band": "hsk5+",
+   "conf": 0.5664,
+   "level": 5
+  },
+  "避开": {
+   "band": "hsk4",
+   "conf": 0.6681,
+   "level": 4
+  },
+  "那个": {
+   "band": "hsk2",
+   "conf": 0.9759,
+   "level": 2
+  },
+  "那天": {
+   "band": "hsk2",
+   "conf": 0.8981,
+   "level": 2
+  },
+  "那种": {
+   "band": "hsk2",
+   "conf": 0.9218,
+   "level": 2
+  },
+  "部下": {
+   "band": "hsk5+",
+   "conf": 0.732,
+   "level": 5
+  },
+  "酒后": {
+   "band": "hsk4",
+   "conf": 0.6167,
+   "level": 4
+  },
+  "酒量": {
+   "band": "hsk4",
+   "conf": 0.6262,
+   "level": 4
+  },
+  "酸甜": {
+   "band": "hsk3",
+   "conf": 0.5901,
+   "level": 3
+  },
+  "醒酒": {
+   "band": "hsk4",
+   "conf": 0.5622,
+   "level": 4
+  },
+  "重复性": {
+   "band": "hsk4",
+   "conf": 0.6857,
+   "level": 4
+  },
+  "重活": {
+   "band": "hsk3",
+   "conf": 0.5711,
+   "level": 3
+  },
+  "重男轻女": {
+   "band": "hsk5+",
+   "conf": 0.6155,
+   "level": 5
+  },
+  "重聚": {
+   "band": "hsk4",
+   "conf": 0.6302,
+   "level": 4
+  },
+  "重要性": {
+   "band": "hsk4",
+   "conf": 0.4784,
+   "level": 4
+  },
+  "量表": {
+   "band": "hsk5+",
+   "conf": 0.9317,
+   "level": 5
+  },
+  "金贵": {
+   "band": "hsk5+",
+   "conf": 0.7592,
+   "level": 5
+  },
+  "金鱼": {
+   "band": "hsk3",
+   "conf": 0.5823,
+   "level": 3
+  },
+  "金鸡": {
+   "band": "hsk5+",
+   "conf": 0.8842,
+   "level": 5
+  },
+  "针对性": {
+   "band": "hsk5+",
+   "conf": 0.6284,
+   "level": 5
+  },
+  "钟表": {
+   "band": "hsk4",
+   "conf": 0.551,
+   "level": 4
+  },
+  "铁哥们": {
+   "band": "hsk5+",
+   "conf": 0.7901,
+   "level": 5
+  },
+  "铁环": {
+   "band": "hsk4",
+   "conf": 0.44,
+   "level": 4
+  },
+  "铁皮": {
+   "band": "hsk5+",
+   "conf": 0.639,
+   "level": 5
+  },
+  "铁饭碗": {
+   "band": "hsk5+",
+   "conf": 0.8554,
+   "level": 5
+  },
+  "银子": {
+   "band": "hsk4",
+   "conf": 0.4641,
+   "level": 4
+  },
+  "长出": {
+   "band": "hsk3",
+   "conf": 0.5559,
+   "level": 3
+  },
+  "长发": {
+   "band": "hsk3",
+   "conf": 0.4852,
+   "level": 3
+  },
+  "长官": {
+   "band": "hsk5+",
+   "conf": 0.6727,
+   "level": 5
+  },
+  "长得": {
+   "band": "hsk3",
+   "conf": 0.8429,
+   "level": 3
+  },
+  "长成": {
+   "band": "hsk3",
+   "conf": 0.5348,
+   "level": 3
+  },
+  "长板": {
+   "band": "hsk5+",
+   "conf": 0.7332,
+   "level": 5
+  },
+  "长毛": {
+   "band": "hsk3",
+   "conf": 0.506,
+   "level": 3
+  },
+  "长满": {
+   "band": "hsk3",
+   "conf": 0.5266,
+   "level": 3
+  },
+  "长生不老": {
+   "band": "hsk5+",
+   "conf": 0.7859,
+   "level": 5
+  },
+  "长胖": {
+   "band": "hsk3",
+   "conf": 0.718,
+   "level": 3
+  },
+  "长高": {
+   "band": "hsk3",
+   "conf": 0.5165,
+   "level": 3
+  },
+  "门店": {
+   "band": "hsk4",
+   "conf": 0.5065,
+   "level": 4
+  },
+  "门牙": {
+   "band": "hsk5+",
+   "conf": 0.4411,
+   "level": 5
+  },
+  "问住": {
+   "band": "hsk4",
+   "conf": 0.5995,
+   "level": 4
+  },
+  "问号": {
+   "band": "hsk3",
+   "conf": 0.4886,
+   "level": 3
+  },
+  "问好": {
+   "band": "hsk3",
+   "conf": 0.4769,
+   "level": 3
+  },
+  "问道": {
+   "band": "hsk5+",
+   "conf": 0.6164,
+   "level": 5
+  },
+  "闻到": {
+   "band": "hsk4",
+   "conf": 0.7535,
+   "level": 4
+  },
+  "防晒": {
+   "band": "hsk4",
+   "conf": 0.5515,
+   "level": 4
+  },
+  "防水": {
+   "band": "hsk4",
+   "conf": 0.5365,
+   "level": 4
+  },
+  "防风": {
+   "band": "hsk4",
+   "conf": 0.6212,
+   "level": 4
+  },
+  "阴冷": {
+   "band": "hsk4",
+   "conf": 0.4767,
+   "level": 4
+  },
+  "阴道口": {
+   "band": "hsk5+",
+   "conf": 0.9806,
+   "level": 5
+  },
+  "阴面": {
+   "band": "hsk5+",
+   "conf": 0.7703,
+   "level": 5
+  },
+  "降火": {
+   "band": "hsk5+",
+   "conf": 0.801,
+   "level": 5
+  },
+  "降级": {
+   "band": "hsk5+",
+   "conf": 0.5519,
+   "level": 5
+  },
+  "随和": {
+   "band": "hsk4",
+   "conf": 0.5219,
+   "level": 4
+  },
+  "随地": {
+   "band": "hsk4",
+   "conf": 0.6015,
+   "level": 4
+  },
+  "随心": {
+   "band": "hsk5+",
+   "conf": 0.6791,
+   "level": 5
+  },
+  "随性": {
+   "band": "hsk5+",
+   "conf": 0.5116,
+   "level": 5
+  },
+  "难吃": {
+   "band": "hsk2",
+   "conf": 0.6233,
+   "level": 2
+  },
+  "难懂": {
+   "band": "hsk3",
+   "conf": 0.6297,
+   "level": 3
+  },
+  "难记": {
+   "band": "hsk3",
+   "conf": 0.6391,
+   "level": 3
+  },
+  "难闻": {
+   "band": "hsk3",
+   "conf": 0.6363,
+   "level": 3
+  },
+  "雨伞": {
+   "band": "hsk3",
+   "conf": 0.6339,
+   "level": 3
+  },
+  "雨季": {
+   "band": "hsk4",
+   "conf": 0.6005,
+   "level": 4
+  },
+  "雪人": {
+   "band": "hsk3",
+   "conf": 0.5329,
+   "level": 3
+  },
+  "非常感谢": {
+   "band": "hsk2",
+   "conf": 0.9351,
+   "level": 2
+  },
+  "非要": {
+   "band": "hsk4",
+   "conf": 0.5098,
+   "level": 4
+  },
+  "面值": {
+   "band": "hsk5+",
+   "conf": 0.8354,
+   "level": 5
+  },
+  "面试官": {
+   "band": "hsk4",
+   "conf": 0.676,
+   "level": 4
+  },
+  "鞋子": {
+   "band": "hsk2",
+   "conf": 0.5298,
+   "level": 2
+  },
+  "顶上": {
+   "band": "hsk4",
+   "conf": 0.5035,
+   "level": 4
+  },
+  "顶层": {
+   "band": "hsk4",
+   "conf": 0.5851,
+   "level": 4
+  },
+  "顶替": {
+   "band": "hsk5+",
+   "conf": 0.8117,
+   "level": 5
+  },
+  "预防针": {
+   "band": "hsk5+",
+   "conf": 0.7267,
+   "level": 5
+  },
+  "领地": {
+   "band": "hsk5+",
+   "conf": 0.7523,
+   "level": 5
+  },
+  "领头": {
+   "band": "hsk4",
+   "conf": 0.6091,
+   "level": 4
+  },
+  "领子": {
+   "band": "hsk4",
+   "conf": 0.4908,
+   "level": 4
+  },
+  "领证": {
+   "band": "hsk4",
+   "conf": 0.5907,
+   "level": 4
+  },
+  "风化": {
+   "band": "hsk5+",
+   "conf": 0.9142,
+   "level": 5
+  },
+  "风口": {
+   "band": "hsk5+",
+   "conf": 0.8875,
+   "level": 5
+  },
+  "风向": {
+   "band": "hsk5+",
+   "conf": 0.7296,
+   "level": 5
+  },
+  "风球": {
+   "band": "hsk5+",
+   "conf": 0.9549,
+   "level": 5
+  },
+  "飞机场": {
+   "band": "hsk5+",
+   "conf": 0.5005,
+   "level": 5
+  },
+  "飞机票": {
+   "band": "hsk2",
+   "conf": 0.5961,
+   "level": 2
+  },
+  "飞盘": {
+   "band": "hsk4",
+   "conf": 0.5239,
+   "level": 4
+  },
+  "飞车": {
+   "band": "hsk5+",
+   "conf": 0.5471,
+   "level": 5
+  },
+  "饭局": {
+   "band": "hsk4",
+   "conf": 0.6067,
+   "level": 4
+  },
+  "饭点": {
+   "band": "hsk3",
+   "conf": 0.4528,
+   "level": 3
+  },
+  "饿死": {
+   "band": "hsk3",
+   "conf": 0.6273,
+   "level": 3
+  },
+  "饿肚子": {
+   "band": "hsk3",
+   "conf": 0.6708,
+   "level": 3
+  },
+  "首付": {
+   "band": "hsk5+",
+   "conf": 0.6442,
+   "level": 5
+  },
+  "首富": {
+   "band": "hsk5+",
+   "conf": 0.4751,
+   "level": 5
+  },
+  "首选": {
+   "band": "hsk4",
+   "conf": 0.7004,
+   "level": 4
+  },
+  "香干": {
+   "band": "hsk5+",
+   "conf": 0.8528,
+   "level": 5
+  },
+  "香火": {
+   "band": "hsk5+",
+   "conf": 0.8924,
+   "level": 5
+  },
+  "香肉": {
+   "band": "hsk5+",
+   "conf": 0.9337,
+   "level": 5
+  },
+  "香菜": {
+   "band": "hsk3",
+   "conf": 0.4343,
+   "level": 3
+  },
+  "马拉松": {
+   "band": "hsk4",
+   "conf": 0.497,
+   "level": 4
+  },
+  "高个子": {
+   "band": "hsk3",
+   "conf": 0.69,
+   "level": 3
+  },
+  "高中学生": {
+   "band": "hsk3",
+   "conf": 0.6073,
+   "level": 3
+  },
+  "高中生": {
+   "band": "hsk3",
+   "conf": 0.6587,
+   "level": 3
+  },
+  "高人一等": {
+   "band": "hsk5+",
+   "conf": 0.8827,
+   "level": 5
+  },
+  "高冷": {
+   "band": "hsk5+",
+   "conf": 0.7877,
+   "level": 5
+  },
+  "高分": {
+   "band": "hsk3",
+   "conf": 0.6616,
+   "level": 3
+  },
+  "高反": {
+   "band": "hsk5+",
+   "conf": 0.8329,
+   "level": 5
+  },
+  "高大上": {
+   "band": "hsk5+",
+   "conf": 0.9384,
+   "level": 5
+  },
+  "高热量": {
+   "band": "hsk4",
+   "conf": 0.5797,
+   "level": 4
+  },
+  "高等教育": {
+   "band": "hsk4",
+   "conf": 0.6459,
+   "level": 4
+  },
+  "高管": {
+   "band": "hsk5+",
+   "conf": 0.7421,
+   "level": 5
+  },
+  "鱼干": {
+   "band": "hsk4",
+   "conf": 0.449,
+   "level": 4
+  },
+  "鱼类": {
+   "band": "hsk4",
+   "conf": 0.5728,
+   "level": 4
+  },
+  "鸟儿": {
+   "band": "hsk3",
+   "conf": 0.5128,
+   "level": 3
+  },
+  "鸟类": {
+   "band": "hsk4",
+   "conf": 0.5914,
+   "level": 4
+  },
+  "鸡毛": {
+   "band": "hsk5+",
+   "conf": 0.5085,
+   "level": 5
+  },
+  "鸡肉": {
+   "band": "hsk2",
+   "conf": 0.6584,
+   "level": 2
+  },
+  "鸡鸡": {
+   "band": "hsk5+",
+   "conf": 0.3683,
+   "level": 5
+  },
+  "黄段子": {
+   "band": "hsk5+",
+   "conf": 0.891,
+   "level": 5
+  },
+  "黄种人": {
+   "band": "hsk5+",
+   "conf": 0.46,
+   "level": 5
+  },
+  "黄绿": {
+   "band": "hsk3",
+   "conf": 0.4267,
+   "level": 3
+  },
+  "黄绿色": {
+   "band": "hsk3",
+   "conf": 0.51,
+   "level": 3
+  },
+  "黄花鱼": {
+   "band": "hsk5+",
+   "conf": 0.8712,
+   "level": 5
+  },
+  "黄金时代": {
+   "band": "hsk4",
+   "conf": 0.6415,
+   "level": 4
+  },
+  "黑人": {
+   "band": "hsk3",
+   "conf": 0.6425,
+   "level": 3
+  },
+  "黑社会": {
+   "band": "hsk4",
+   "conf": 0.6363,
+   "level": 4
+  },
+  "黑道": {
+   "band": "hsk5+",
+   "conf": 0.8754,
+   "level": 5
+  },
+  "龙眼": {
+   "band": "hsk5+",
+   "conf": 0.7982,
+   "level": 5
+  },
+  "龙船": {
+   "band": "hsk5+",
+   "conf": 0.525,
+   "level": 5
+  }
+ }
+}

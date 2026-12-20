@@ -16,6 +16,7 @@ from pinyin import BREVE_TO_CARON, INTERJECTIONS, numeric_to_marks, pinyin_agree
 LEVELS = ["1", "2", "3", "4", "5", "6", "7-9"]
 LEVEL_NUM = {"1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7-9": 7}
 UNKNOWN = 99
+NON_HSK_LEVELS_PATH = RESOURCES / "non_hsk_levels.json"
 
 MAX_GLOSSES = 60
 MAX_GLOSS_LEN = 60
@@ -116,6 +117,19 @@ def load_names(path):
     return names
 
 
+def load_non_hsk_levels(path=NON_HSK_LEVELS_PATH):
+    """Load Gemini-Decision-graded difficulty levels for non-HSK words -> {word: int}."""
+    data = load_json(path, {})
+    words = data.get("words", data) if isinstance(data, dict) else {}
+    out = {}
+    for w, v in words.items():
+        if isinstance(v, dict) and isinstance(v.get("level"), int):
+            out[w] = v["level"]
+        elif isinstance(v, int):
+            out[w] = v
+    return out
+
+
 def sentence_level(words):
     """-> (level, has_name, learnable)."""
     levels = [w["level"] for w in words if not w["is_name"] or w["level"] > 0]
@@ -152,6 +166,7 @@ class Dictionary:
     def __init__(self, names=None):
         self.hsk = load_hsk()
         self.cedict = load_cedict()
+        self.non_hsk = load_non_hsk_levels()
         self.names = names or {}
         for w in self.hsk:
             jieba.add_word(w)
@@ -182,6 +197,11 @@ class Dictionary:
                         best[i] = cand
         return best[n]
 
+    def exact_hsk_level(self, word):
+        """Official HSK 3.0 level of `word` (1..7), or UNKNOWN if not directly in HSK 3.0."""
+        h = self.hsk.get(word)
+        return h["level"] if h else UNKNOWN
+
     def word_info(self, word):
         if all(c in INTERJECTIONS for c in word):
             return {"word": word, "pinyin": word_pinyin(word), "level": 0,
@@ -200,6 +220,10 @@ class Dictionary:
         if ced and ced[2]:
             return {"word": word, "pinyin": word_pinyin(word), "level": 0,
                     "gloss": "; ".join(ced[1][:2]), "is_name": True}
+        if word in self.non_hsk:
+            gloss = "; ".join(ced[1][:2]) if ced else ""
+            return {"word": word, "pinyin": word_pinyin(word), "level": self.non_hsk[word],
+                    "gloss": gloss, "is_name": False}
         lv = self.decompose_level(word)
         if lv is not None:
             gloss = "; ".join(ced[1][:2]) if ced else "; ".join(
