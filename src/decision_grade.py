@@ -28,18 +28,20 @@ from paths import load_json, pass_path, write_json  # noqa: E402
 
 DEFAULT_MODEL = "gemini-decision-2"
 DECISION_VERSION = 1
-NON_HSK_VERSION = 1
+NON_HSK_VERSION = 3
 CARDS_PER_CALL = 250  # 3 questions/card = 750 <= 1000 max questions/call
 WORDS_PER_CALL = 900  # 1 question/word <= 1000 max questions/call
 
-NON_HSK_BAND_LEVEL = {"hsk2": 2, "hsk3": 3, "hsk4": 4, "hsk5+": 5}
+NON_HSK_BAND_LEVEL = {"hsk2": 2, "hsk3": 3, "hsk4": 4, "hsk5": 5, "hsk6": 6, "hsk7-9": 7}
 NON_HSK_RUBRIC = """You rate the practical Mandarin learner difficulty of words/compounds that do not appear as standalone entries in the official HSK 3.0 word list.
 
-Choose the lowest HSK band where an English-speaking learner should comfortably recognize and understand the word in context:
+Choose the lowest HSK 3.0 band where an English-speaking learner should comfortably recognize and understand the word in context:
 - "hsk2": Everyday beginner word or completely transparent HSK 1-2 combo (e.g. 这个, 一个, 那个, 不是, 不会, 你好, 每天, 二十, 一次, 不好, 看看, 早上好, 女孩子, 喝酒).
 - "hsk3": Lower-intermediate transparent combo or common everyday term (e.g. 买菜, 放暑假, 第一次, 年轻人, 外国人, 有钱, 打伞, 有可能, 长得, 还好).
 - "hsk4": Intermediate word/compound appropriate for an HSK 4 learner (e.g. 外地人, 线上, 轮到, 拿来, 试试看, 第一步, 画室, 闻到, 放进).
-- "hsk5+": Advanced, idiomatic, literary, technical, slang, or domain-specific word whose meaning is NOT obvious from basic HSK 1-4 chars (e.g. 支流, 外包, 人生地不熟, 五官, 美白, 男团, 血口喷人, 文员, 同传, 供应商)."""
+- "hsk5": Upper-intermediate everyday/modern word or compound accessible at HSK 5 (e.g. 美白, 职场, 外包, 创业者, 性价比, 房贷, 男团, 五官).
+- "hsk6": Advanced everyday, formal, or common media/workplace term appropriate for HSK 6 (e.g. 事业单位, 同传, 供应商, 中草药, 二次元, 久远, 书生).
+- "hsk7-9": High-level literary, four-char chengyu, rare dialectal/slang, or highly specialized technical term (e.g. 支流, 人生地不熟, 二话不说, 上有老下有小, 血口喷人, 颠倒黑白)."""
 
 AUDIO_THRESH = 0.50
 GRAMMAR_THRESH = 0.60
@@ -184,7 +186,9 @@ def build_non_hsk_request(rid, batch):
                 "hsk2": "Everyday beginner word or transparent HSK 1-2 combo.",
                 "hsk3": "Common lower-intermediate everyday combo/word.",
                 "hsk4": "Intermediate word appropriate for HSK 4.",
-                "hsk5+": "Advanced, idiomatic, literary, slang, or domain-specific (>HSK 4).",
+                "hsk5": "Upper-intermediate everyday/modern word appropriate for HSK 5.",
+                "hsk6": "Advanced formal, media, or workplace term appropriate for HSK 6.",
+                "hsk7-9": "High-level literary, chengyu, rare slang, or specialized term (HSK 7-9+).",
             },
         }
     return llm.DecisionRequest(rid, "\n".join(lines), questions)
@@ -197,7 +201,7 @@ def collect_non_hsk_words(dirs, dic, *, only_low_cards=True):
         for c in load_json(Path(d) / "cards.json", []):
             if c.get("skip") or c.get("fail"):
                 continue
-            if only_low_cards and c.get("level", 99) > 4:
+            if only_low_cards and c.get("level", 99) > 6:
                 continue
             for w in c.get("words", []):
                 txt = w["word"]
@@ -214,7 +218,10 @@ def grade_non_hsk_words(dirs, *, out_path=NON_HSK_LEVELS_PATH, model=DEFAULT_MOD
     dic = Dictionary()
     found = collect_non_hsk_words(dirs, dic, only_low_cards=only_low_cards)
     saved = load_json(out_path, {})
-    words_map = saved.get("words", {}) if (not redo and saved.get("version") == NON_HSK_VERSION) else {}
+    prev_words = saved.get("words", {}) if not redo else {}
+    # Reuse already-graded hsk2/hsk3/hsk4/hsk5/hsk6-9 entries; re-grade legacy "hsk5+" entries
+    words_map = {w: v for w, v in prev_words.items()
+                 if isinstance(v, dict) and v.get("band") in NON_HSK_BAND_LEVEL}
 
     todo = [(w, gloss, sample) for w, (gloss, sample) in sorted(found.items()) if w not in words_map]
     reqs, batches = [], {}
@@ -256,7 +263,7 @@ def main():
     ap.add_argument("--non-hsk", action="store_true",
                     help="grade unique non-HSK words from cards.json -> resources/non_hsk_levels.json")
     ap.add_argument("--all-cards", action="store_true",
-                    help="with --non-hsk, include non-HSK words from HSK5+ cards too")
+                    help="with --non-hsk, include non-HSK words from HSK7-9 cards too")
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--audio-thresh", type=float, default=AUDIO_THRESH)

@@ -221,7 +221,7 @@ def build_package(video_dirs, source, out_path, speed=1.0, jobs=8):
     print(f"wrote {out_path}")
     for kind in ("listen", "read"):
         total = len(pending[kind])
-        parts = ", ".join(f"{b}={band_counts.get((kind, b), 0)}" for b in ("HSK2", "HSK3", "HSK4", "HSK5+"))
+        parts = ", ".join(f"{b}={band_counts.get((kind, b), 0)}" for b in ("HSK2", "HSK3", "HSK4", "HSK5", "HSK6", "HSK7-9"))
         print(f"  {KIND_NAME[kind]}: {total} ({parts})")
 
 

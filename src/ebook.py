@@ -586,7 +586,7 @@ def build_ebook_decks(cards, slug, book_title, out_dir=DECKS_DIR):
 
     hsk_path = out_dir / f"{slug}_hsk.apkg"
     genanki.Package([hsk_deck]).write_to_file(str(hsk_path))
-    parts = ", ".join(f"{b}={hsk_counts[b]}" for b in ("HSK2", "HSK3", "HSK4", "HSK5+"))
+    parts = ", ".join(f"{b}={hsk_counts[b]}" for b in ("HSK2", "HSK3", "HSK4", "HSK5", "HSK6", "HSK7-9"))
     print(f"wrote {hsk_path} ({len(pending_hsk)} cards: {parts})")
     return ch_path, hsk_path
 

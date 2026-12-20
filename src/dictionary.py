@@ -141,7 +141,8 @@ def sentence_level(words):
 
 
 def level_name(lv, merge_34=False):
-    band = "HSK2" if lv <= 2 else "HSK3" if lv == 3 else "HSK4" if lv == 4 else "HSK5+"
+    band = ("HSK2" if lv <= 2 else "HSK3" if lv == 3 else "HSK4" if lv == 4
+            else "HSK5" if lv == 5 else "HSK6" if lv == 6 else "HSK7-9")
     return "HSK3-4" if merge_34 and band in ("HSK3", "HSK4") else band
 
 

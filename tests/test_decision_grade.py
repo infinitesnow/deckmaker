@@ -104,8 +104,12 @@ def test_non_hsk_request_builder_and_dictionary_lookup(dic):
     req = DG.build_non_hsk_request("nh0", [("支流", "tributary", "这条河有很多支流。"), ("这个", "this", "这个很好")])
     assert set(req.questions) == {"w1", "w2"}
     assert req.questions["w1"]["type"] == "choice"
-    assert set(req.questions["w1"]["criteria"]) == {"hsk2", "hsk3", "hsk4", "hsk5+"}
+    assert set(req.questions["w1"]["criteria"]) == {"hsk2", "hsk3", "hsk4", "hsk5", "hsk6", "hsk7-9"}
     # resources/non_hsk_levels.json is loaded into Dictionary
-    assert dic.word_info("支流")["level"] == 5
+    assert dic.word_info("支流")["level"] >= 5
     assert dic.word_info("这个")["level"] == 2
+    assert D.level_name(5) == "HSK5"
+    assert D.level_name(6) == "HSK6"
+    assert D.level_name(7) == "HSK7-9"
+    assert D.level_name(D.UNKNOWN) == "HSK7-9"
 
