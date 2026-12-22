@@ -99,6 +99,19 @@ def test_prefetch_pinyin_and_fixed_pinyin_flow(tmp_path, dic):
     cards_v1 = E.finalize_book(bdir, w, dic)
     assert cards_v1[0]["fail"] is None and cards_v1[0]["pinyin"] == "Fúguì zǒu le。"
 
+    # Decision overlay gates grammar note attachment in finalize_book (no stale/unflagged leak)
+    E.write_json(bdir / "passes" / "cleanup.json",
+                 {"ch01_0001": {"keys": ["ch01_0001"], "version": E.PROMPT_VERSION, "attempt": 1, "raw": ok_blank}})
+    E.write_json(bdir / "passes" / "decision.json",
+                 {"ch01_0001": {"version": 2, "hanzi": "福贵走了。", "needs_grammar": False, "is_junk": False}})
+    E.write_json(bdir / "passes" / "grammar.json",
+                 {"ch01_0001": {"hanzi": "福贵走了。", "version": 2, "note": "should not attach"}})
+    assert "grammar" not in E.finalize_book(bdir, w, dic)[0]
+
+    E.write_json(bdir / "passes" / "decision.json",
+                 {"ch01_0001": {"version": 2, "hanzi": "福贵走了。", "needs_grammar": True, "is_junk": False}})
+    assert E.finalize_book(bdir, w, dic)[0]["grammar"] == "should not attach"
+
     # Leftover glued non-dictionary word on attempt 2 is cleanly split in finalize_book
     w2 = [{"id": "ch01_0002", "chapter_index": 1, "chapter": "第一章",
            "hanzi": "那一天。", "pinyin": E.prefetch_pinyin("那一天。", dic),

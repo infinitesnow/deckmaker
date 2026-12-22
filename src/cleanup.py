@@ -16,6 +16,7 @@ import llm
 from annotate import WORD_ITEM_SCHEMA, prompt_words, reask_prompt
 from dictionary import dict_for, level_name, source_cues
 from finalize import FLAG_FIELDS, pick_problems, windows
+from grammar import known_grammar_text
 from paths import DECKS, batch_state_path, cue_key, deck_of, load_json, matches_keys, pass_path, write_json
 from pinyin import BREVE_TO_CARON
 
@@ -46,7 +47,7 @@ english: a natural translation of exactly this card's hanzi, nothing from contex
 
 words: the card's Chinese words in order, spelling its Chinese characters exactly. Keep the given split where convincing and re-segment where not: split glued non-dictionary phrases (几张 -> 几 + 张) and compounds whose dictionary sense doesn't fit here (有用 in 有用一些精华 -> 有 + 用; 天才 in 天才刚亮 -> 天 + 才). Use entry "NAME" for a person, brand, place, or slang name the dictionary lacks (e.g. 油管 for YouTube, 吴亦凡). Otherwise pick the dictionary entry letter matching this sentence's reading and meaning, and ONLY the 1-2 gloss numbers that fit this card (never dump long sense lists like 的). Use entry "" when the word isn't in the dictionary.
 
-needs_grammar: true when a learner at the card's level couldn't work out how the sentence means what the English says from the words' glosses alone (本来就, emphatic 是, 地 before a verb, 去 before a verb, 把/被, result/potential complements, 是…的, 连…都, 不是…吗, 哪个…都). A question particle, plain 了, or softening particle alone is not enough. grammar_focus: those constructions in a few words, else "".
+needs_grammar: true when an intermediate learner (~3000 words, who already knows {known} when used normally) would struggle to map the words onto the sentence's STRUCTURE even with glosses and English (dropped subject/object/verb of saying, omitted conditional, non-English word order, clause used as a noun, unclear predicate, false starts/fillers mid-sentence, classical compression, or a known pattern used unusually). False if straightforward or only normal known patterns. grammar_focus: those structural issues or constructions in a few words, else "".
 
 flag: one short sentence when the card doesn't hang together, so someone listens to the clip: an OCR error or typo in hanzi (look-alike, dropped or stray character, using ocr_pinyin and heard as evidence), hanzi/pinyin/English disagree, a reading is doubtful (行 xíng/háng, 得 de/děi, 还 hái/huán), or "heard" suggests words of this card are missing or the clip holds different speech. Else "". Recognizer slips alone or edge words from neighbouring lines are not reasons to flag. flag_fields: which of hanzi, pinyin, english, words, boundary are in doubt."""
 
@@ -74,7 +75,10 @@ SCHEMA = {
 
 
 def system_for(vdir):
-    return SYSTEM.format(source=SOURCE_TEXT["captions" if DECKS[deck_of(vdir)]["captions"] else "mc"])
+    return SYSTEM.format(
+        source=SOURCE_TEXT["captions" if DECKS[deck_of(vdir)]["captions"] else "mc"],
+        known=known_grammar_text(),
+    )
 
 
 def window_prompt(cards, asr, dic, w, idx=None):

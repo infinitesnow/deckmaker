@@ -234,21 +234,44 @@ def test_review_bugfix_regressions(tmp_path, monkeypatch, dic):
 def test_grammar_run_pass_saves_and_tracks_unclaimed(tmp_path, monkeypatch):
     gpath = tmp_path / "grammar.json"
     card = {
-        "hanzi": "我本来就很喜欢。",
-        "pinyin": "Wǒ běnlái jiù hěn xǐhuan。",
-        "english": "I've always liked it.",
-        "words": [{"word": "本来", "pinyin": "běnlái", "gloss": "originally"}],
-        "grammar_focus": "本来就",
+        "hanzi": "比这个八十块钱便宜点，这个票价八十。",
+        "pinyin": "Bǐ zhège bāshí kuài qián piányi diǎn, zhège piàojià bāshí。",
+        "english": "It's a bit cheaper than the 80-yuan option; this ticket price is 80.",
+        "words": [{"word": "便宜", "pinyin": "piányi", "gloss": "cheap"}],
+        "grammar_focus": "比",
     }
     captured = {}
 
     def fake_run(reqs, backend, save, **kw):
-        captured["unclaimed"] = save({"c1": {"note": "本来就 = originally"}, "other": {"note": "ignored"}})
+        captured["user"] = reqs[0].user
+        captured["system"] = reqs[0].system
+        captured["unclaimed"] = save({"c1": {"note": "Core: [那个]比这个八十块钱[的]便宜点"}, "other": {"note": "ignored"}})
 
     monkeypatch.setattr(llm, "run", fake_run)
     G.run_grammar_pass([("c1", gpath, "c1", card, "", "", "")], "claude:test", state=tmp_path / "st.json")
     assert captured["unclaimed"] == ["other"]
-    assert paths.load_json(gpath) == {"c1": {"hanzi": card["hanzi"], "note": "本来就 = originally"}}
+    assert "In focus:" not in captured["user"]
+    assert "Core: " in captured["system"] and "本来就" in captured["system"]
+    assert paths.load_json(gpath) == {
+        "c1": {"hanzi": card["hanzi"], "version": G.PROMPT_VERSION, "note": "Core: [那个]比这个八十块钱[的]便宜点"}
+    }
+
+    # collect_grammar_entries skips fresh v2 entries (including empty ""), re-queues legacy v1, and ignores grammar_focus
+    paths.write_json(gpath, {
+        "c1": {"hanzi": "甲。", "note": "old v1"},
+        "c2": {"hanzi": "乙。", "version": G.PROMPT_VERSION, "note": ""},
+        "c3": {"hanzi": "丙。", "version": G.PROMPT_VERSION, "note": "v2 note"},
+    })
+    cards = [
+        {"id": "c1", "hanzi": "甲。", "needs_grammar": True, "grammar_focus": "legacy", "skip": None, "fail": None},
+        {"id": "c2", "hanzi": "乙。", "needs_grammar": True, "grammar_focus": "ignored", "skip": None, "fail": None},
+        {"id": "c3", "hanzi": "丙。", "needs_grammar": True, "grammar_focus": "ignored", "skip": None, "fail": None},
+        {"id": "c4", "hanzi": "丁。", "needs_grammar": True, "grammar_focus": "ignored", "skip": None, "fail": None},
+    ]
+    entries = G.collect_grammar_entries(cards, gpath)
+    assert [e[2] for e in entries] == ["c1", "c4"]
+    assert entries[0][6] == ""        # no prev card
+    assert entries[1][6] == "v2 note"  # fresh v2 note passed as prev_note
 
 
 def test_llm_verbose_decision_request_does_not_crash(capsys):

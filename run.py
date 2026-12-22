@@ -2,17 +2,18 @@
 """End-to-end pipeline from raw videos to Anki decks.
 
 Stages (all resumable):
-  fetch    download + OCR (mc) or VTT captions (peppa) -> cues.json, audio.mka
-  asr      local SenseVoice transcript per cue -> passes/asr.json
-  cleanup  Claude Haiku 5.5 (Message Batches) -> passes/cleanup.json
-  grade    Gemini Decision 2 card grading (0 output tokens) -> passes/decision.json
-  audio    Gemini Flash on flagged cards + Haiku recheck -> passes/audio_check.json
-  grammar  Claude Sonnet 5.5 (Message Batches) -> passes/grammar.json
-  build    finalize -> cards.json, slice clips, package .apkg + reports
+  fetch          download + OCR (mc) or VTT captions (peppa) -> cues.json, audio.mka
+  asr            local SenseVoice transcript per cue -> passes/asr.json
+  cleanup        Claude Haiku 5.5 (Message Batches) -> passes/cleanup.json
+  grade          Gemini Decision 2 card grading (audio,grammar,junk) + non-HSK words
+                   granular sub-stages: grade-audio, grade-grammar, grade-junk, grade-hsk
+  audio          Gemini Flash on flagged cards + Haiku recheck -> passes/audio_check.json
+  grammar        Claude Sonnet 5.5 (Message Batches) -> passes/grammar.json
+  build          finalize -> cards.json, slice clips, package .apkg + reports
 
 usage:
   run.py [--source mc|peppa] [--jobs N] [--threads T]
-         [--from STAGE] [--build-only] [--no-llm] [--no-audio]
+         [--stages S1,S2,... | --from STAGE] [--build-only] [--no-llm] [--no-audio]
 """
 import argparse
 import subprocess
@@ -30,6 +31,28 @@ from paths import DECKS, DECKS_DIR, LOGS, REPORTS, ROOT, load_json, load_video_l
 PY = ROOT / ".venv" / "bin" / "python"
 LOW_CUES_PER_MIN = 3
 STAGES = ("fetch", "asr", "cleanup", "grade", "audio", "grammar", "build")
+GRADE_SUBSTAGES = ("grade-audio", "grade-grammar", "grade-junk", "grade-hsk")
+VALID_STAGES = set(STAGES) | set(GRADE_SUBSTAGES)
+
+
+def resolve_stages(*, stages_arg=None, start_at="fetch", build_only=False, no_llm=False, no_audio=False):
+    """Resolve CLI stage flags into the set of active stage names."""
+    if stages_arg:
+        chosen = {s.strip() for s in stages_arg.split(",") if s.strip()}
+        if bad := sorted(chosen - VALID_STAGES):
+            raise ValueError(f"unknown stage(s) {bad}; valid: {', '.join((*STAGES, *GRADE_SUBSTAGES))}")
+        if not chosen:
+            raise ValueError("specify at least one stage")
+    else:
+        start_idx = STAGES.index("build" if build_only else start_at)
+        chosen = set(STAGES[start_idx:])
+        if no_llm:
+            chosen &= {"fetch", "asr"}
+        if no_audio:
+            chosen.discard("audio")
+    if "grade" in chosen:
+        chosen.update(GRADE_SUBSTAGES)
+    return chosen
 
 
 def status(vid, source):
@@ -109,19 +132,27 @@ def main():
     ap.add_argument("--source", choices=DECKS, default="mc")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--threads", type=int, default=2)
+    ap.add_argument("--stages",
+                    help="comma-separated stages to run explicitly (e.g. grade-grammar,grammar,build)")
     ap.add_argument("--from", dest="start_at", choices=STAGES, default="fetch")
-    ap.add_argument("--build-only", action="store_true", help="shorthand for --from build")
+    ap.add_argument("--build-only", action="store_true", help="shorthand for --stages build")
     ap.add_argument("--no-llm", action="store_true", help="stop after fetch and asr")
     ap.add_argument("--no-audio", action="store_true", help="skip Gemini audio_check (flagged cards stay dropped)")
     args = ap.parse_args()
 
+    if args.stages and (args.build_only or args.no_llm or args.no_audio or args.start_at != "fetch"):
+        ap.error("--stages cannot be combined with --from, --build-only, --no-llm, or --no-audio")
+
     for d in (DECKS_DIR, REPORTS, LOGS):
         d.mkdir(parents=True, exist_ok=True)
     source = args.source
-    start_idx = STAGES.index("build" if args.build_only else args.start_at)
+    active = resolve_stages(
+        stages_arg=args.stages, start_at=args.start_at,
+        build_only=args.build_only, no_llm=args.no_llm, no_audio=args.no_audio,
+    )
     items = load_video_list(source)
 
-    if start_idx <= STAGES.index("fetch"):
+    if "fetch" in active:
         todo = [vid for vid, _ in items if status(vid, source)["state"] not in ("done", "no_format")]
         print(f"== fetch: {len(todo)} of {len(items)} videos ({args.jobs} at a time)", flush=True)
         with ThreadPoolExecutor(args.jobs) as pool:
@@ -136,31 +167,37 @@ def main():
         write_reports(items, source, done)
         return
 
-    if start_idx <= STAGES.index("asr"):
+    if "asr" in active:
         print("== asr", flush=True)
         run_step("asr.py", done, "--threads", str(args.jobs * args.threads))
 
-    if not args.no_llm:
-        if start_idx <= STAGES.index("cleanup"):
-            print("== cleanup (Claude Haiku 5.5)", flush=True)
-            run_step("cleanup.py", done)
+    if "cleanup" in active:
+        print("== cleanup (Claude Haiku 5.5)", flush=True)
+        run_step("cleanup.py", done)
+        finalize.finalize_videos(done, jobs=args.jobs, quiet=True)
+
+    grade_checks = tuple(c for c in decision_grade.ALL_CHECKS if f"grade-{c}" in active)
+    if grade_checks or "grade-hsk" in active:
+        parts = [*grade_checks, *(["non-hsk"] if "grade-hsk" in active else [])]
+        print(f"== grade (Gemini Decision 2: {', '.join(parts)})", flush=True)
+        if grade_checks:
+            decision_grade.grade_dirs(done, checks=grade_checks, jobs=args.jobs)
+        if "grade-hsk" in active:
+            decision_grade.grade_non_hsk_words(done, jobs=args.jobs)
+        finalize.finalize_videos(done, jobs=args.jobs, quiet=True)
+
+    if "audio" in active:
+        print("== audio check (Gemini Flash + Haiku recheck)", flush=True)
+        run_step("audio_check.py", done)
+        finalize.finalize_videos(done, jobs=args.jobs, quiet=True)
+
+    if "grammar" in active:
+        print("== grammar (Claude Sonnet 5.5)", flush=True)
+        run_step("grammar.py", done)
+        if "build" not in active:
             finalize.finalize_videos(done, jobs=args.jobs, quiet=True)
 
-        if start_idx <= STAGES.index("grade"):
-            print("== grade (Gemini Decision 2)", flush=True)
-            decision_grade.grade_dirs(done)
-            decision_grade.grade_non_hsk_words(done)
-            finalize.finalize_videos(done, jobs=args.jobs, quiet=True)
-
-        if start_idx <= STAGES.index("audio") and not args.no_audio:
-            print("== audio check (Gemini Flash + Haiku recheck)", flush=True)
-            run_step("audio_check.py", done)
-            finalize.finalize_videos(done, jobs=args.jobs, quiet=True)
-
-        if start_idx <= STAGES.index("grammar"):
-            print("== grammar (Claude Sonnet 5.5)", flush=True)
-            run_step("grammar.py", done)
-
+    if "build" in active:
         print("== finalize & build deck", flush=True)
         finalize.finalize_videos(done, jobs=args.jobs, quiet=True)
         build_deck.build_all(done, source, jobs=args.jobs)

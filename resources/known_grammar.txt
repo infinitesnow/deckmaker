@@ -1,0 +1,23 @@
+# Patterns the learner already knows when used normally.
+# Shared by decision_grade.py (gate), grammar.py (note generator), and Haiku annotation prompts.
+# Add patterns here as you learn them (e.g., from cards tagged note-known).
+了
+过
+着
+把
+被
+是…的
+emphatic 是
+才/就
+本来就
+只要…就
+只有…才
+连…都
+越…越
+比
+去/来 + verb
+地
+result and potential complements
+V起O来
+A-not-A
+如果…的话

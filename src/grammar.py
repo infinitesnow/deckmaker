@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Grammar notes for marked cards (Claude Sonnet 5.5, Message Batches)
--> passes/grammar.json ({"<card id>": {"hanzi", "note"}}).
+-> passes/grammar.json ({"<card id>": {"hanzi", "version", "note"}}).
 
 usage:
   grammar.py VIDEO_DIR... [--sample N] [--keys FILE] [--dry-run]
@@ -8,29 +8,41 @@ usage:
 import argparse
 import random
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 import llm
-from finalize import finalize_video
-from paths import batch_state_path, load_json, matches_keys, pass_path, write_json
+from paths import RESOURCES, batch_state_path, load_json, matches_keys, pass_path, write_json
 
 DEFAULT_BACKEND = llm.SONNET_BACKEND
+PROMPT_VERSION = 2
+KNOWN_GRAMMAR_PATH = RESOURCES / "known_grammar.txt"
 
-SYSTEM = """You write the grammar note of a Mandarin sentence flashcard for an English-speaking learner. The learner sees the hanzi, pinyin, English translation, and word glosses; explain ONLY what those don't make obvious: how the key construction(s) make the sentence mean what it means.
+SYSTEM_TEMPLATE = """You write the grammar note of a Mandarin sentence flashcard for an intermediate English-speaking learner (~3000 words). The learner sees the hanzi, pinyin, English translation, and word glosses.
 
-Format, plain text, terse:
-- One line per construction in focus: "X = explanation." One or two short sentences on what it does here; an English parallel or a common misreading (是 that is emphatic rather than "to be", 去 before a verb that isn't physical going) only when it helps.
-- 1-3 lines in all. No restated translation, no headings, no pinyin, no general lessons.
-- Never mention "the breakdown", "the glosses", or "the card".
-- Name a grammar term (e.g. result complement, degree complement) only when sure of it; otherwise just explain how it works. Only call 是 emphatic when it truly stresses a verb/adjective rather than acting as the ordinary copula "to be".
-- If the previous card already explains a construction, don't repeat it—cover only what is new here (or return "" if nothing new remains).
+Explain ONLY what stops this learner parsing the sentence. Never explain these known patterns unless used unusually: {known}.
 
-Example
-Sentence: 但是我本来就是很喜欢独立地去学
+Format, plain text, terse, 0-3 lines:
+- If the structure is non-obvious, FIRST line: "Core: " + the sentence with dropped parts in [brackets] and spoken fillers/false starts removed.
+- Then one line per issue: "X = explanation." for a construction, or plain prose for structure ("Subject omitted: the other ticket.", "包括X comes before 什么都, unlike English.").
+- Return "" if nothing is non-obvious for this learner; do NOT invent a note just to fill space when the only grammar is on the known list.
+- No restated translation, no headings, no pinyin, no general lessons. Never mention "the breakdown", "the glosses", or "the card".
+- Name a grammar term only when sure of it; otherwise just explain how it works.
+- If the previous card already explains a point, don't repeat it—cover only what is new here (or return "" if nothing new remains).
+
+Example (structure)
+Sentence: 比这个八十块钱便宜点，这个票价八十。
 Note:
-本来就 = "already, by nature": it was true all along, so "I've always been like this".
-是 is emphatic, not "to be": like stressing "I *do* like…".
-独立地 = "independently": 地 turns an adjective into an adverb before a verb, like "-ly". 去学 = "go about learning": 去 before a verb marks taking action, not physical going."""
+Core: [那个]比这个八十块钱[的]便宜点，这个票价八十。
+Subject omitted: the other ticket. 这个八十块钱 = "this 80-yuan one", one noun phrase.
+
+Example (nothing to say — basic)
+Sentence: 我们明天一起去吧。
+Note: ""
+
+Example (nothing to say — known pattern used normally)
+Sentence: 然后他就把那两百也转给她了。
+Note: \"\""""
 
 SCHEMA = {
     "type": "object",
@@ -40,6 +52,36 @@ SCHEMA = {
 }
 
 
+@lru_cache(maxsize=1)
+def known_grammar_patterns(path=KNOWN_GRAMMAR_PATH):
+    """Load the learner's known grammar patterns from resources/known_grammar.txt."""
+    lines = Path(path).read_text(encoding="utf-8").splitlines()
+    return tuple(s for line in lines if (s := line.strip()) and not s.startswith("#"))
+
+
+def known_grammar_text(path=KNOWN_GRAMMAR_PATH):
+    return ", ".join(known_grammar_patterns(path))
+
+
+def system_prompt(path=KNOWN_GRAMMAR_PATH):
+    return SYSTEM_TEMPLATE.format(known=known_grammar_text(path))
+
+
+SYSTEM = system_prompt()
+
+
+def is_fresh(entry, hanzi):
+    """True when a passes/grammar.json entry matches `hanzi` and current PROMPT_VERSION."""
+    return bool(entry) and entry.get("hanzi") == hanzi and entry.get("version") == PROMPT_VERSION
+
+
+def valid_note(entry, hanzi, *, needs_grammar=True):
+    """Return the grammar note string if this card needs one and has a fresh non-empty note."""
+    if needs_grammar and is_fresh(entry, hanzi) and entry.get("note"):
+        return entry["note"]
+    return None
+
+
 def prompt(card, before, after, prev_note=""):
     words = "\n".join(f"  {w['word']} {w['pinyin']}: {w['gloss']}" for w in card["words"])
     lines = [f"Line before: {before}", f"Line after: {after}"]
@@ -47,7 +89,7 @@ def prompt(card, before, after, prev_note=""):
         lines.append(f"Previous card already explains: {prev_note}")
     return "\n".join(lines + [
         "", f"Sentence: {card['hanzi']}", f"Pinyin: {card['pinyin']}", f"English: {card['english']}",
-        f"Words:\n{words}", f"In focus: {card['grammar_focus'] or '(the sentence’s key construction)'}",
+        f"Words:\n{words}",
     ])
 
 
@@ -60,13 +102,13 @@ def collect_grammar_entries(cards, gpath, *, only=None, vdir_name=None,
             continue
         if only is not None and not matches_keys([k for k, _, _ in c["sources"]], only, vdir_name):
             continue
-        if (done.get(c["id"]) or {}).get("hanzi") == c["hanzi"]:
+        if is_fresh(done.get(c["id"]), c["hanzi"]):
             continue
         pc = cards[i - 1] if use_context and i and (same_group is None or same_group(cards[i - 1], c)) else None
         nc = (cards[i + 1] if use_context and i + 1 < len(cards)
               and (same_group is None or same_group(c, cards[i + 1])) else None)
-        prev_note = ((done.get(pc["id"]) or {}).get("note")
-                     or (pc["grammar_focus"] if pc.get("needs_grammar") else "")) if pc else ""
+        prev_entry = done.get(pc["id"]) if pc else None
+        prev_note = prev_entry["note"] if (pc and is_fresh(prev_entry, pc["hanzi"]) and prev_entry.get("note")) else ""
         rid = f"{vdir_name}|{c['id']}" if vdir_name else c["id"]
         entries.append((rid, gpath, c["id"], c, pc["hanzi"] if pc else "", nc["hanzi"] if nc else "", prev_note))
     return entries
@@ -76,15 +118,16 @@ def run_grammar_pass(entries, backend, *, effort="low", jobs=4, state=None,
                      verbose=False, dry_run=False, sample=None, seed=0):
     """Run Sonnet grammar notes for `entries`: list of (rid, path, key, card, before, after, prev_note).
     Persists notes per `path` atomically and keeps unclaimed batch results."""
+    sys_p = system_prompt()
     reqs, info = [], {}
     for rid, path, key, card, before, after, prev_note in entries:
         info[rid] = (Path(path), key, card["hanzi"])
-        reqs.append(llm.Request(rid, SYSTEM, prompt(card, before, after, prev_note), SCHEMA))
+        reqs.append(llm.Request(rid, sys_p, prompt(card, before, after, prev_note), SCHEMA))
 
     if sample:
         reqs = random.Random(seed).sample(reqs, min(sample, len(reqs)))
     if dry_run:
-        print(SYSTEM)
+        print(sys_p)
         for r in reqs:
             print(f"--- {r.id}\n{r.user}")
         return
@@ -96,7 +139,9 @@ def run_grammar_pass(entries, backend, *, effort="low", jobs=4, state=None,
                 unclaimed.append(rid)
                 continue
             path, key, hanzi = info[rid]
-            by_path.setdefault(path, {})[key] = {"hanzi": hanzi, "note": v["note"].strip()}
+            by_path.setdefault(path, {})[key] = {
+                "hanzi": hanzi, "version": PROMPT_VERSION, "note": v["note"].strip(),
+            }
         for path, vs in by_path.items():
             write_json(path, load_json(path) | vs, ensure_ascii=False, indent=1, sort_keys=True)
         return unclaimed
@@ -105,6 +150,8 @@ def run_grammar_pass(entries, backend, *, effort="low", jobs=4, state=None,
 
 
 def main():
+    from finalize import finalize_video
+
     ap = argparse.ArgumentParser()
     ap.add_argument("video_dirs", type=Path, nargs="+")
     ap.add_argument("--backend", default=DEFAULT_BACKEND)

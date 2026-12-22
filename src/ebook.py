@@ -23,7 +23,7 @@ from annotate import (
 )
 from decks import EBOOK_MODEL, SentenceDeckBuilder, format_band_counts, guid_for
 from dictionary import dict_for, level_name
-from grammar import collect_grammar_entries, run_grammar_pass
+from grammar import collect_grammar_entries, known_grammar_text, run_grammar_pass, valid_note
 from paths import CJK_RE, DECKS_DIR, ROOT, cjk, load_json, pass_path, state_path, write_json
 from pinyin import normalize_text, pinyin_fits, prefetch_pinyin
 
@@ -48,8 +48,8 @@ For each sentence:
 - fixed_pinyin: "" when the given prefetched `pinyin` is already accurate. Otherwise write the full corrected pinyin line — fix wrong polyphone readings (e.g. 地 dì->de, 得 dé->de, 长 cháng->zhǎng, 还 hái->huán, 行 xíng->háng, 着 zhe->zháo, 了 le->liǎo), spoken numbers (1. -> Yī.), wrong neutral tones, proper-name capitalization (e.g. 陈清扬 -> Chén Qīngyáng), or broken word splits; do NOT rewrite the line for trivial spacing differences. Must match every character of hanzi and agree with your chosen dictionary entries.
 - english: a natural English translation of EXACTLY this sentence (use context to resolve pronouns and tone, but never include content from neighbouring sentences).
 - words: the sentence's Chinese words in order, spelling its Chinese characters exactly. Keep the given split where convincing and re-segment where not: split glued non-dictionary phrases (几张 -> 几 + 张) and compounds whose dictionary sense doesn't fit here (有用 -> 有 + 用). Use entry "NAME" for characters, surnames, places, or brands (e.g. 福贵, 家珍, 王二, 陈清扬). Otherwise pick the CC-CEDICT entry letter matching this sentence's reading and meaning, and ONLY the 1-2 gloss numbers that fit this sentence. Use entry "" when the word isn't in the dictionary.
-- needs_grammar: true when a learner at this sentence's level couldn't work out how the sentence means what the English says from the word glosses alone (constructions like 本来就, 把/被, result/potential complements, 是…的, 连…都, 越…越, 倒, 却, etc.). A plain 了 or question particle alone is not enough.
-- grammar_focus: those constructions in a few words, else ""."""
+- needs_grammar: true when an intermediate learner (~3000 words, who already knows """ + known_grammar_text() + """ when used normally) would struggle to map the words onto the sentence's STRUCTURE even with glosses and English (dropped subject/object/verb of saying, omitted conditional, non-English word order, clause used as a noun, unclear predicate, classical compression, or a known pattern used unusually). False if straightforward or only normal known patterns.
+- grammar_focus: those structural issues or constructions in a few words, else ""."""
 
 
 # ---------------------------------------------------------------- EPUB extraction
@@ -205,13 +205,15 @@ def finalize_book(bdir, items, dic):
         g, att, err = by_id.get(src["id"], ({}, 1, None))
         base = resolve_annotated_card(
             src, g, dic, found=found, allow_blank=(att >= 2),
-            grammar_entry=grammar.get(src["id"]), extra_fails=((err,) if err else ()),
+            grammar_entry=None, extra_fails=((err,) if err else ()),
         )
         skip_reason = None if base.pop("learnable") else "nothing to learn"
         if (dec := decision.get(src["id"])) and dec.get("hanzi") == src["hanzi"]:
             base["needs_grammar"] = bool(dec.get("needs_grammar"))
             if dec.get("is_junk"):
                 skip_reason = "decision: boilerplate/unlearnable"
+        if note := valid_note(grammar.get(src["id"]), base["hanzi"], needs_grammar=base["needs_grammar"]):
+            base["grammar"] = note
         cards.append({"chapter_index": src["chapter_index"], "chapter": src["chapter"], "skip": skip_reason, **base})
     write_json(bdir / "cards.json", cards, ensure_ascii=False, indent=1)
     return cards
@@ -253,9 +255,32 @@ def _parse_range(spec):
     return out
 
 
+EBOOK_STAGES = ("annotate", "grade", "grade-grammar", "grade-junk", "grammar", "build")
+
+
+def resolve_ebook_stages(*, stages_arg=None, build_only=False, no_grade=False, no_grammar=False):
+    if stages_arg:
+        chosen = {s.strip() for s in stages_arg.split(",") if s.strip()}
+        if bad := sorted(chosen - set(EBOOK_STAGES)):
+            raise ValueError(f"unknown stage(s) {bad}; valid: {', '.join(EBOOK_STAGES)}")
+        if not chosen:
+            raise ValueError("specify at least one stage")
+    elif build_only:
+        chosen = {"build"}
+    else:
+        chosen = {"annotate", "grade", "grammar", "build"}
+        if no_grade:
+            chosen.discard("grade")
+        if no_grammar:
+            chosen.discard("grammar")
+    if "grade" in chosen:
+        chosen.update(("grade-grammar", "grade-junk"))
+    return chosen
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("epub", type=Path, help="path to .epub file")
+    ap.add_argument("epub", type=Path, help="path to .epub file or existing books/<slug> directory")
     ap.add_argument("--slug")
     ap.add_argument("--title")
     ap.add_argument("--chapters", help="1-based chapter selection, e.g. '1' or '1-3'")
@@ -265,6 +290,8 @@ def main():
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--backend", default=HAIKU_BACKEND)
     ap.add_argument("--grammar-backend", default=SONNET_BACKEND)
+    ap.add_argument("--stages",
+                    help="comma-separated stages to run explicitly (annotate,grade,grade-grammar,grade-junk,grammar,build)")
     ap.add_argument("--no-grade", action="store_true", help="skip Gemini Decision 2 grammar/junk grading")
     ap.add_argument("--no-grammar", action="store_true")
     ap.add_argument("--build-only", action="store_true")
@@ -272,13 +299,27 @@ def main():
     ap.add_argument("--out-dir", type=Path, default=DECKS_DIR)
     args = ap.parse_args()
 
-    book_title, chapters = parse_epub(args.epub, include_front=args.include_front,
-                                      select=_parse_range(args.chapters) if args.chapters else None,
-                                      split_sections=args.split_sections)
-    book_title = args.title or book_title
-    slug = args.slug or re.sub(r"[^\w\u4e00-\u9fff]+", "_", book_title).strip("_")
-    bdir = BOOKS_DIR / slug
-    write_json(bdir / "chapters.json", {"title": book_title, "chapters": chapters}, ensure_ascii=False, indent=1)
+    if args.stages and (args.build_only or args.no_grade or args.no_grammar):
+        ap.error("--stages cannot be combined with --build-only, --no-grade, or --no-grammar")
+    active = resolve_ebook_stages(
+        stages_arg=args.stages, build_only=args.build_only,
+        no_grade=args.no_grade, no_grammar=args.no_grammar,
+    )
+
+    if args.epub.is_dir() and (args.epub / "chapters.json").exists():
+        saved_ch = load_json(args.epub / "chapters.json")
+        book_title = args.title or saved_ch["title"]
+        chapters = saved_ch["chapters"]
+        slug = args.slug or args.epub.name
+        bdir = args.epub
+    else:
+        book_title, chapters = parse_epub(args.epub, include_front=args.include_front,
+                                          select=_parse_range(args.chapters) if args.chapters else None,
+                                          split_sections=args.split_sections)
+        book_title = args.title or book_title
+        slug = args.slug or re.sub(r"[^\w\u4e00-\u9fff]+", "_", book_title).strip("_")
+        bdir = BOOKS_DIR / slug
+        write_json(bdir / "chapters.json", {"title": book_title, "chapters": chapters}, ensure_ascii=False, indent=1)
 
     dic = dict_for("mc")
     items = build_items(chapters, dic)[:args.limit]
@@ -292,7 +333,7 @@ def main():
         return
 
     sync = bool(args.limit)
-    if not args.build_only:
+    if "annotate" in active:
         cpath = pass_path(bdir, "cleanup.json")
         run_annotate_windows(
             wins, lambda w: window_prompt(items, w, dic, book_title, idx_by_id[w[0]["id"]]),
@@ -301,25 +342,30 @@ def main():
             state=state_path(f"ebook_cleanup_{slug}.json"), reask_state=state_path(f"ebook_reask_{slug}.json"),
             model_tag=args.backend, label="annotate (Haiku 5.5)", reask_label="re-ask (Haiku 5.5)",
         )
+        finalize_book(bdir, items, dic)
+
+    grade_checks = tuple(c for c in ("grammar", "junk") if f"grade-{c}" in active)
+    if grade_checks:
+        decision_grade.grade_dirs([bdir], checks=grade_checks, is_ebook=True, jobs=args.jobs)
+        finalize_book(bdir, items, dic)
+
+    if "grammar" in active:
         cards = finalize_book(bdir, items, dic)
-        if not args.no_grade:
-            decision_grade.grade_dirs([bdir], is_ebook=True, jobs=args.jobs)
-            cards = finalize_book(bdir, items, dic)
-        if not args.no_grammar:
-            gpath = pass_path(bdir, "grammar.json")
-            gentries = collect_grammar_entries(
-                cards, gpath, same_group=lambda a, b: a["chapter_index"] == b["chapter_index"],
-            )
-            print(f"== grammar (Sonnet 5.5): {len(gentries)} cards", flush=True)
-            run_grammar_pass(
-                gentries, llm.resolve_backend(args.grammar_backend, sync=sync),
-                effort="low", jobs=args.jobs, state=state_path(f"ebook_grammar_{slug}.json"),
-            )
+        gpath = pass_path(bdir, "grammar.json")
+        gentries = collect_grammar_entries(
+            cards, gpath, same_group=lambda a, b: a["chapter_index"] == b["chapter_index"],
+        )
+        print(f"== grammar (Sonnet 5.5): {len(gentries)} cards", flush=True)
+        run_grammar_pass(
+            gentries, llm.resolve_backend(args.grammar_backend, sync=sync),
+            effort="low", jobs=args.jobs, state=state_path(f"ebook_grammar_{slug}.json"),
+        )
 
     cards = finalize_book(bdir, items, dic)
     print(f"== finalized: {sum(not c['skip'] and not c['fail'] for c in cards)} kept, "
           f"{sum(bool(c['fail']) for c in cards)} failed (of {len(cards)})", flush=True)
-    build_ebook_decks(cards, slug, book_title, out_dir=args.out_dir)
+    if "build" in active:
+        build_ebook_decks(cards, slug, book_title, out_dir=args.out_dir)
 
 
 if __name__ == "__main__":

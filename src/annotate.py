@@ -9,6 +9,7 @@ import re
 
 import llm
 from dictionary import LETTERS, MAX_PICKED_GLOSSES, level_name, sentence_level
+from grammar import valid_note
 from paths import CJK_RE, cjk, write_json
 from pinyin import fullwidth, pinyin_fits, reading_mismatches, word_pinyin
 
@@ -243,8 +244,8 @@ def resolve_annotated_card(src, g, dic, *, found=True, allow_blank=False,
         "grammar_focus": (g.get("grammar_focus") or "").strip(),
         "fail": "; ".join(fail) or None,
     }
-    if grammar_entry and grammar_entry.get("note") and grammar_entry.get("hanzi") == hanzi:
-        card["grammar"] = grammar_entry["note"]
+    if note := valid_note(grammar_entry, hanzi, needs_grammar=card["needs_grammar"]):
+        card["grammar"] = note
     return card
 
 

@@ -30,7 +30,7 @@ from decks import (  # noqa: E402
 from dictionary import Dictionary, sentence_level  # noqa: E402
 from extract_cues import extract  # noqa: E402
 from formats.hardsub_cjk import HardsubCjkFormat  # noqa: E402
-from grammar import collect_grammar_entries, run_grammar_pass  # noqa: E402
+from grammar import collect_grammar_entries, known_grammar_text, run_grammar_pass  # noqa: E402
 from media import (  # noqa: E402
     download_audio, download_video, download_vtts, extract_audio, parse_video_id, probe_duration, youtube_url,
 )
@@ -112,8 +112,8 @@ For each sentence:
 - fixed_pinyin: "" when the given prefetched `pinyin` is already accurate. Otherwise write the full corrected pinyin line — fix wrong polyphone readings (地 dì->de, 得 dé->de, 长 cháng->zhǎng, 还 hái->huán, 行 xíng->háng, 着 zhe->zháo, 了 le->liǎo), spoken numbers (2,000 -> liǎngqiān, 6年 -> liù nián), wrong neutral tones, proper-name capitalization, or broken word splits; do NOT rewrite for trivial spacing. Must match every character of hanzi and agree with your chosen dictionary entries.
 - english: a natural English translation of EXACTLY this sentence.
 - words: the sentence's Chinese words in order, spelling all Chinese characters exactly. Keep clean word boundaries (split glued non-dictionary phrases like 几张 -> 几 + 张). Use entry "NAME" for character, surname+title, company, or fictional-place names (e.g. 沈念, 赵彦明, 方晴, 言桥, 华盛, 陆总, 景州). Otherwise pick the CC-CEDICT entry letter matching this sentence's reading and meaning, and ONLY the 1-2 gloss numbers that fit here. Use entry "" when the word isn't in the dictionary.
-- needs_grammar: true when a learner at this sentence's level couldn't work out how the sentence means what the English says from the word glosses alone (constructions like 本来就, 把/被, result/potential complements, 是…的, 连…都, 越…越, 倒, 却, etc.). A plain 了 or question particle alone is not enough.
-- grammar_focus: those constructions in a few words, else ""."""
+- needs_grammar: true when an intermediate learner (~3000 words, who already knows """ + known_grammar_text() + """ when used normally) would struggle to map the words onto the sentence's STRUCTURE even with glosses and English (dropped subject/object/verb of saying, omitted conditional, non-English word order, clause used as a noun, unclear predicate, false starts/fillers mid-sentence, classical compression, or a known pattern used unusually). False if straightforward or only normal known patterns.
+- grammar_focus: those structural issues or constructions in a few words, else ""."""
 
 OCC_GRADE_RUBRIC = """You grade candidate subtitle occurrence windows from a Chinese drama to decide whether each one yields a clean, natural, complete Mandarin example sentence for its target word.
 

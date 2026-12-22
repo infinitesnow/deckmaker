@@ -15,6 +15,7 @@ from pathlib import Path
 
 from annotate import check_words as _check_words, norm_words
 from dictionary import dict_for, sentence_level, source_cues
+from grammar import valid_note
 from media import PAD_BEFORE
 from paths import CJK_RE, cjk, cue_key, load_json, pass_path, write_json
 from pinyin import fullwidth, generated_pinyin, pinyin_fits, reading_mismatches
@@ -272,7 +273,8 @@ class Finalizer:
         }
 
         dec = decision.get(cid)
-        if dec and dec.get("hanzi") == card["hanzi"]:
+        dec_matched = bool(dec and dec.get("hanzi") == card["hanzi"])
+        if dec_matched:
             card["decision"] = {k: dec[k] for k in ("audio_prob", "grammar_prob", "junk_prob") if k in dec}
             card["needs_grammar"] = bool(dec.get("needs_grammar"))
             if "needs_audio_check" in dec:
@@ -288,17 +290,21 @@ class Finalizer:
         if fix and fix.get("input_hanzi") not in (None, card["hanzi"]):
             fix = None  # stale audio_check for a different merge/split
         if fix:
-            self.apply_audio(card, fix)
+            self.apply_audio(card, fix, has_decision=dec_matched)
+        if not dec_matched and dec and dec.get("hanzi") == card["hanzi"]:
+            card["decision"] = {k: dec[k] for k in ("audio_prob", "grammar_prob", "junk_prob") if k in dec}
+            card["needs_grammar"] = bool(dec.get("needs_grammar"))
+            if dec.get("is_junk"):
+                card["skip"] = "decision: boilerplate/unlearnable"
         card["fail"] = "; ".join(self.problems(card, fix, failed)) or None
         card["level"], card["has_name"], learnable = sentence_level(card["words"])
         if not learnable and not card["skip"]:
             card["skip"] = "nothing to learn"
-        gram = grammar.get(cid)
-        if gram and gram.get("note") and gram.get("hanzi") == card["hanzi"]:
-            card["grammar"] = gram["note"]
+        if note := valid_note(grammar.get(cid), card["hanzi"], needs_grammar=card["needs_grammar"]):
+            card["grammar"] = note
         return card
 
-    def apply_audio(self, card, fix):
+    def apply_audio(self, card, fix, *, has_decision=False):
         """Apply Gemini audio_check + Haiku recheck overlays in place."""
         card["audio_check"] = {k: fix.get(k) for k in ("audio", "reason")}
         if fix.get("audio") == "mismatch":
@@ -350,7 +356,7 @@ class Finalizer:
                 card["words"] = self.dic.default_words(hanzi)
             if text.get("english"):
                 card["english"] = text["english"]
-            if "needs_grammar" in text:
+            if "needs_grammar" in text and not (has_decision and "hanzi" not in applied):
                 card["needs_grammar"] = bool(text["needs_grammar"])
                 card["grammar_focus"] = text.get("grammar_focus", "")
         elif applied or reading_mismatches(pinyin, card["words"], hanzi) or "words" in card.get("flag_fields", ()):
