@@ -6,9 +6,8 @@ The hanzi, pinyin and English lines may sit in one track (three lines per cue)
 or in separate tracks (zh-Hans, zh-SG, en-GB); YouTube lists some of them as
 "automatic" although they are typed by the uploader. The hanzi track with the
 most cues sets the timeline; each other line is taken from the cue that
-overlaps it most. A missing pinyin or English line is left empty (classify
-generates the pinyin, review.py translates). Also downloads the audio track
--> audio.mka; the video itself is never downloaded.
+overlaps it most. Missing pinyin/English lines are filled in by cleanup.py.
+Also downloads the audio track -> audio.mka; the video itself is never downloaded.
 
 Writes cues.json in extract_cues.py's format ({start, end, hanzi, pinyin_ocr,
 english, conf}) and status.json, like process_video.py.
@@ -18,11 +17,11 @@ usage: captions.py ID...
 import argparse
 import json
 import re
-import subprocess
 import sys
 import time
 from pathlib import Path
-from paths import CJK_RE, RESOURCES, YTDLP, video_dir, write_json
+from media import download_audio, download_vtts, probe_duration
+from paths import CJK_RE, RESOURCES, video_dir, write_json
 from pinyin import BREVE_TO_CARON
 
 LANGS = ["zh-Hans", "zh-CN", "zh", "zh-SG", "en-GB", "en"]
@@ -113,30 +112,11 @@ def offset(vid):
 
 
 def download(vid, vdir):
-    url = f"https://www.youtube.com/watch?v={vid}"
-    subs = vdir / "subs"
-    subs.mkdir(exist_ok=True)
-    if not any(subs.glob("*.vtt")):  # kept: delete status.json to re-merge them
-        subprocess.run([str(YTDLP), "--skip-download", "--write-subs", "--write-auto-subs",
-                        "--sub-langs", ",".join(LANGS), "--sub-format", "vtt",
-                        "-o", str(subs / "%(id)s.%(ext)s"), url],
-                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    tracks = {}
-    for lang in LANGS:
-        p = subs / f"{vid}.{lang}.vtt"
-        if p.exists():
-            tracks[lang] = parse_vtt(p)
-    if not (vdir / "audio.mka").exists():
-        tmp = vdir / "audio.download"
-        subprocess.run([str(YTDLP), "-f", "ba", "-o", str(tmp), url], check=True,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
-        subprocess.run(["ffmpeg", "-v", "error", "-i", str(tmp), "-vn", "-c:a", "copy",
-                        str(vdir / "audio.mka"), "-y"], check=True)
-        tmp.unlink()
-    duration = float(subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
-         str(vdir / "audio.mka")], check=True, capture_output=True, text=True).stdout)
-    return tracks, duration
+    subs, audio_path = vdir / "subs", vdir / "audio.mka"
+    download_vtts(vid, subs, LANGS, check=True)
+    tracks = {lang: parse_vtt(p) for lang in LANGS if (p := subs / f"{vid}.{lang}.vtt").exists()}
+    download_audio(vid, audio_path, fmt="ba")
+    return tracks, probe_duration(audio_path)
 
 
 def process(vid):

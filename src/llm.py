@@ -33,6 +33,10 @@ import requests
 from paths import RESOURCES, load_json, state_path, write_json
 
 BATCH_SIZE = 5000
+HAIKU_BACKEND = "claude-batch:claude-haiku-5-5"
+SONNET_BACKEND = "claude-batch:claude-sonnet-5-5"
+GEMINI_AUDIO_BACKEND = "gemini:gemini-3.8-flash"
+DECISION_MODEL = "gemini-decision-2"
 
 
 @dataclass
@@ -54,6 +58,11 @@ class DecisionRequest:
 def sync_backend(backend):
     """Switch claude-batch:<model> to synchronous claude:<model> for small tests."""
     return "claude:" + backend.split(":", 1)[1] if backend.startswith("claude-batch:") else backend
+
+
+def resolve_backend(backend, sync=False):
+    """Return synchronous backend when `sync` is True, else `backend`."""
+    return sync_backend(backend) if sync else backend
 
 
 def api_key(env_name, fallback_path):
@@ -117,11 +126,7 @@ def _claude_parse(msg):
 def _claude_usage(usage, msg):
     u = msg.usage
     cached = u.cache_read_input_tokens or 0
-    usage.add(
-        u.input_tokens + cached + (u.cache_creation_input_tokens or 0),
-        u.output_tokens,
-        cached,
-    )
+    usage.add(u.input_tokens + cached + (u.cache_creation_input_tokens or 0), u.output_tokens, cached)
 
 
 def claude_call(cl, model, req, effort="low"):
@@ -134,8 +139,7 @@ def claude_call(cl, model, req, effort="low"):
     cached = u.cache_read_input_tokens or 0
     return _claude_parse(msg), {
         "prompt_tokens": u.input_tokens + cached + (u.cache_creation_input_tokens or 0),
-        "completion_tokens": u.output_tokens,
-        "cached_tokens": cached,
+        "completion_tokens": u.output_tokens, "cached_tokens": cached,
     }
 
 
@@ -335,31 +339,23 @@ def gemini_call(model, req, thinking="low"):
 
 def decision_call(model, req):
     """Call Gemini Decisions API (v1beta/decisions, 0 output tokens, up to 1000 questions/call)."""
-    body = {
-        "model": model,
-        "input": req.input,
-        "questions": req.questions,
-    }
     data = _post(
         "https://generativelanguage.googleapis.com/v1beta/decisions",
         {"x-goog-api-key": api_key("GEMINI_API_KEY", Path.home() / "gemini-key.txt")},
-        body,
+        {"model": model, "input": req.input, "questions": req.questions},
     )
     answers = data.get("answers")
     if not isinstance(answers, dict):
         raise RuntimeError(f"missing answers in decision response: {str(data)[:250]}")
     m = data.get("usageMetadata") or data.get("usage") or {}
-    prompt_tok = (m.get("promptTokenCount") or m.get("inputTokenCount")
-                  or m.get("input_tokens") or m.get("prompt_tokens") or 0)
-    cached_tok = m.get("cachedContentTokenCount") or m.get("cached_tokens") or 0
     return answers, {
-        "prompt_tokens": prompt_tok,
+        "prompt_tokens": m.get("promptTokenCount") or m.get("inputTokenCount") or m.get("input_tokens") or m.get("prompt_tokens") or 0,
         "completion_tokens": 0,
-        "cached_tokens": cached_tok,
+        "cached_tokens": m.get("cachedContentTokenCount") or m.get("cached_tokens") or 0,
     }
 
 
-def run_decisions(reqs, save, *, model="gemini-decision-2", jobs=4, verbose=False):
+def run_decisions(reqs, save, *, model=DECISION_MODEL, jobs=4, verbose=False):
     """Send DecisionRequest list to Gemini Decisions API; call save({id: answers}) per result."""
     usage = Usage()
     if not reqs:
@@ -368,6 +364,39 @@ def run_decisions(reqs, save, *, model="gemini-decision-2", jobs=4, verbose=Fals
     run_parallel(reqs, lambda r: decision_call(model, r), save, usage, jobs, verbose)
     print(f"usage: {usage}", flush=True)
     return usage
+
+
+def run_decision_batches(todo, chunk_size, prefix, build_req, on_batch, *,
+                         model=DECISION_MODEL, jobs=4, dry_run=False, label="",
+                         verbose=False, stream=sys.stderr):
+    """Chunk `todo` into DecisionRequests, optionally dry-run, else call Gemini Decision API."""
+    batches = {f"{prefix}{i}": todo[i:i + chunk_size] for i in range(0, len(todo), chunk_size)}
+    reqs = [build_req(rid, chunk) for rid, chunk in batches.items()]
+    if label:
+        print(f"{label} -> {len(reqs)} decision call(s) ({model})", file=stream, flush=True)
+    if dry_run:
+        if reqs:
+            print(f"--- {reqs[0].id} ({len(reqs[0].questions)} questions)\n{reqs[0].input[:2500]}")
+        return
+    if reqs:
+        run_decisions(reqs, lambda res: on_batch(batches, res), model=model, jobs=jobs, verbose=verbose)
+
+
+def run_with_reask(reqs1, build_reask, save_fn, backend, *, effort="low", jobs=8,
+                   state1=None, state2=None, verbose=False, label1="", label2=""):
+    """Run an attempt-1 LLM pass, then optionally build and run an attempt-2 re-ask pass."""
+    attempt = [1]
+    save = lambda results: save_fn(results, attempt[0])
+    if label1:
+        print(label1, flush=True)
+    run(reqs1, backend, save, effort=effort, jobs=jobs, verbose=verbose, state=state1)
+    reqs2 = build_reask()
+    pending_batch = backend.startswith("claude-batch:") and state2 and Path(state2).exists()
+    if reqs2 or pending_batch:
+        if label2:
+            print(label2.format(len(reqs2)), flush=True)
+        attempt[0] = 2
+        run(reqs2, backend, save, effort=effort, jobs=jobs, verbose=verbose, state=state2)
 
 
 # ---------------------------------------------------------------- parallel + entry
@@ -392,7 +421,8 @@ def run_parallel(reqs, call, save, usage, jobs, verbose):
             usage.add(u.get("prompt_tokens", 0), u.get("completion_tokens", 0),
                       u.get("cached_tokens", 0))
             if verbose:
-                print(f"--- {r.id}\n{r.user}\n=> {json.dumps(v, ensure_ascii=False, indent=1)}\n   {u}",
+                prompt_text = getattr(r, "user", getattr(r, "input", ""))
+                print(f"--- {r.id}\n{prompt_text}\n=> {json.dumps(v, ensure_ascii=False, indent=1)}\n   {u}",
                       flush=True)
             if v is not None:
                 save({r.id: v})

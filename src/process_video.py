@@ -22,6 +22,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from extract_cues import extract  # noqa: E402
 from formats import select_format, spread_order  # noqa: E402
+from media import download_video, extract_audio, youtube_url  # noqa: E402
 from ocr import make_ocr  # noqa: E402
 from paths import YTDLP, video_dir, write_json
 
@@ -33,7 +34,7 @@ def stream_info(vid):
     """-> (duration seconds, direct URL of the 720p video stream)"""
     out = subprocess.run(
         [str(YTDLP), "-f", VIDEO_FMT, "--print", "%(duration)s", "--print", "%(url)s",
-         f"https://www.youtube.com/watch?v={vid}"],
+         youtube_url(vid)],
         check=True, capture_output=True, text=True).stdout.split("\n")
     return float(out[0]), out[1]
 
@@ -83,15 +84,10 @@ def process(vid, threads):
             return
         status["format"] = fmt.name
 
-        video = vdir / "video.mkv"
-        subprocess.run(
-            [str(YTDLP), "-f", f"{VIDEO_FMT}+ba/b[height<=720]", "--merge-output-format",
-             "mkv", "-o", str(video), f"https://www.youtube.com/watch?v={vid}"],
-            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+        video = download_video(vid, vdir / "video.mkv", fmt=f"{VIDEO_FMT}+ba/b[height<=720]")
         cues = extract(video, fmt, ocr)
         write_json(vdir / "cues.json", cues, ensure_ascii=False, indent=1)
-        subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-vn", "-c:a", "copy",
-                        str(vdir / "audio.mka"), "-y"], check=True)
+        extract_audio(video, vdir / "audio.mka")
         video.unlink()
         status.update(state="done", cues=len(cues),
                       cues_per_min=round(len(cues) / duration * 60, 1))

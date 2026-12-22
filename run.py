@@ -22,20 +22,14 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
-from paths import DECKS, DECKS_DIR, LOGS, REPORTS, ROOT, load_json, video_dir  # noqa: E402
+import build_deck  # noqa: E402
+import decision_grade  # noqa: E402
+import finalize  # noqa: E402
+from paths import DECKS, DECKS_DIR, LOGS, REPORTS, ROOT, load_json, load_video_list, video_dir  # noqa: E402
 
 PY = ROOT / ".venv" / "bin" / "python"
 LOW_CUES_PER_MIN = 3
 STAGES = ("fetch", "asr", "cleanup", "grade", "audio", "grammar", "build")
-
-
-def videos(source):
-    out = []
-    for line in DECKS[source]["list"].read_text(encoding="utf-8").splitlines():
-        vid, _, comment = line.partition("#")
-        if vid.strip():
-            out.append((vid.strip(), comment.split("|", 1)[-1].strip()))
-    return out
 
 
 def status(vid, source):
@@ -88,22 +82,17 @@ def write_reports(items, source, done_dirs):
                 if not c.get("audio_ok", True):
                     stats["no_audio"] += 1
 
-    md = [
-        f"# {cfg['deck_name']} pipeline summary", "",
-        "| Metric | Cards |", "|---|---|",
-        f"| Kept (passed all checks) | {stats['kept']} |",
-        f"| Failed (dropped) | {stats['failed']} |",
-        f"| Skipped (nothing to learn) | {stats['skipped']} |",
-        f"| Merged | {stats['merged']} |",
-        f"| Split | {stats['split']} |",
-        f"| English rewritten | {stats['english_changed']} |",
-        f"| Fixed by audio check | {stats['audio_fixed']} |",
-        f"| With grammar note | {stats['grammar']} |",
-        f"| No audio (mismatch) | {stats['no_audio']} |",
+    metrics = [
+        ("Kept (passed all checks)", "kept"), ("Failed (dropped)", "failed"),
+        ("Skipped (nothing to learn)", "skipped"), ("Merged", "merged"), ("Split", "split"),
+        ("English rewritten", "english_changed"), ("Fixed by audio check", "audio_fixed"),
+        ("With grammar note", "grammar"), ("No audio (mismatch)", "no_audio"),
     ]
+    md = [f"# {cfg['deck_name']} pipeline summary", "", "| Metric | Cards |", "|---|---|",
+          *(f"| {label} | {stats[k]} |" for label, k in metrics)]
     if fail_reasons:
-        md += ["", "## Failure reasons", "", "| Reason | Cards |", "|---|---|"]
-        md += [f"| {r} | {n} |" for r, n in fail_reasons.most_common()]
+        md += ["", "## Failure reasons", "", "| Reason | Cards |", "|---|---|",
+               *(f"| {r} | {n} |" for r, n in fail_reasons.most_common())]
     cfg["summary"].write_text("\n".join(md) + "\n", encoding="utf-8")
     print(f"== summary: {cfg['summary']} (kept={stats['kept']}, failed={stats['failed']})")
 
@@ -130,7 +119,7 @@ def main():
         d.mkdir(parents=True, exist_ok=True)
     source = args.source
     start_idx = STAGES.index("build" if args.build_only else args.start_at)
-    items = videos(source)
+    items = load_video_list(source)
 
     if start_idx <= STAGES.index("fetch"):
         todo = [vid for vid, _ in items if status(vid, source)["state"] not in ("done", "no_format")]
@@ -155,26 +144,26 @@ def main():
         if start_idx <= STAGES.index("cleanup"):
             print("== cleanup (Claude Haiku 5.5)", flush=True)
             run_step("cleanup.py", done)
-            run_step("finalize.py", done, "--jobs", str(args.jobs), quiet=True)
+            finalize.finalize_videos(done, jobs=args.jobs, quiet=True)
 
         if start_idx <= STAGES.index("grade"):
             print("== grade (Gemini Decision 2)", flush=True)
-            run_step("decision_grade.py", done)
-            run_step("decision_grade.py", done, "--non-hsk")
-            run_step("finalize.py", done, "--jobs", str(args.jobs), quiet=True)
+            decision_grade.grade_dirs(done)
+            decision_grade.grade_non_hsk_words(done)
+            finalize.finalize_videos(done, jobs=args.jobs, quiet=True)
 
         if start_idx <= STAGES.index("audio") and not args.no_audio:
             print("== audio check (Gemini Flash + Haiku recheck)", flush=True)
             run_step("audio_check.py", done)
-            run_step("finalize.py", done, "--jobs", str(args.jobs), quiet=True)
+            finalize.finalize_videos(done, jobs=args.jobs, quiet=True)
 
         if start_idx <= STAGES.index("grammar"):
             print("== grammar (Claude Sonnet 5.5)", flush=True)
             run_step("grammar.py", done)
 
         print("== finalize & build deck", flush=True)
-        run_step("finalize.py", done, "--jobs", str(args.jobs), quiet=True)
-        run_step("build_deck.py", done, "--source", source)
+        finalize.finalize_videos(done, jobs=args.jobs, quiet=True)
+        build_deck.build_all(done, source, jobs=args.jobs)
 
     write_reports(items, source, done)
 

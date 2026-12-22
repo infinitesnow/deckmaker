@@ -14,6 +14,13 @@ _TONED = {m: (b, t) for b, ms in TONE_MARKS.items() for t, m in enumerate(ms, 1)
 SPOKEN_VARIANTS = [{"zhei", "zhe"}, {"nei", "na"}, {"nei", "nai"}, {"na", "nai"}]
 _SYLLABLES = None
 
+# Conservative traditional->simplified fixes for texts converted from Traditional Chinese
+# (leaves ambiguous characters like 沈/宁 untouched).
+_TRAD_CHAR = str.maketrans("麽後牠夥於屍紮扞", "么后它伙于尸扎捍")
+_CJK_OR_PUNCT = r"[\u4e00-\u9fff，。！？；：、“”‘’（）《》【】—…]"
+_OPEN_PUNCT = set("“‘「『（【《([")
+_CLOSE_PUNCT = set("，。！？；：、…”’」』）】》—.,?!:;)]")
+
 
 def numeric_to_marks(pron):
     """CC-CEDICT 'Bei3 jing1' / 'nu:3 er2' -> 'běijīng' / 'nǚ'ér'."""
@@ -48,6 +55,51 @@ def fullwidth(pinyin):
     """ASCII sentence punctuation -> full-width ('...', URLs, and decimals kept)."""
     pinyin = pinyin.translate(str.maketrans(",?!:;", "，？！：；"))
     return re.sub(r"(?<!\.)\.(?![A-Za-z0-9.])", "。", pinyin)
+
+
+def normalize_text(s):
+    """Normalize conservative Traditional variants and stray whitespace around CJK/punct."""
+    s = s.translate(_TRAD_CHAR)
+    s = re.sub(r"乾(?!坤|隆)", "干", s)
+    s = s.replace("藉着", "借着").replace("彷佛", "仿佛")
+    s = re.sub(rf"(?<={_CJK_OR_PUNCT})\s+(?={_CJK_OR_PUNCT})", "", s)
+    return s.strip()
+
+
+def _cap_first(s):
+    m = re.search(r"[A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜĀÁǍÀĒÉĚÈĪÍǏÌŌÓǑÒŪÚǓÙǕǗǙǛ]", s)
+    return s[:m.start()] + s[m.start()].upper() + s[m.start() + 1:] if m else s
+
+
+def _token_pinyin(tok, dic):
+    if len(tok) >= 2:
+        cands = dic.candidates(tok)
+        if cands and len({c[0] for c in cands}) == 1:
+            ced = dic.cedict.get(tok, [])
+            is_proper = bool(ced) and all(e[2] for e in ced) and not any("surname" in g for e in ced for g in e[1])
+            return _cap_first(cands[0][0]) if is_proper else cands[0][0]
+    return "".join(("'" + s if i and s[:1] in "aeoāáǎàēéěèōóǒò" else s)
+                   for i, s in enumerate(x[0] for x in py(tok, style=Style.TONE)))
+
+
+def prefetch_pinyin(hanzi, dic):
+    """Generate baseline word-spaced pinyin via jieba + CC-CEDICT/pypinyin."""
+    import jieba
+    out = []
+    for tok in jieba.cut(hanzi):
+        if not tok.strip():
+            continue
+        if CJK_RE.search(tok):
+            out.append((" " if out and out[-1][-1] not in _OPEN_PUNCT else "") + _token_pinyin(tok, dic))
+        else:
+            for ch in tok:
+                if ch in _CLOSE_PUNCT:
+                    out.append(ch)
+                elif ch in _OPEN_PUNCT:
+                    out.append((" " if out and out[-1][-1] not in _OPEN_PUNCT else "") + ch)
+                elif ch.strip():
+                    out.append((" " if out and out[-1][-1] not in _OPEN_PUNCT and not out[-1][-1].isalnum() else "") + ch)
+    return _cap_first(fullwidth("".join(out).strip()))
 
 
 def _letters(s):

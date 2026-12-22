@@ -4,6 +4,7 @@ and HSK levelling.
 Entry choices use the model's own string tokens ('A'..'F', 'NAME', or '') and
 1-based gloss numbers ([1, 2]) throughout—no sentinel integer conversions.
 """
+import functools
 import json
 import re
 from pathlib import Path
@@ -15,6 +16,7 @@ from pinyin import BREVE_TO_CARON, INTERJECTIONS, numeric_to_marks, pinyin_agree
 
 LEVELS = ["1", "2", "3", "4", "5", "6", "7-9"]
 LEVEL_NUM = {"1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7-9": 7}
+HSK_BANDS = ("HSK2", "HSK3", "HSK4", "HSK5", "HSK6", "HSK7-9")
 UNKNOWN = 99
 NON_HSK_LEVELS_PATH = RESOURCES / "non_hsk_levels.json"
 
@@ -29,19 +31,16 @@ MIN_CUE_SECONDS = 0.2
 MIN_AGREEMENT = 0.6
 
 
+@functools.lru_cache(maxsize=1)
 def load_hsk():
     info = {}
     for lv in LEVELS:
         for e in json.loads((RESOURCES / "hsk" / f"{lv}.json").read_text(encoding="utf-8")):
             w = e["simplified"]
-            if w in info:
-                continue
-            form = e["forms"][0]
-            info[w] = {
-                "level": LEVEL_NUM[lv],
-                "pinyin": form["transcriptions"]["pinyin"],
-                "gloss": "; ".join(form["meanings"][:2]),
-            }
+            if w not in info:
+                f = e["forms"][0]
+                info[w] = {"level": LEVEL_NUM[lv], "pinyin": f["transcriptions"]["pinyin"],
+                           "gloss": "; ".join(f["meanings"][:2])}
     for w, e in list(info.items()):
         if len(w) > 1 and w.endswith("儿") and w[:-1] not in info:
             info[w[:-1]] = e
@@ -59,6 +58,7 @@ def _clean_gloss(g):
     return re.sub(r"\s{2,}", " ", g).strip()
 
 
+@functools.lru_cache(maxsize=1)
 def load_cedict():
     entries = {}
     for line in (RESOURCES / "dict" / "cedict.txt").read_text(encoding="utf-8").splitlines():
@@ -121,13 +121,8 @@ def load_non_hsk_levels(path=NON_HSK_LEVELS_PATH):
     """Load Gemini-Decision-graded difficulty levels for non-HSK words -> {word: int}."""
     data = load_json(path, {})
     words = data.get("words", data) if isinstance(data, dict) else {}
-    out = {}
-    for w, v in words.items():
-        if isinstance(v, dict) and isinstance(v.get("level"), int):
-            out[w] = v["level"]
-        elif isinstance(v, int):
-            out[w] = v
-    return out
+    return {w: (v["level"] if isinstance(v, dict) else v) for w, v in words.items()
+            if (isinstance(v, dict) and isinstance(v.get("level"), int)) or isinstance(v, int)}
 
 
 def sentence_level(words):
@@ -140,10 +135,15 @@ def sentence_level(words):
             has_unknown or max_lv > 0)
 
 
-def level_name(lv, merge_34=False):
-    band = ("HSK2" if lv <= 2 else "HSK3" if lv == 3 else "HSK4" if lv == 4
+def exact_hsk_level(word):
+    """Official HSK 3.0 level of `word` (1..7), or UNKNOWN if not directly in HSK 3.0."""
+    h = load_hsk().get(word)
+    return h["level"] if h else UNKNOWN
+
+
+def level_name(lv):
+    return ("HSK2" if lv <= 2 else "HSK3" if lv == 3 else "HSK4" if lv == 4
             else "HSK5" if lv == 5 else "HSK6" if lv == 6 else "HSK7-9")
-    return "HSK3-4" if merge_34 and band in ("HSK3", "HSK4") else band
 
 
 def cue_skip_reason(cue):
@@ -200,39 +200,49 @@ class Dictionary:
 
     def exact_hsk_level(self, word):
         """Official HSK 3.0 level of `word` (1..7), or UNKNOWN if not directly in HSK 3.0."""
-        h = self.hsk.get(word)
-        return h["level"] if h else UNKNOWN
+        return exact_hsk_level(word)
+
+    def is_dict_word(self, word):
+        """True when `word` is an actual CC-CEDICT or HSK 3.0 headword."""
+        return word in self.cedict or word in self.hsk
+
+    def split_compound(self, word, *, keep_unmatched=False, include_names=False):
+        """Greedy longest-match decomposition of `word` into dictionary subwords
+        (excluding the whole word itself). When `keep_unmatched=True`, unmatched
+        single characters are preserved in order so the result spells `word`."""
+        has_entry = self.candidates if include_names else self.is_dict_word
+        out, i, n = [], 0, len(word)
+        while i < n:
+            hit = next((word[i:j] for j in range(n, i, -1) if (i, j) != (0, n) and has_entry(word[i:j])), None)
+            if hit:
+                out.append(hit)
+                i += len(hit)
+            else:
+                if keep_unmatched:
+                    out.append(word[i])
+                i += 1
+        return out
 
     def word_info(self, word):
+        def row(py, lv, gloss, is_name=False):
+            return {"word": word, "pinyin": py, "level": lv, "gloss": gloss, "is_name": is_name}
         if all(c in INTERJECTIONS for c in word):
-            return {"word": word, "pinyin": word_pinyin(word), "level": 0,
-                    "gloss": "(interjection)", "is_name": False}
+            return row(word_pinyin(word), 0, "(interjection)")
         if word in self.names:
-            return {"word": word, "pinyin": word_pinyin(word), "level": 0,
-                    "gloss": self.names[word], "is_name": True}
-        h = self.hsk.get(word)
-        if h:
-            cands = self.cedict.get(word, [])
-            proper = bool(cands) and all(e[2] for e in cands)
-            return {"word": word, "pinyin": h["pinyin"], "level": h["level"],
-                    "gloss": h["gloss"], "is_name": proper}
-        cands = self.cedict.get(word)
+            return row(word_pinyin(word), 0, self.names[word], True)
+        cands = self.cedict.get(word, [])
+        if h := self.hsk.get(word):
+            return row(h["pinyin"], h["level"], h["gloss"], bool(cands) and all(e[2] for e in cands))
         ced = next((x for x in cands if not x[2]), cands[0]) if cands else None
+        ced_gloss = "; ".join(ced[1][:2]) if ced else ""
         if ced and ced[2]:
-            return {"word": word, "pinyin": word_pinyin(word), "level": 0,
-                    "gloss": "; ".join(ced[1][:2]), "is_name": True}
+            return row(word_pinyin(word), 0, ced_gloss, True)
         if word in self.non_hsk:
-            gloss = "; ".join(ced[1][:2]) if ced else ""
-            return {"word": word, "pinyin": word_pinyin(word), "level": self.non_hsk[word],
-                    "gloss": gloss, "is_name": False}
-        lv = self.decompose_level(word)
-        if lv is not None:
-            gloss = "; ".join(ced[1][:2]) if ced else "; ".join(
-                filter(None, (self.hsk.get(c, {}).get("gloss") for c in word)))
-            return {"word": word, "pinyin": word_pinyin(word), "level": lv,
-                    "gloss": gloss, "is_name": False}
-        return {"word": word, "pinyin": word_pinyin(word), "level": UNKNOWN,
-                "gloss": "; ".join(ced[1][:2]) if ced else "", "is_name": False}
+            return row(word_pinyin(word), self.non_hsk[word], ced_gloss)
+        if (lv := self.decompose_level(word)) is not None:
+            gloss = ced_gloss or "; ".join(filter(None, (self.hsk.get(c, {}).get("gloss") for c in word)))
+            return row(word_pinyin(word), lv, gloss)
+        return row(word_pinyin(word), UNKNOWN, ced_gloss)
 
     def candidates(self, word):
         """-> [(pinyin_marks, [gloss])]; [] if in no dictionary."""

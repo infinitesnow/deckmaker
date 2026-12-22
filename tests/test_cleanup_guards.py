@@ -231,6 +231,38 @@ def test_mark_names_does_not_nest_spans():
     assert BD.mark_names(card) == "<span class='name'>小猪佩奇</span>和<span class='name'>佩奇</span>"
 
 
+def test_format_timestamp_and_source_footer():
+    assert BD.format_timestamp(0.6) == "00:00:00"
+    assert BD.format_timestamp("5.90") == "00:00:05"
+    assert BD.format_timestamp("98.20") == "00:01:38"
+    assert BD.format_timestamp("3602.60") == "01:00:02"
+
+    card = {
+        "start": 98.2,
+        "sources": [["98.20", 0, 12], ["101.20", 0, 8]],
+        "hanzi_orig": "原来<字>",
+    }
+    footer = BD.format_source("Mandarin Corner", "8EXHCbzYHq0", 'A & "B" Video', card)
+    assert footer == (
+        "Mandarin Corner · "
+        "<a href='https://www.youtube.com/watch?v=8EXHCbzYHq0&amp;t=98s'>A &amp; &quot;B&quot; Video</a> · "
+        "<a href='https://www.youtube.com/watch?v=8EXHCbzYHq0&amp;t=98s'>@00:01:38</a> "
+        "<a href='https://www.youtube.com/watch?v=8EXHCbzYHq0&amp;t=101s'>@00:01:41</a>"
+        "<br>Original: 原来&lt;字&gt;"
+    )
+
+    zero_card = {"start": 0.6, "sources": [["0.60", 0, 5]]}
+    zero_footer = BD.format_source("Mandarin Corner", "abc12345678", "", zero_card)
+    assert zero_footer == (
+        "Mandarin Corner · "
+        "<a href='https://www.youtube.com/watch?v=abc12345678'>abc12345678</a> · "
+        "<a href='https://www.youtube.com/watch?v=abc12345678'>@00:00:00</a>"
+    )
+
+    titles = BD.load_titles("mc")
+    assert titles["8EXHCbzYHq0"].startswith('The Rise of the Chinese "Passport Bros"?')
+
+
 def test_claude_batch_keeps_unclaimed_results(tmp_path):
     import json
     from types import SimpleNamespace

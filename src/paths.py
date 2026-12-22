@@ -2,8 +2,8 @@
 
   videos/<source>/<id>/        one folder per video; source = mc | peppa
       audio.mka, status.json, sample.jpg, subs/    downloaded
-      cues.json -> classified.json -> cards.json   stages
-      passes/   asr, cleanup, audio_check, grammar, split_times (.json)
+      cues.json -> cards.json                      stages
+      passes/   asr, cleanup, decision, audio_check, grammar, split_times (.json)
       clips/    deck clips (clips/check/: clips sent to audio_check)
   out/decks/    .apkg files
   out/reports/  per-run reports (report.tsv, *_summary.md)
@@ -26,8 +26,14 @@ YTDLP = Path.home() / "yt-dlp" / "yt-dlp.sh"
 
 CJK_RE = re.compile(r"[一-鿿]")
 
-# Single source of truth for per-deck settings (used by run.py, classify,
-# cleanup, audio_check, finalize, and build_deck).
+
+def cjk(s):
+    """Extract only CJK characters from `s`."""
+    return "".join(CJK_RE.findall(s))
+
+
+# Single source of truth for per-deck settings (used by run.py, cleanup,
+# audio_check, finalize, and build_deck).
 DECKS = {
     "mc": {
         "list": RESOURCES / "videos.txt",
@@ -36,7 +42,6 @@ DECKS = {
         "names": None,
         "deck_name": "Mandarin Corner",
         "tag": "mc",
-        "merge_34": False,
         "names_in_listening": False,
         "out": DECKS_DIR / "mandarin_corner.apkg",
         "report": REPORTS / "report.tsv",
@@ -49,7 +54,6 @@ DECKS = {
         "names": RESOURCES / "peppa_names.tsv",
         "deck_name": "Peppa Pig",
         "tag": "peppa_pig",
-        "merge_34": True,
         "names_in_listening": True,
         "out": DECKS_DIR / "peppa_pig.apkg",
         "report": REPORTS / "peppa_report.tsv",
@@ -96,6 +100,25 @@ def batch_state_path(prefix, video_dirs):
 
 def cue_key(cue):
     return f"{cue['start']:.2f}"
+
+
+def matches_keys(keys, only, name):
+    """True when `only` is None or all `keys` belong to `only[name]`."""
+    return only is None or set(keys) <= set(only.get(name, ()))
+
+
+def load_video_list(source):
+    """Parse DECKS[source]['list'] -> [(video_id, title), ...]."""
+    list_path = DECKS[source]["list"]
+    if not list_path.exists():
+        return []
+    out = []
+    for line in list_path.read_text(encoding="utf-8").splitlines():
+        vid, _, comment = line.partition("#")
+        vid = vid.strip()
+        if vid:
+            out.append((vid, comment.split("|", 1)[-1].strip()))
+    return out
 
 
 def load_json(path, default=None):

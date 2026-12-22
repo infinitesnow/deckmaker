@@ -13,8 +13,10 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-from dictionary import LETTERS, MAX_PICKED_GLOSSES, dict_for, sentence_level, source_cues
-from paths import CJK_RE, cue_key, load_json, pass_path, write_json
+from annotate import check_words as _check_words, norm_words
+from dictionary import dict_for, sentence_level, source_cues
+from media import PAD_BEFORE
+from paths import CJK_RE, cjk, cue_key, load_json, pass_path, write_json
 from pinyin import fullwidth, generated_pinyin, pinyin_fits, reading_mismatches
 
 SENTENCE_END = "。！？!?…"
@@ -24,10 +26,6 @@ FLAG_FIELDS = ["hanzi", "pinyin", "english", "words", "boundary"]
 # ---------------------------------------------------------------- text & windows
 def significant(s):
     return [c for c in s if CJK_RE.match(c) or (c.isalnum() and c.isascii())]
-
-
-def cjk(s):
-    return "".join(CJK_RE.findall(s))
 
 
 def piece_text(hanzi, a, b):
@@ -88,45 +86,6 @@ def card_id(pieces):
 
 
 # ---------------------------------------------------------------- model validation
-def _check_words(ws, dic, listed_words=None, allow_blank=False):
-    """Validate [{w, entry, glosses}] -> (problems, breakdown_rows)."""
-    problems, rows = [], []
-    for x in ws:
-        w = x["w"]
-        e = (x.get("entry") or "").strip().upper()
-        gl = x.get("glosses") or []
-        if e == "NAME" or w in dic.names:
-            rows.append(dic.word(w, "NAME" if e == "NAME" else "", []))
-            continue
-        cands = dic.candidates(w)
-        if not cands:
-            if dic.glued(w):
-                problems.append(f'{w}: not a dictionary word; split it or use entry "NAME" if it\'s a name.')
-            elif e:
-                problems.append(f'{w}: not in the dictionary, so entry must be "".')
-            rows.append(dic.word(w, "", []))
-            continue
-        last = LETTERS[len(cands) - 1]
-        if not e:
-            if not allow_blank:
-                hint = "" if (listed_words is None or w in listed_words) else " (entries listed below)"
-                problems.append(f'{w}: no entry chosen. Pick A-{last}{hint}, split it, use "NAME", or keep "" if none fits.')
-            rows.append(dic.word(w, "", []))
-            continue
-        idx = LETTERS.index(e) if len(e) == 1 and e in LETTERS else -1
-        if not (0 <= idx < len(cands)):
-            problems.append(f"{w}: there is no entry {e}; entries are A-{last}.")
-            rows.append(dic.word(w))
-            continue
-        n_gl = len(cands[idx][1])
-        if not gl or any(not 1 <= k <= n_gl for k in gl):
-            problems.append(f"{w}: entry {e} has glosses 1-{n_gl}; you gave {gl}.")
-        elif len(gl) > MAX_PICKED_GLOSSES:
-            problems.append(f"{w}: picked {len(gl)} glosses; pick only the 1-2 senses that fit this card.")
-        rows.append(dic.word(w, e, gl))
-    return problems, rows
-
-
 MIN_SPLIT_CJK = 4
 
 
@@ -160,7 +119,7 @@ def pick_problems(w, result, dic, single_card=False):
             out.append(f"Card {n}: pinyin must not be empty.")
         elif not pinyin_fits(rebuilt, py):
             out.append(f"Card {n}: pinyin {py!r} doesn't read the hanzi syllable by syllable.")
-        ws = [x for x in g.get("words", []) if CJK_RE.search(x["w"])]
+        ws = norm_words(g.get("words", []))
         if "".join(x["w"] for x in ws) != cjk(rebuilt):
             out.append(f"Card {n}: the words must spell the card's hanzi, in order.")
             continue
@@ -194,7 +153,6 @@ class Cutter:
         est = cue["start"] + (cue["end"] - cue["start"]) * len(head) / max(1, len(chars))
         try:
             import asr
-            from build_deck import PAD_BEFORE
             if self.rec is None:
                 self.rec = asr.make_recognizer(2)
             t0 = max(0, cue["start"] - PAD_BEFORE)
@@ -281,7 +239,7 @@ class Finalizer:
         pinyin = fullwidth(g.get("pinyin", "").strip()) or generated_pinyin(hanzi)
         english = g.get("english", "").strip() or " ".join(c.get("english", "") for c in srcs).strip()
 
-        ws = [x for x in g.get("words", []) if CJK_RE.search(x["w"])]
+        ws = norm_words(g.get("words", []))
         bad_picks = []
         if ws and "".join(x["w"] for x in ws) == cjk(hanzi):
             bad_picks, words = _check_words(ws, self.dic, allow_blank=allow_blank)
@@ -289,6 +247,8 @@ class Finalizer:
             words = self.dic.default_words(hanzi)
             if ws:
                 bad_picks = ["words don't spell the card"]
+            elif g and not failed:
+                bad_picks = ["missing words"]
 
         if g.get("flag") or bad_picks:
             flags["model"] = "; ".join(filter(None, [g.get("flag", "").strip(), *bad_picks]))
@@ -383,7 +343,7 @@ class Finalizer:
                 tpy = fullwidth(text["pinyin"].strip())
                 if pinyin_fits(hanzi, tpy):
                     card["pinyin"] = tpy
-            ws = [x for x in text.get("words", []) if CJK_RE.search(x["w"])]
+            ws = norm_words(text.get("words", []))
             if "".join(x["w"] for x in ws) == cjk(hanzi):
                 _, card["words"] = _check_words(ws, self.dic, allow_blank=True)
             elif "hanzi" in applied:
@@ -432,10 +392,24 @@ def finalize_video(vdir):
     vdir = Path(vdir)
     cards = Finalizer(dict_for(vdir)).video(vdir)
     write_json(vdir / "cards.json", cards, ensure_ascii=False, indent=1)
-    cnt = lambda f: sum(1 for c in cards if f(c))
-    return (f"{vdir.name}: {len(cards)} cards, {cnt(lambda c: c['merged'])} merged, "
-            f"{cnt(lambda c: c['split'])} split, {cnt(lambda c: c['flags'])} flagged, "
-            f"{cnt(lambda c: c.get('fail'))} fail, {cnt(lambda c: c['needs_grammar'])} need grammar")
+    merged = sum(bool(c["merged"]) for c in cards)
+    split = sum(bool(c["split"]) for c in cards)
+    flagged = sum(bool(c["flags"]) for c in cards)
+    failed = sum(bool(c.get("fail")) for c in cards)
+    gram = sum(bool(c["needs_grammar"]) for c in cards)
+    return f"{vdir.name}: {len(cards)} cards, {merged} merged, {split} split, {flagged} flagged, {failed} fail, {gram} need grammar"
+
+
+def finalize_videos(video_dirs, *, jobs=6, quiet=False):
+    video_dirs = list(video_dirs)
+    if jobs <= 1 or len(video_dirs) <= 1:
+        lines = [finalize_video(vdir) for vdir in video_dirs]
+    else:
+        with ProcessPoolExecutor(jobs) as pool:
+            lines = list(pool.map(finalize_video, video_dirs))
+    if not quiet:
+        for line in lines:
+            print(line, flush=True)
 
 
 def main():
@@ -443,13 +417,7 @@ def main():
     ap.add_argument("video_dirs", type=Path, nargs="+")
     ap.add_argument("--jobs", type=int, default=6)
     args = ap.parse_args()
-    if args.jobs <= 1 or len(args.video_dirs) == 1:
-        for vdir in args.video_dirs:
-            print(finalize_video(vdir), flush=True)
-        return
-    with ProcessPoolExecutor(args.jobs) as pool:
-        for line in pool.map(finalize_video, args.video_dirs):
-            print(line, flush=True)
+    finalize_videos(args.video_dirs, jobs=args.jobs)
 
 
 if __name__ == "__main__":

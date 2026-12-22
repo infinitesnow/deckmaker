@@ -23,6 +23,19 @@ def make_ocr(threads=8):
     return run
 
 
+def crop_and_upscale(ink, pad=24, *, require_cols=False):
+    """Horizontally crop grayscale `ink` to its text extent, convert to BGR, and 2x upscale."""
+    import cv2
+    import numpy as np
+    cols = np.where((ink >= 128).sum(axis=0) >= 2)[0]
+    if len(cols):
+        ink = ink[:, max(0, cols[0] - pad):cols[-1] + pad + 1]
+    elif require_cols:
+        return None
+    return cv2.resize(cv2.merge([ink, ink, ink]), None, fx=2.0, fy=2.0,
+                      interpolation=cv2.INTER_CUBIC)
+
+
 def merge_seams(row):
     """Remove text read twice where two neighbouring boxes on a line overlap
     (e.g. '哦，' + '，那再猜一下'). The repeat is dropped only if the boxes'

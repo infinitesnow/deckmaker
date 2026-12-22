@@ -26,7 +26,7 @@ from dictionary import Dictionary, NON_HSK_LEVELS_PATH, level_name  # noqa: E402
 from finalize import finalize_video  # noqa: E402
 from paths import load_json, pass_path, write_json  # noqa: E402
 
-DEFAULT_MODEL = "gemini-decision-2"
+DEFAULT_MODEL = llm.DECISION_MODEL
 DECISION_VERSION = 1
 NON_HSK_VERSION = 3
 CARDS_PER_CALL = 250  # 3 questions/card = 750 <= 1000 max questions/call
@@ -116,46 +116,23 @@ def parse_batch_answers(batch, answers, *, include_audio=True,
 
 def grade_dirs(dirs, *, is_ebook=False, model=DEFAULT_MODEL, jobs=4, redo=False, dry_run=False,
                audio_thresh=AUDIO_THRESH, grammar_thresh=GRAMMAR_THRESH, junk_thresh=JUNK_THRESH):
-    todo = []  # [((dpath, cid), card)]
-    saved_by_dir = {}
-
-    for d in dirs:
-        d = Path(d)
-        cards_path = d / "cards.json"
-        if not is_ebook and not cards_path.exists():
+    todo, saved_by_dir = [], {}
+    for d in map(Path, dirs):
+        if not is_ebook and not (d / "cards.json").exists():
             finalize_video(d)
-        cards = load_json(cards_path, [])
-        dpath = (d / "passes" / "decision.json") if is_ebook else pass_path(d, "decision.json")
+        dpath = pass_path(d, "decision.json")
         saved = load_json(dpath)
         saved_by_dir[d] = (dpath, saved)
-        for c in cards:
-            if c.get("skip"):
+        for c in load_json(d / "cards.json", []):
+            if c.get("skip") or not c.get("hanzi") or not c.get("english"):
                 continue
-            # Only grade cards that have hanzi/english (ignore uncleaned/hard-failed text cards)
-            if not c.get("hanzi") or not c.get("english"):
-                continue
-            cid = c["id"]
-            prev = saved.get(cid)
-            if (not redo and prev and prev.get("version") == DECISION_VERSION
-                    and prev.get("hanzi") == c["hanzi"]):
-                continue
-            todo.append(((d, cid), c))
+            prev = saved.get(c["id"])
+            if redo or not prev or prev.get("version") != DECISION_VERSION or prev.get("hanzi") != c["hanzi"]:
+                todo.append(((d, c["id"]), c))
 
-    reqs, batches = [], {}
     include_audio = not is_ebook
-    for i in range(0, len(todo), CARDS_PER_CALL):
-        batch = todo[i:i + CARDS_PER_CALL]
-        rid = f"d{i}"
-        batches[rid] = batch
-        reqs.append(build_decision_request(rid, batch, include_audio=include_audio))
 
-    print(f"{len(todo)} cards across {len(dirs)} dirs -> {len(reqs)} decision calls ({model})", file=sys.stderr)
-    if dry_run:
-        if reqs:
-            print(f"--- {reqs[0].id} ({len(reqs[0].questions)} questions)\n{reqs[0].input[:2500]}")
-        return
-
-    def save(results):
+    def on_batch(batches, results):
         touched = set()
         for rid, ans in results.items():
             for (d, cid), rec in parse_batch_answers(
@@ -165,10 +142,13 @@ def grade_dirs(dirs, *, is_ebook=False, model=DEFAULT_MODEL, jobs=4, redo=False,
                 saved_by_dir[d][1][cid] = rec
                 touched.add(d)
         for d in touched:
-            dpath, saved = saved_by_dir[d]
-            write_json(dpath, saved, ensure_ascii=False, indent=1, sort_keys=True)
+            write_json(saved_by_dir[d][0], saved_by_dir[d][1], ensure_ascii=False, indent=1, sort_keys=True)
 
-    llm.run_decisions(reqs, save, model=model, jobs=jobs)
+    llm.run_decision_batches(
+        todo, CARDS_PER_CALL, "d", lambda rid, b: build_decision_request(rid, b, include_audio=include_audio),
+        on_batch, model=model, jobs=jobs, dry_run=dry_run,
+        label=f"{len(todo)} cards across {len(dirs)} dirs",
+    )
 
 
 def build_non_hsk_request(rid, batch):
@@ -215,44 +195,26 @@ def collect_non_hsk_words(dirs, dic, *, only_low_cards=True):
 def grade_non_hsk_words(dirs, *, out_path=NON_HSK_LEVELS_PATH, model=DEFAULT_MODEL, jobs=4,
                         redo=False, dry_run=False, only_low_cards=True):
     """Grade unseen non-HSK words via Gemini Decision 2 -> resources/non_hsk_levels.json."""
-    dic = Dictionary()
-    found = collect_non_hsk_words(dirs, dic, only_low_cards=only_low_cards)
-    saved = load_json(out_path, {})
-    prev_words = saved.get("words", {}) if not redo else {}
-    # Reuse already-graded hsk2/hsk3/hsk4/hsk5/hsk6-9 entries; re-grade legacy "hsk5+" entries
-    words_map = {w: v for w, v in prev_words.items()
-                 if isinstance(v, dict) and v.get("band") in NON_HSK_BAND_LEVEL}
-
+    found = collect_non_hsk_words(dirs, Dictionary(), only_low_cards=only_low_cards)
+    prev_words = {} if redo else load_json(out_path, {}).get("words", {})
+    words_map = {w: v for w, v in prev_words.items() if isinstance(v, dict) and v.get("band") in NON_HSK_BAND_LEVEL}
     todo = [(w, gloss, sample) for w, (gloss, sample) in sorted(found.items()) if w not in words_map]
-    reqs, batches = [], {}
-    for i in range(0, len(todo), WORDS_PER_CALL):
-        batch = todo[i:i + WORDS_PER_CALL]
-        rid = f"nh{i}"
-        batches[rid] = batch
-        reqs.append(build_non_hsk_request(rid, batch))
 
-    print(f"{len(todo)} unseen non-HSK words (of {len(found)} found) -> {len(reqs)} decision call(s) ({model})",
-          file=sys.stderr)
-    if dry_run:
-        if reqs:
-            print(f"--- {reqs[0].id} ({len(reqs[0].questions)} questions)\n{reqs[0].input[:2500]}")
-        return words_map
-
-    def save(results):
+    def on_batch(batches, results):
         for rid, ans in results.items():
             for i, (w, _, _) in enumerate(batches[rid], 1):
                 a = ans.get(f"w{i}") or {}
-                band = a.get("choice")
-                if band in NON_HSK_BAND_LEVEL:
-                    words_map[w] = {
-                        "band": band,
-                        "level": NON_HSK_BAND_LEVEL[band],
-                        "conf": round(float(a.get("confidence", 0.0)), 4),
-                    }
+                if (band := a.get("choice")) in NON_HSK_BAND_LEVEL:
+                    words_map[w] = {"band": band, "level": NON_HSK_BAND_LEVEL[band],
+                                    "conf": round(float(a.get("confidence", 0.0)), 4)}
         write_json(out_path, {"version": NON_HSK_VERSION, "model": model, "words": words_map},
                    ensure_ascii=False, indent=1, sort_keys=True)
 
-    llm.run_decisions(reqs, save, model=model, jobs=jobs)
+    llm.run_decision_batches(
+        todo, WORDS_PER_CALL, "nh", build_non_hsk_request, on_batch,
+        model=model, jobs=jobs, dry_run=dry_run,
+        label=f"{len(todo)} unseen non-HSK words (of {len(found)} found)",
+    )
     return words_map
 
 

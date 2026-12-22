@@ -18,6 +18,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 TESTDATA = ROOT / "tests" / "data"
 sys.path.insert(0, str(ROOT / "src"))
+from media import youtube_url  # noqa: E402
 from paths import YTDLP  # noqa: E402
 from process_video import N_SAMPLES, VIDEO_FMT, grab_frame, stream_info  # noqa: E402
 
@@ -28,7 +29,7 @@ def fetch_clip(rel, spec, force=False):
         return "cached"
     out.parent.mkdir(parents=True, exist_ok=True)
     start, end = spec["start"], spec["start"] + spec["duration"]
-    url = f"https://www.youtube.com/watch?v={spec['id']}"
+    url = youtube_url(spec["id"])
     if out.exists():
         out.unlink()
     subprocess.run(

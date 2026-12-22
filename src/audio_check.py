@@ -12,14 +12,15 @@ import sys
 from pathlib import Path
 
 import llm
-from build_deck import slice_audio
-from cleanup import SCHEMA as TEXT_SCHEMA, reask_prompt, system_for
+from annotate import expand_dict_words, reask_prompt
+from cleanup import SCHEMA as TEXT_SCHEMA, system_for
 from dictionary import dict_for
 from finalize import finalize_video, pick_problems
-from paths import batch_state_path, load_json, pass_path, write_json
+from media import slice_audio
+from paths import batch_state_path, load_json, matches_keys, pass_path, write_json
 
-DEFAULT_BACKEND = "gemini:gemini-3.8-flash"
-TEXT_BACKEND = "claude-batch:claude-haiku-5-5"
+DEFAULT_BACKEND = llm.GEMINI_AUDIO_BACKEND
+TEXT_BACKEND = llm.HAIKU_BACKEND
 
 SYSTEM = """You check one Mandarin flashcard against its audio clip. The clip was cut around the card's subtitle, so it may start or end with a word or two of the neighbouring lines: those are not part of the card.
 
@@ -57,7 +58,7 @@ def _load_cards(vdir):
 
 def _recheck_prompt(c, before, after, dic, locked_py):
     ws = dic.segment(c["hanzi"])
-    all_w = list(dict.fromkeys(ws + [y for x in ws for y in dic.glued(x)]))
+    all_w = expand_dict_words(ws, dic)
     py_rule = (f"Keep this exact pinyin ({c['pinyin']}) and pick matching dictionary entries."
                if locked_py else "Write proper spaced pinyin for this hanzi and pick matching entries.")
     return "\n".join([
@@ -79,7 +80,7 @@ def recheck(args, video_dirs, only=None):
         for i, c in enumerate(cards):
             if not c.get("needs_recheck") or c.get("skip"):
                 continue
-            if only is not None and not {k for k, _, _ in c["sources"]} <= set(only.get(vdir.name, ())):
+            if not matches_keys([k for k, _, _ in c["sources"]], only, vdir.name):
                 continue
             w = [{"start": c["start"], "hanzi": c["hanzi"], "words": dic.default_words(c["hanzi"])}]
             first = _recheck_prompt(c, cards[i - 1]["hanzi"] if i else "",
@@ -90,9 +91,7 @@ def recheck(args, video_dirs, only=None):
     print(f"{len(todo)} changed cards: English and words from Haiku", file=sys.stderr)
     if not todo:
         return
-    attempt = [1]
-
-    def save_text(results):
+    def save_text(results, attempt):
         by_video, unclaimed = {}, []
         for rid, ans in results.items():
             if rid not in todo:
@@ -102,12 +101,12 @@ def recheck(args, video_dirs, only=None):
             cards_out = ans.get("cards") or []
             got = cards_out[0] if len(cards_out) == 1 else {}
             by_video.setdefault(vdir, {})[c["id"]] = {
-                "input_hanzi": c["hanzi"],
-                "hanzi": got.get("hanzi", ""), "pinyin": got.get("pinyin", "").strip() or c["pinyin"],
+                "input_hanzi": c["hanzi"], "hanzi": got.get("hanzi", ""),
+                "pinyin": got.get("pinyin", "").strip() or c["pinyin"],
                 "english": got.get("english", "").strip(), "words": got.get("words", []),
                 "needs_grammar": bool(got.get("needs_grammar")),
                 "grammar_focus": got.get("grammar_focus", "").strip(),
-                "problems": pick_problems(w, ans, dic, single_card=True), "attempt": attempt[0], "raw": ans,
+                "problems": pick_problems(w, ans, dic, single_card=True), "attempt": attempt, "raw": ans,
             }
         for vdir, vs in by_video.items():
             path = pass_path(vdir, "audio_check.json")
@@ -118,24 +117,28 @@ def recheck(args, video_dirs, only=None):
             write_json(path, done, ensure_ascii=False, indent=1, sort_keys=True)
         return unclaimed
 
-    backend = llm.sync_backend(args.text_backend) if (args.sample or args.keys) else args.text_backend
-    reqs = [llm.Request(rid, sys_p, first, TEXT_SCHEMA)
-            for rid, (_, c, _, first, _, sys_p, fix) in todo.items()
-            if not ((fix.get("text") or {}).get("input_hanzi", (fix.get("text") or {}).get("hanzi")) == c["hanzi"]
-                    and (fix.get("text") or {}).get("attempt", 0) >= 1)]
-    llm.run(reqs, backend, save_text, effort="low", jobs=args.jobs,
-            verbose=bool(args.sample), state=batch_state_path("audio_recheck", video_dirs))
+    def build_reask():
+        by_vdir = {vdir: load_json(pass_path(vdir, "audio_check.json"))
+                   for vdir, *_ in todo.values()}
+        out = []
+        for rid, (vdir, c, w, first, dic, sys_p, _) in todo.items():
+            t = (by_vdir[vdir].get(c["id"]) or {}).get("text") or {}
+            if t.get("attempt", 0) < 2 and t.get("problems") and t.get("raw"):
+                out.append(llm.Request(rid, sys_p, reask_prompt(first, w, t["raw"], t["problems"], dic), TEXT_SCHEMA))
+        print(f"{len(out)} asked again", file=sys.stderr)
+        return out
 
-    reask_reqs = []
-    for rid, (vdir, c, w, first, dic, sys_p, _) in todo.items():
-        t = (load_json(pass_path(vdir, "audio_check.json")).get(c["id"]) or {}).get("text") or {}
-        if t.get("attempt", 0) < 2 and t.get("problems") and t.get("raw"):
-            reask_reqs.append(llm.Request(rid, sys_p, reask_prompt(first, w, t["raw"], t["problems"], dic), TEXT_SCHEMA))
-    print(f"{len(reask_reqs)} asked again", file=sys.stderr)
-    if reask_reqs:
-        attempt[0] = 2
-        llm.run(reask_reqs, backend, save_text, effort="low", jobs=args.jobs,
-                verbose=bool(args.sample), state=batch_state_path("audio_recheck_again", video_dirs))
+    backend = llm.resolve_backend(args.text_backend, sync=bool(args.sample or args.keys))
+    reqs = []
+    for rid, (_, c, _, first, _, sys_p, fix) in todo.items():
+        t = fix.get("text") or {}
+        if not (t.get("input_hanzi", t.get("hanzi")) == c["hanzi"] and t.get("attempt", 0) >= 1):
+            reqs.append(llm.Request(rid, sys_p, first, TEXT_SCHEMA))
+    llm.run_with_reask(
+        reqs, build_reask, save_text, backend, effort="low", jobs=args.jobs, verbose=bool(args.sample),
+        state1=batch_state_path("audio_recheck", video_dirs),
+        state2=batch_state_path("audio_recheck_again", video_dirs),
+    )
 
 
 def main():
@@ -158,7 +161,7 @@ def main():
         for i, c in enumerate(cards):
             if not c["flags"] or c["skip"]:
                 continue
-            if only is not None and not {k for k, _, _ in c["sources"]} <= set(only.get(vdir.name, ())):
+            if not matches_keys([k for k, _, _ in c["sources"]], only, vdir.name):
                 continue
             orig = c.get("hanzi_orig", c["hanzi"])
             if not args.redo and (done.get(c["id"]) or {}).get("input_hanzi") == orig:

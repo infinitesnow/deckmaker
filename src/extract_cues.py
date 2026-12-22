@@ -8,7 +8,6 @@ Output: JSON list of cues {start, end, hanzi, pinyin_ocr, english, conf}.
 """
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -17,16 +16,14 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from formats import BY_NAME, select_format, spread_order  # noqa: E402
-from ocr import CJK_RE, make_ocr  # noqa: E402
+from ocr import make_ocr  # noqa: E402
+from paths import cjk  # noqa: E402
 
 SAMPLE_FPS = 5.0        # temporal resolution of change detection
 JACCARD_MIN = 0.5       # below this overlap -> new segment
 MIN_SEG_S = 0.4         # discard shorter segments
-MIN_TEXT_PX = 120       # fewer mask pixels than this -> "blank"
+MIN_TEXT_PX = 120       # default mask threshold when fmt omits min_text_px
 MEDIAN_FRAMES = 12      # frames per segment combined by the temporal median
-# real subtitles have a pinyin or English line; junk read from the background
-# has none, or a stray symbol or digit ('U', '1')
-LATIN_WORD = re.compile(r"[A-Za-z\u00C0-\u024F]{2}")
 
 
 def jaccard(a, b):
@@ -71,12 +68,14 @@ def extract(video_path, fmt, ocr):
             else:
                 img = seg_inks[len(seg_inks) // 2]
             hanzi, pinyin, english, conf = fmt.read(ocr, img)
-            if hanzi and LATIN_WORD.search(pinyin + " " + english):
+            if fmt.accept(hanzi, pinyin, english, conf):
                 cues.append({"start": round(seg_start, 2), "end": round(end_t, 2),
                              "hanzi": hanzi, "pinyin_ocr": pinyin,
                              "english": english, "conf": round(conf, 3)})
         seg_inks, seg_start = [], None
 
+    min_text_px = getattr(fmt, "min_text_px", MIN_TEXT_PX)
+    merge_gap = getattr(fmt, "merge_gap", 0.6)
     idx = 0
     while cap.grab():
         idx += 1
@@ -87,7 +86,7 @@ def extract(video_path, fmt, ocr):
             continue
         t = (idx - 1) / fps
         ink, mask = fmt.text_map(fmt.region(frame))
-        if mask.sum() < MIN_TEXT_PX:
+        if mask.sum() < min_text_px:
             close_segment(t)
             prev_mask = None
         elif prev_mask is None or jaccard(mask, prev_mask) < JACCARD_MIN:
@@ -101,12 +100,10 @@ def extract(video_path, fmt, ocr):
 
     # merge consecutive cues with identical hanzi (false boundary splits);
     # compare on CJK content only so punctuation-width OCR jitter still merges
-    def key(c):
-        return "".join(CJK_RE.findall(c["hanzi"]))
-
     merged = []
     for c in cues:
-        if merged and key(c) and key(merged[-1]) == key(c) and c["start"] - merged[-1]["end"] <= 0.6:
+        k = cjk(c["hanzi"])
+        if merged and k and cjk(merged[-1]["hanzi"]) == k and c["start"] - merged[-1]["end"] <= merge_gap:
             m = merged[-1]
             m["end"], m["conf"] = c["end"], max(m["conf"], c["conf"])
             if len(c["english"]) > len(m["english"]):

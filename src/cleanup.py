@@ -8,19 +8,19 @@ usage:
   cleanup.py VIDEO_DIR... [--backend B] [--keys FILE] [--redo] [--dry-run]
 """
 import argparse
-import json
 import random
 import sys
 from pathlib import Path
 
 import llm
+from annotate import WORD_ITEM_SCHEMA, prompt_words, reask_prompt
 from dictionary import dict_for, level_name, source_cues
 from finalize import FLAG_FIELDS, pick_problems, windows
-from paths import CJK_RE, DECKS, batch_state_path, cue_key, deck_of, load_json, pass_path, write_json
+from paths import DECKS, batch_state_path, cue_key, deck_of, load_json, matches_keys, pass_path, write_json
 from pinyin import BREVE_TO_CARON
 
 PROMPT_VERSION = 4
-DEFAULT_BACKEND = "claude-batch:claude-haiku-5-5"
+DEFAULT_BACKEND = llm.HAIKU_BACKEND
 CONTEXT = 2
 
 SOURCE_TEXT = {
@@ -58,16 +58,7 @@ SCHEMA = {
             "hanzi": {"type": "string"},
             "pinyin": {"type": "string"},
             "english": {"type": "string"},
-            "words": {"type": "array", "items": {
-                "type": "object",
-                "properties": {
-                    "w": {"type": "string"},
-                    "entry": {"type": "string"},
-                    "glosses": {"type": "array", "items": {"type": "integer"}},
-                },
-                "required": ["w", "entry", "glosses"],
-                "additionalProperties": False,
-            }},
+            "words": {"type": "array", "items": WORD_ITEM_SCHEMA},
             "needs_grammar": {"type": "boolean"},
             "grammar_focus": {"type": "string"},
             "flag": {"type": "string"},
@@ -86,14 +77,8 @@ def system_for(vdir):
     return SYSTEM.format(source=SOURCE_TEXT["captions" if DECKS[deck_of(vdir)]["captions"] else "mc"])
 
 
-def prompt_words(w, dic):
-    words = [x["word"] for c in w for x in c["words"]]
-    words += [y for x in words for y in dic.glued(x)]
-    return list(dict.fromkeys(words))
-
-
-def window_prompt(cards, asr, dic, w):
-    i = cards.index(w[0])
+def window_prompt(cards, asr, dic, w, idx=None):
+    i = cards.index(w[0]) if idx is None else idx
     before, after = cards[max(0, i - CONTEXT):i], cards[i + len(w):i + len(w) + CONTEXT]
     lines = ["Before:"] + [f"  {c['hanzi']}  ({c.get('english', '')})" for c in before] + [""]
     for n, c in enumerate(w, 1):
@@ -109,20 +94,6 @@ def window_prompt(cards, asr, dic, w):
     lines += ["", "After:"] + [f"  {c['hanzi']}" for c in after]
     lines += ["", "Dictionary:"] + [dic.describe(x) for x in prompt_words(w, dic)]
     return "\n".join(lines)
-
-
-def reask_prompt(first_prompt, w, answer, problems, dic):
-    shown = set(prompt_words(w, dic))
-    ans = [x["w"] for g in answer.get("cards") or [] for x in g.get("words", []) if CJK_RE.search(x["w"])]
-    new = [y for x in ans for y in ([x] if dic.candidates(x) else dic.glued(x)) if y not in shown]
-    extra = (["", "Dictionary, words of your split:"] + [dic.describe(x) for x in dict.fromkeys(new)]
-             if new else [])
-    return "\n".join([
-        first_prompt, "",
-        "Your previous answer:", json.dumps(answer, ensure_ascii=False), "",
-        "It has these problems:", *[f"- {x}" for x in problems], *extra, "",
-        "Answer again for the whole window, fixing them.",
-    ])
 
 
 def main():
@@ -148,18 +119,19 @@ def main():
         dic = dict_for(vdir)
         sys_prompt = system_for(vdir)
         cards = source_cues(vdir, dic)
+        idx_by_key = {cue_key(c): i for i, c in enumerate(cards)}
         asr = load_json(pass_path(vdir, "asr.json"))
         path = pass_path(vdir, "cleanup.json")
         saved = load_json(path)
-        state[vdir.name] = (vdir, dic, sys_prompt, cards, asr, path, saved)
+        state[vdir.name] = (vdir, dic, sys_prompt, cards, idx_by_key, asr, path, saved)
         for w in windows(cards):
             rid = f"{vdir.name}|{cue_key(w[0])}"
-            if only is not None and not {cue_key(c) for c in w} <= set(only.get(vdir.name, ())):
+            if not matches_keys([cue_key(c) for c in w], only, vdir.name):
                 continue
             wins[rid] = (vdir.name, w)
             s = saved.get(cue_key(w[0]))
             if args.redo or not s or s.get("keys") != [cue_key(c) for c in w] or s.get("version") != PROMPT_VERSION:
-                reqs.append(llm.Request(rid, sys_prompt, window_prompt(cards, asr, dic, w), SCHEMA))
+                reqs.append(llm.Request(rid, sys_prompt, window_prompt(cards, asr, dic, w, idx_by_key[cue_key(w[0])]), SCHEMA))
 
     print(f"{len(reqs)} of {len(wins)} windows to send", file=sys.stderr)
     if args.sample:
@@ -173,19 +145,17 @@ def main():
             print(f"--- {r.id}\n{r.user}")
         return
 
-    attempt = [1]
-
-    def save(results):
+    def save(results, attempt):
         touched, unclaimed = set(), []
         for rid, res in results.items():
             if rid not in wins:
                 unclaimed.append(rid)
                 continue
             name, w = wins[rid]
-            *_, path, saved = state[name]
+            *_, saved = state[name]
             saved[cue_key(w[0])] = {
                 "keys": [cue_key(c) for c in w], "version": PROMPT_VERSION,
-                "attempt": attempt[0], "model": args.backend, "raw": res,
+                "attempt": attempt, "model": args.backend, "raw": res,
             }
             touched.add(name)
         for name in touched:
@@ -193,28 +163,28 @@ def main():
             write_json(path, saved, ensure_ascii=False, indent=1, sort_keys=True)
         return unclaimed
 
-    backend = llm.sync_backend(args.backend) if (args.sample or args.keys) else args.backend
-    llm.run(reqs, backend, save, effort=args.effort, jobs=args.jobs,
-            verbose=bool(args.sample), state=batch_state_path("cleanup_batch", args.video_dirs))
-
-    if not args.no_reask:
-        reask_reqs = []
+    def build_reask():
+        if args.no_reask:
+            return []
+        out = []
         for rid, (name, w) in wins.items():
             if sent_ids is not None and rid not in sent_ids:
                 continue
-            _, dic, sys_prompt, cards, asr, _, saved = state[name]
+            _, dic, sys_prompt, cards, idx_by_key, asr, _, saved = state[name]
             s = saved.get(cue_key(w[0]))
-            if (not s or s.get("keys") != [cue_key(c) for c in w]
-                    or s.get("version") != PROMPT_VERSION or s.get("attempt", 1) >= 2):
-                continue
-            if probs := pick_problems(w, s["raw"], dic):
-                first = window_prompt(cards, asr, dic, w)
-                reask_reqs.append(llm.Request(rid, sys_prompt, reask_prompt(first, w, s["raw"], probs, dic), SCHEMA))
-        print(f"{len(reask_reqs)} windows to ask again", file=sys.stderr)
-        if reask_reqs:
-            attempt[0] = 2
-            llm.run(reask_reqs, backend, save, effort=args.effort, jobs=args.jobs,
-                    verbose=bool(args.sample), state=batch_state_path("cleanup_reask", args.video_dirs))
+            if s and s.get("keys") == [cue_key(c) for c in w] and s.get("version") == PROMPT_VERSION and s.get("attempt", 1) < 2:
+                if probs := pick_problems(w, s["raw"], dic):
+                    first = window_prompt(cards, asr, dic, w, idx_by_key[cue_key(w[0])])
+                    out.append(llm.Request(rid, sys_prompt, reask_prompt(first, w, s["raw"], probs, dic), SCHEMA))
+        print(f"{len(out)} windows to ask again", file=sys.stderr)
+        return out
+
+    backend = llm.resolve_backend(args.backend, sync=bool(args.sample or args.keys))
+    llm.run_with_reask(
+        reqs, build_reask, save, backend, effort=args.effort, jobs=args.jobs, verbose=bool(args.sample),
+        state1=batch_state_path("cleanup_batch", args.video_dirs),
+        state2=None if args.no_reask else batch_state_path("cleanup_reask", args.video_dirs),
+    )
 
 
 if __name__ == "__main__":
