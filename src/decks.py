@@ -33,6 +33,8 @@ table.breakdown td { border-bottom: 1px solid #ddd; padding: 3px 10px; text-alig
 table.breakdown td.lv { color: #888; font-size: 14px; }
 .grammar { margin: 12px auto 0; max-width: 34em; text-align: left; font-size: 17px;
            line-height: 1.45; color: #333; border-top: 1px solid #ddd; padding-top: 8px; }
+.word-note { margin: 10px auto 0; max-width: 34em; font-size: 16px; line-height: 1.45;
+             color: #444; background: #f6f6f6; border-radius: 6px; padding: 6px 10px; text-align: left; }
 .nightMode.card, .nightMode .card { color: #e8e8e8; background: #1e1e1e; }
 .nightMode .pinyin { color: #7eb6ff; }
 .nightMode .english { color: #d8d8d8; }
@@ -41,6 +43,7 @@ table.breakdown td.lv { color: #888; font-size: 14px; }
 .nightMode table.breakdown td { border-bottom-color: #3a3a3a; }
 .nightMode table.breakdown td.lv { color: #9a9a9a; }
 .nightMode .grammar { color: #d8d8d8; border-top-color: #3a3a3a; }
+.nightMode .word-note { color: #d8d8d8; background: #2a2a2a; }
 """
 
 VOCAB_CSS = CSS + """
@@ -48,6 +51,8 @@ VOCAB_CSS = CSS + """
 .target-meta { font-size: 19px; color: #3a6ea5; margin-bottom: 10px; }
 .target-meta .gloss { color: #333; }
 .target-meta .lv { color: #888; font-size: 15px; margin-left: 6px; }
+.word-note { margin: 8px auto 0; max-width: 34em; font-size: 16px; line-height: 1.45;
+             color: #444; background: #f6f6f6; border-radius: 6px; padding: 6px 10px; text-align: left; }
 .hl { background: #fff0a8; color: #1a1a1a; border-radius: 3px; padding: 0 2px; }
 .examples-front { text-align: left; max-width: 28em; margin: 10px auto 0; }
 .ex-front { font-size: 28px; line-height: 1.5; padding: 7px 0; border-bottom: 1px solid #eee; }
@@ -69,6 +74,7 @@ table.breakdown tr.target { background: #fff4cc; color: #1a1a1a; font-weight: bo
 .nightMode .target-meta { color: #7eb6ff; }
 .nightMode .target-meta .gloss { color: #dcdcdc; }
 .nightMode .target-meta .lv { color: #a0a0a0; }
+.nightMode .word-note { color: #d8d8d8; background: #2a2a2a; }
 .nightMode .hl { background: #5a4400; color: #fff0a8; }
 .nightMode .ex-front { border-bottom-color: #3a3a3a; }
 .nightMode .ex-block { border-bottom-color: #3a3a3a; }
@@ -101,6 +107,18 @@ def highlight_target(hanzi_html, target):
     pat = re.escape(html.escape(target))
     return "".join(
         re.sub(pat, lambda m: f"<span class='hl'>{m.group(0)}</span>", p) if i % 2 == 0 else p
+        for i, p in enumerate(re.split(r"(<[^>]+>)", hanzi_html))
+    )
+
+
+def highlight_targets(hanzi_html, targets):
+    """Wrap occurrences of any target in `targets` (longest first) outside HTML tags."""
+    uniq = sorted({t for t in targets if t}, key=len, reverse=True)
+    if not uniq:
+        return hanzi_html
+    pat = re.compile("|".join(re.escape(html.escape(t)) for t in uniq))
+    return "".join(
+        pat.sub(lambda m: f"<span class='hl'>{m.group(0)}</span>", p) if i % 2 == 0 else p
         for i, p in enumerate(re.split(r"(<[^>]+>)", hanzi_html))
     )
 
@@ -293,11 +311,19 @@ def format_word_fields(card, title, *, sounds=None):
             f"{breakdown_table(ex, target=target, include_grammar=False)}</details></div>"
         )
     lv = format_hsk_badge(card["target_level"], unknown_label="Non-HSK", zero_label="")
+    note = (card.get("note") or "").strip()
+    note_html = f"<div class='word-note'>{html.escape(note).replace(chr(10), '<br>')}</div>" if note else ""
     meta = (html.escape(card["target_pinyin"])
             + (f" · <span class='gloss'>{html.escape(card['target_gloss'])}</span>" if card.get("target_gloss") else "")
-            + (f"<span class='lv'>({lv})</span>" if lv else ""))
+            + (f"<span class='lv'>({lv})</span>" if lv else "")
+            + note_html)
     n_ex = len(examples)
-    src = f"{html.escape(title)} · #{card['rank']} {html.escape(target)} (×{card['count']}) · {n_ex} example{'s' if n_ex != 1 else ''}"
+    if card.get("source"):
+        src = f"{html.escape(title)} · {html.escape(card['source'])} · {n_ex} example{'s' if n_ex != 1 else ''}"
+    elif "rank" in card and "count" in card:
+        src = f"{html.escape(title)} · #{card['rank']} {html.escape(target)} (×{card['count']}) · {n_ex} example{'s' if n_ex != 1 else ''}"
+    else:
+        src = f"{html.escape(title)} · {html.escape(target)} · {n_ex} example{'s' if n_ex != 1 else ''}"
     return [html.escape(target), meta, "".join(front), "".join(back), "".join(sounds), src]
 
 
@@ -323,10 +349,13 @@ def build_word_package(cards, *, slug, title, out_path, audio_dir=None, vid=None
             if has_audio else "" for ex in exs
         ]
         fields = format_word_fields(c, title, sounds=sounds)
-        tags = ([f"vocab::{slug}", f"level::{level_name(c['target_level'])}", f"word::{target}", f"examples::{len(exs)}", "rev::2"]
-                + ["cleanup::typo_fixed"] * any(ex.get("typo_fixed") for ex in exs)
-                + ["cleanup::grammar"] * any(ex.get("grammar") for ex in exs)
-                + ([f"speed::{speed:g}x"] if slow else []))
+        tags = list(dict.fromkeys(
+            [f"vocab::{slug}", f"level::{level_name(c['target_level'])}", f"word::{target}", f"examples::{len(exs)}", "rev::2"]
+            + ["cleanup::typo_fixed"] * any(ex.get("typo_fixed") for ex in exs)
+            + ["cleanup::grammar"] * any(ex.get("grammar") for ex in exs)
+            + ([f"speed::{speed:g}x"] if slow else [])
+            + list(c.get("tags") or ())
+        ))
         sfx = f"_{speed:g}x" if slow else ""
         read_deck.add_note(genanki.Note(model=VOCAB_READ_MODEL, fields=fields,
                                         guid=guid_for("vocab_multi_read" + sfx, slug, target), tags=tags))
@@ -339,4 +368,170 @@ def build_word_package(cards, *, slug, title, out_path, audio_dir=None, vid=None
     out_path = write_apkg([read_deck, listen_deck] if has_audio else [read_deck], out_path, clips.media)
     listen_part = f" + {kept} Listening" if has_audio else ""
     print(f"wrote {out_path} ({kept} Reading{listen_part} word cards, {total_exs} total examples)")
+    return out_path
+
+
+# ---------------------------------------------------------------- Comparison card & mixed deck builder
+COMPARE_CSS = VOCAB_CSS + """
+.compare-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px;
+                 max-width: 22em; margin: 4px auto 12px; }
+.cmp-chip { font-size: 44px; font-weight: bold; line-height: 1.2; color: #1a1a1a;
+            background: #f4f6f9; border: 1px solid #dde3ec; border-radius: 10px;
+            padding: 6px 14px; }
+.compare-note { margin: 8px auto 10px; max-width: 36em; font-size: 16px; line-height: 1.45;
+                color: #333; background: #fff8dc; border-left: 3px solid #e0a800;
+                border-radius: 4px; padding: 7px 11px; text-align: left; }
+table.compare-table { margin: 10px auto 0; max-width: 36em; width: 100%; border-collapse: collapse;
+                      font-size: 17px; text-align: left; }
+table.compare-table td { border-bottom: 1px solid #ddd; padding: 7px 8px; vertical-align: baseline; }
+table.compare-table tr:last-child td { border-bottom: none; }
+table.compare-table td.cmp-hanzi { font-size: 28px; font-weight: bold; white-space: nowrap; color: #1a1a1a; }
+table.compare-table td.cmp-pinyin { color: #3a6ea5; white-space: nowrap; font-size: 16px; }
+table.compare-table td.cmp-cue { color: #666; font-size: 15px; white-space: nowrap; }
+table.compare-table td.cmp-gloss { color: #222; font-size: 16px; }
+.cmp-anchors { display: inline-block; margin-left: 6px; color: #3a6ea5; font-size: 15px; }
+.cmp-lv { color: #888; font-size: 13px; margin-left: 4px; }
+
+.nightMode .cmp-chip { color: #f5f5f5; background: #2a2d33; border-color: #3f4550; }
+.nightMode .compare-note { color: #eee; background: #3a3216; border-left-color: #d4a017; }
+.nightMode table.compare-table td { border-bottom-color: #3a3a3a; }
+.nightMode table.compare-table td.cmp-hanzi { color: #f5f5f5; }
+.nightMode table.compare-table td.cmp-pinyin { color: #7eb6ff; }
+.nightMode table.compare-table td.cmp-cue { color: #aaa; }
+.nightMode table.compare-table td.cmp-gloss { color: #e2e2e2; }
+.nightMode .cmp-anchors { color: #7eb6ff; }
+.nightMode .cmp-lv { color: #9a9a9a; }
+"""
+
+COMPARE_FIELDS = [{"name": n} for n in ("ItemsFront", "Summary", "ComparisonTable", "ExamplesBack", "Source")]
+COMPARE_MODEL = genanki.Model(
+    1607392441, "Vocab Comparison", fields=COMPARE_FIELDS, css=COMPARE_CSS,
+    templates=[{
+        "name": "Comparison",
+        "qfmt": "<div class='compare-items'>{{ItemsFront}}</div>",
+        "afmt": ("<div class='compare-items'>{{ItemsFront}}</div>{{Summary}}<hr id=answer>"
+                 "{{ComparisonTable}}<div class='examples-back'>{{ExamplesBack}}</div>"
+                 "<div class='source'>{{Source}}</div>"),
+    }],
+)
+
+
+def format_comparison_fields(card, title):
+    """Format one confusable-character/word comparison card into Anki note fields."""
+    items = card["items"]
+    front = "".join(f"<span class='cmp-chip'>{html.escape(it['text'])}</span>" for it in items)
+    note = (card.get("note") or "").strip()
+    summary = f"<div class='compare-note'>{html.escape(note).replace(chr(10), '<br>')}</div>" if note else ""
+
+    has_cue = any((it.get("cue") or "").strip() for it in items)
+    rows = []
+    for it in items:
+        cue_td = f"<td class='cmp-cue'>{html.escape((it.get('cue') or '').strip())}</td>" if has_cue else ""
+        anchors = [a.strip() for a in (it.get("anchors") or ()) if a and a.strip()]
+        anchor_html = f"<span class='cmp-anchors'>({html.escape('、'.join(anchors))})</span>" if anchors else ""
+        lv_val = it.get("level", UNKNOWN)
+        lv = format_hsk_badge(lv_val, unknown_label="", zero_label="")
+        lv_html = f"<span class='cmp-lv'>{lv}</span>" if lv else ""
+        rows.append(
+            f"<tr><td class='cmp-hanzi'>{html.escape(it['text'])}</td>"
+            f"<td class='cmp-pinyin'>{html.escape(it['pinyin'])}</td>"
+            f"{cue_td}"
+            f"<td class='cmp-gloss'>{html.escape(it['gloss'])}{anchor_html}{lv_html}</td></tr>"
+        )
+    table_html = "<table class='compare-table'>" + "".join(rows) + "</table>"
+
+    all_targets = [it["text"] for it in items]
+    ex_blocks = []
+    for ex in card.get("examples") or ():
+        ex_targets = [ex["target"]] if ex.get("target") else all_targets
+        marked = highlight_targets(mark_names(ex), ex_targets)
+        ex_blocks.append(
+            f"<div class='ex-block'><div class='ex-hanzi'>{marked}</div>"
+            f"<div class='ex-pinyin'>{html.escape(ex['pinyin'])}</div>"
+            f"<div class='ex-english'>{html.escape(ex['english'])}</div>"
+            f"{grammar_html(ex.get('grammar'))}<details class='bd'><summary>Breakdown</summary>"
+            f"{breakdown_table(ex, target=ex.get('target'), include_grammar=False)}</details></div>"
+        )
+
+    n_items = len(items)
+    src_parts = [html.escape(title)]
+    if card.get("source"):
+        src_parts.append(html.escape(card["source"]))
+    src_parts.append(f"{n_items} items")
+    return [front, summary, table_html, "".join(ex_blocks), " · ".join(src_parts)]
+
+
+def build_mixed_package(cards, *, slug, title, out_path, deck_name=None, vocab_guid_slug=None):
+    """Build one .apkg mixing vocab, sentence, and comparison Reading cards in a single deck."""
+    full_deck_name = deck_name or title
+    deck = genanki.Deck(deck_id(full_deck_name), full_deck_name)
+    guid_slug = vocab_guid_slug or slug
+    counts = Counter()
+
+    for c in cards:
+        if c.get("skip") or c.get("fail"):
+            continue
+        kind = c.get("kind") or "vocab"
+
+        if kind == "vocab":
+            if not c.get("examples"):
+                continue
+            target, exs = c["target"], c["examples"]
+            fields = format_word_fields(c, title)
+            tags = list(dict.fromkeys(
+                [f"vocab::{slug}", "kind::vocab", f"level::{level_name(c['target_level'])}",
+                 f"word::{target}", f"examples::{len(exs)}", "rev::2"]
+                + ["cleanup::grammar"] * any(ex.get("grammar") for ex in exs)
+                + list(c.get("tags") or ())
+            ))
+            deck.add_note(genanki.Note(
+                model=VOCAB_READ_MODEL, fields=fields,
+                guid=guid_for("vocab_multi_read", guid_slug, target), tags=tags,
+            ))
+            counts["vocab"] += 1
+
+        elif kind == "sentence":
+            source_parts = [html.escape(title)]
+            if c.get("source"):
+                source_parts.append(html.escape(c["source"]))
+            source_line = " · ".join(source_parts)
+            note = (c.get("note") or "").strip()
+            note_html = f"<div class='word-note'>{html.escape(note).replace(chr(10), '<br>')}</div>" if note else ""
+            fields = format_sentence_fields(c, source_line, include_audio=False)
+            if note_html:
+                fields[3] = note_html + fields[3]
+            tags = list(dict.fromkeys(
+                [f"misc::{slug}", "kind::sentence", f"level::{level_name(c['level'])}"]
+                + (["cleanup::grammar"] if c.get("grammar") else [])
+                + list(c.get("tags") or ())
+            ))
+            deck.add_note(genanki.Note(
+                model=EBOOK_MODEL, fields=fields,
+                guid=guid_for("misc_sentence_read", guid_slug, cjk(c["hanzi"])), tags=tags,
+            ))
+            counts["sentence"] += 1
+
+        elif kind == "comparison":
+            items = c.get("items") or []
+            if len(items) < 2:
+                continue
+            fields = format_comparison_fields(c, title)
+            cmp_key = "|".join(sorted(it["text"] for it in items))
+            tags = list(dict.fromkeys(
+                [f"misc::{slug}", "kind::comparison", f"items::{len(items)}"]
+                + list(c.get("tags") or ())
+            ))
+            deck.add_note(genanki.Note(
+                model=COMPARE_MODEL, fields=fields,
+                guid=guid_for("misc_compare_read", guid_slug, cmp_key), tags=tags,
+            ))
+            counts["comparison"] += 1
+
+        else:
+            raise ValueError(f"Unknown card kind: {kind!r}")
+
+    out_path = write_apkg([deck], out_path)
+    total = sum(counts.values())
+    print(f"wrote {out_path} ({counts['vocab']} vocab, {counts['sentence']} sentence, "
+          f"{counts['comparison']} comparison; {total} total in {full_deck_name!r})")
     return out_path
